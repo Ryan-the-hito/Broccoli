@@ -499,7 +499,7 @@ class LocalVoiceSession(QObject):
 
         def preload():                      # the model loads while the first words are spoken
             try:
-                self._engine.recognizer(self._model_id, self._language)
+                self._engine.warm(self._model_id)
             except Exception:
                 pass
         threading.Thread(target=preload, name='voice-model-preload', daemon=True).start()

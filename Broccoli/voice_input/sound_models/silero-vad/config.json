@@ -1,0 +1,27 @@
+{
+  "model_type": "silero_vad",
+  "architecture": "silero_vad",
+  "dtype": "float32",
+  "threshold": 0.5,
+  "min_speech_duration_ms": 250,
+  "min_silence_duration_ms": 100,
+  "speech_pad_ms": 30,
+  "branch_16k": {
+    "sample_rate": 16000,
+    "filter_length": 256,
+    "hop_length": 128,
+    "pad": 64,
+    "cutoff": 129,
+    "context_size": 64,
+    "chunk_size": 512
+  },
+  "branch_8k": {
+    "sample_rate": 8000,
+    "filter_length": 128,
+    "hop_length": 64,
+    "pad": 32,
+    "cutoff": 65,
+    "context_size": 32,
+    "chunk_size": 256
+  }
+}

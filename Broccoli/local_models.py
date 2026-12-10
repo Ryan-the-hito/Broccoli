@@ -7,11 +7,15 @@ ordinary profile (endpoint + key + model name). LocalModelsServer is the endpoin
 OpenAI-shaped server inside Broccoli, on 127.0.0.1 only, behind a key made up on this Mac:
 
     GET  /v1/models
-    POST /v1/chat/completions        model "apple-intelligence": the Mac's own language model
-    POST /v1/audio/transcriptions    model "apple-speech": the Mac's own speech recognizer
+    POST /v1/chat/completions        model "apple-intelligence": the Mac's own language model;
+                                     any other model: a downloaded MLX chat model (2026-12-05)
+    POST /v1/audio/transcriptions    model "apple-speech": the Mac's own speech recognizer;
+                                     any other model: a downloaded MLX speech model
 
-Both are answered by the bundled helper voice_input/BroccoliVoice (Swift: FoundationModels and
-SpeechAnalyzer, macOS 26+), one helper run per request. Nothing leaves this Mac.
+Apple's two are answered by the bundled helper voice_input/BroccoliVoice (Swift: FoundationModels
+and SpeechAnalyzer, macOS 26+), one helper run per request. The downloaded ones run in the MLX
+runtime's own processes (local_mlx.py); a chat request is handed on to mlx-lm's server there and
+its answer passed back as it comes. Nothing leaves this Mac.
 
 No Qt and nothing of Broccoli's main file in here. The server runs on its own threads.
 """
@@ -127,7 +131,11 @@ def _error_status(code: str):
     if code == 'language_download_failed':
         return 503, 'language_download_failed', 'The speech model for this language could not be downloaded.'
     if code == 'model_not_downloaded':
-        return 404, 'model_not_found', 'This speech model is not downloaded on this Mac (Settings › Models › Local models).'
+        return 404, 'model_not_found', 'This model is not downloaded on this Mac (Settings › Models › Local models).'
+    if code == 'runtime_missing':
+        return 503, 'model_unavailable', 'This copy of Broccoli cannot run downloaded models on this Mac (they need Apple silicon).'
+    if code == 'runtime_failed':
+        return 503, 'model_unavailable', 'The model on this Mac could not be started.'
     if code == 'speech_unavailable':
         return 503, 'model_unavailable', 'This Mac cannot recognize speech on the device.'
     return 500, code or 'local_model_failed', 'The model on this Mac could not finish this request.'
@@ -137,7 +145,12 @@ class LocalModelsServer:
     """The endpoint of the local profiles. start() once; port and key stay the same across
     restarts (saved in `state_path`) so the profiles keep pointing at it."""
 
-    def __init__(self, helper_path_for, locale_for, state_path: str, speech_models_for=None, speech_transcribe=None):
+    def __init__(self, helper_path_for, locale_for, state_path: str, speech_models_for=None, speech_transcribe=None,
+                 chat_backend=None):
+        # chat_backend (2026-12-05): the downloaded MLX chat models —
+        #   .models() -> their ids;  .folder(model id) -> its folder (LookupError = not downloaded);
+        #   .open(body) -> (connection, response) of mlx-lm's server;  .done(connection)
+        self.chat_backend = chat_backend
         self._helper_path_for = helper_path_for      # () -> path of BroccoliVoice ('' = none)
         self._locale_for = locale_for                # () -> locale for a transcription that names no language
         # the downloaded speech models (local_speech.py): () -> their ids, and
@@ -239,6 +252,11 @@ class LocalModelsServer:
             extra = [str(item) for item in self._speech_models_for()]
         except Exception:
             extra = []
+        if self.chat_backend is not None:
+            try:
+                extra += [str(item) for item in self.chat_backend.models()]
+            except Exception:
+                pass
         return [entry['id'] for entry in LOCAL_MODEL_CATALOG] + extra
 
     def transcribe(self, audio_path: str, language: str = '', model: str = '') -> str:
@@ -357,6 +375,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         owner = self.server.owner
         model = str(request.get('model', '') or APPLE_INTELLIGENCE_MODEL)
+        if model != APPLE_INTELLIGENCE_MODEL:
+            self._chat_downloaded(request, model)
+            return
         ident = 'chatcmpl-' + uuid.uuid4().hex
         created = int(time.time())
         events = owner.chat_events(request)
@@ -425,6 +446,54 @@ class _Handler(BaseHTTPRequestHandler):
             pass                                # the asker went away (Stop): the helper ends with the generator
         finally:
             events.close()
+
+    def _chat_downloaded(self, request: dict, model: str):
+        """A downloaded MLX chat model: the request goes on to mlx-lm's server (the model named by
+        its folder) and the answer comes back as it is — whole, or piece by piece."""
+        backend = self.server.owner.chat_backend
+        try:
+            if backend is None:
+                raise LookupError(model)
+            folder = str(backend.folder(model))
+        except LookupError:
+            self._send_helper_error(_HelperError('model_not_downloaded', model))
+            return
+        try:
+            connection, response = backend.open(json.dumps(dict(request, model=folder), ensure_ascii=False).encode('utf-8'))
+        except Exception as error:      # noqa: BLE001 — no runtime here, or it could not be started
+            self._send_helper_error(_HelperError(
+                'runtime_missing' if type(error).__name__ == 'RuntimeMissing' else 'runtime_failed', str(error)))
+            return
+        named = json.dumps(folder)[1:-1].encode('utf-8')        # the folder as it appears inside the JSON
+        try:
+            if response.status != 200 or not request.get('stream'):
+                data = response.read().replace(named, model.encode('utf-8'))
+                self.send_response(response.status)
+                self.send_header('Content-Type', response.getheader('Content-Type', 'application/json'))
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+            self.send_header('Cache-Control', 'no-cache')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.close_connection = True
+            while True:
+                line = response.readline()
+                if not line:
+                    break
+                self.wfile.write(line.replace(named, model.encode('utf-8')))
+                if line in (b'\n', b'\r\n'):
+                    self.wfile.flush()
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass                                # the asker went away (Stop): closing the connection ends the answer
+        except Exception:
+            pass
+        finally:
+            backend.done(connection)
 
     def _transcribe(self):
         raw = self._body()

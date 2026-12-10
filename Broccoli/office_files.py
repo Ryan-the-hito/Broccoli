@@ -3,8 +3,8 @@
 Broccoli's editor, its AI edit flow, its history and its diffs all work on text. For an office
 file that text is a "text view" of the document, one line per unit:
 
-  Word        one line per paragraph ("# Heading", "- list item", plain text) and one line per
-              table row ("| cell | cell |")
+  Word        one line per paragraph ("# Heading", "- list item", plain text; "**text**" when the
+              whole paragraph is in bold) and one line per table row ("| cell | cell |")
   Excel       "## Sheet: <name>" then one line per filled cell: "B7: =SUM(B2:B6)"
   PowerPoint  "## Slide <n>" then one line per paragraph of each text box: "[Title 1] text"
 
@@ -83,8 +83,12 @@ def office_text_guide(kind: str) -> str:
         return ('This is the text view of a Word document: one line per paragraph. "# " … "######### " start '
                 'headings, "- " a bullet item, "1. " a numbered item (two spaces of indent per list level), '
                 'a line of "| cell | cell |" is one table row. %s is a line break inside a paragraph, %s a '
-                'picture (keep it to keep the picture). Edit, add or remove lines; formatting of unchanged '
-                'text is kept. A table row must keep its number of cells.' % (BREAK, IMAGE_TOKEN))
+                'picture (keep it to keep the picture). A line written as "**text**" is a paragraph that is '
+                'bold as a whole (e.g. a title made by bolding a normal paragraph): keep the two ** pairs to '
+                'keep it bold, put them around a whole line to make that paragraph bold, leave them out for '
+                'normal weight — bold never follows a line by its position. Edit, add or remove lines; '
+                'formatting of unchanged text is kept. A table row must keep its number of cells.'
+                % (BREAK, IMAGE_TOKEN))
     if kind == 'xlsx':
         return ('This is the text view of an Excel workbook: "## Sheet: <name>" then one line per filled '
                 'cell, "<cell>: <content>", e.g. "B7: =SUM(B2:B6)". A content starting with "=" is a formula; '
@@ -350,6 +354,85 @@ def _w_set_paragraph_text(paragraph, text: str) -> None:
     _replace_text(_w_paragraph_segs(paragraph), text, _WordOps(paragraph))
 
 
+# ── a paragraph that is bold as a whole (2026-12-04) ──────────────────────────────────────────────
+# Ryan's Word file had its section titles as normal paragraphs set in bold. The text view did not
+# show that, so when an edit replaced 26 lines by 24 the bold stayed with the paragraph POSITIONS:
+# five titles lost it and five body paragraphs got it. Now such a paragraph's line is "**text**":
+# the model sees it, keeps it or sets it, and a line without the marks is written without bold.
+# Only bold set on the paragraph's own runs counts (a heading style's bold is the style's).
+_BOLD_LINE_RE = re.compile(r'^\*\*(.+)\*\*$', re.DOTALL)
+_BOLD_ESCAPED_RE = re.compile(r'^\\+\*\*.+\*\*$', re.DOTALL)
+
+
+def _w_run_is_bold(run) -> bool:
+    props = run.find(_w('rPr'))
+    node = props.find(_w('b')) if props is not None else None
+    return node is not None and str(node.get(_w('val'), 'true')).strip().lower() not in ('0', 'false', 'off')
+
+
+def _w_paragraph_bold(paragraph) -> bool:
+    """Every run of the paragraph that holds words is bold (and there is one)."""
+    runs = [seg.el for seg in _w_paragraph_segs(paragraph)
+            if seg.el is not None and _ATOM_RE.sub('', seg.text).strip()]
+    return bool(runs) and all(_w_run_is_bold(run) for run in runs)
+
+
+def _w_set_paragraph_bold(paragraph, bold: bool) -> None:
+    for seg in _w_paragraph_segs(paragraph):
+        run = seg.el
+        if run is None:
+            continue
+        props = run.find(_w('rPr'))
+        if not bold:
+            if props is not None:
+                for tag in ('b', 'bCs'):
+                    for node in props.findall(_w(tag)):
+                        props.remove(node)
+            continue
+        if props is None:
+            props = run.makeelement(_w('rPr'), {})
+            run.insert(0, props)
+        node = props.find(_w('b'))
+        if node is None:
+            node = props.makeelement(_w('b'), {})
+            # the schema's order inside rPr: rStyle, rFonts, b, …
+            position = 0
+            for index, child in enumerate(props):
+                if child.tag in (_w('rStyle'), _w('rFonts')):
+                    position = index + 1
+            props.insert(position, node)
+        elif node.get(_w('val')) is not None:
+            del node.attrib[_w('val')]
+
+
+def _bold_text_line(text: str, bold: bool) -> str:
+    """The text part of a paragraph line: "**text**" for a paragraph that is bold as a whole; text
+    that only looks like that gets a "\\" in front."""
+    if bold and text:
+        return '**' + text + '**'
+    if _BOLD_LINE_RE.match(text) or _BOLD_ESCAPED_RE.match(text):
+        return '\\' + text
+    return text
+
+
+def _split_bold_text(text: str) -> tuple:
+    """(text, bold) of the text part of a paragraph line."""
+    match = _BOLD_LINE_RE.match(text)
+    if match:
+        return match.group(1), True
+    if _BOLD_ESCAPED_RE.match(text):
+        return text[1:], False
+    return text, False
+
+
+def _docx_plain_line(line: str) -> str:
+    """A paragraph line of the text view without its bold marks (what the document itself holds)."""
+    if str(line or '').startswith('|'):
+        return line
+    prefix, text = _split_paragraph_line(str(line or ''))
+    return prefix + _split_bold_text(text)[0]
+
+
 def _w_cell_segs(cell) -> list:
     segs, previous = [], None
     for paragraph in cell.findall(_w('p')):
@@ -511,7 +594,8 @@ class _WordDoc:
         return ''
 
     def paragraph_line(self, paragraph) -> str:
-        prefix, text = self.prefix(paragraph), _w_paragraph_text(paragraph)
+        prefix = self.prefix(paragraph)
+        text = _bold_text_line(_w_paragraph_text(paragraph), _w_paragraph_bold(paragraph))
         if not prefix and _LINE_SPECIAL_RE.match(text):
             return '\\' + text
         return prefix + text
@@ -647,7 +731,11 @@ def _docx_apply(data: bytes, new_text: str):
             paragraph.append(run)
         else:
             set_prefix(paragraph, prefix, near)
+        text, bold = _split_bold_text(text)
         _w_set_paragraph_text(paragraph, text)
+        if bold != _w_paragraph_bold(paragraph):
+            # the look is copied from the nearest paragraph of its kind, the bold is the line's own
+            _w_set_paragraph_bold(paragraph, bold)
         return paragraph
 
     def set_row(row, line: str) -> None:
@@ -711,8 +799,11 @@ def _docx_apply(data: bytes, new_text: str):
         kind, element, _table = blocks[index]
         if kind == 'p':
             prefix, text = _split_paragraph_line(line)
+            text, bold = _split_bold_text(text)
             set_prefix(element, prefix, index)
             _w_set_paragraph_text(element, text)
+            if bold != _w_paragraph_bold(element):
+                _w_set_paragraph_bold(element, bold)
         else:
             set_row(element, line)
 
@@ -1698,6 +1789,7 @@ def _plain_piece(line: str) -> str:
     """The longest run of ordinary characters of a text-view line (what a search in the document
     can find): no heading / list mark, no table bars, no {{…}} tokens."""
     line = re.sub(r'^\s{0,3}(#{1,6}\s+|[-*]\s+|\d+[.)]\s+)', '', str(line or ''))
+    line = _split_bold_text(line[1:] if line.startswith('\\') else line)[0]   # no "**…**" bold marks
     if line.startswith('|') and line.rstrip().endswith('|'):
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
         line = next((c for c in cells if _TOKEN_RE.sub('', c).strip()), '')
@@ -1832,7 +1924,7 @@ def office_line_target(kind: str, text: str, line: int) -> dict:
     piece = _plain_piece(lines[index])[:60].strip()
     if not piece:
         return {}
-    earlier = sum(_TOKEN_RE.sub('', earlier_line).count(piece) for earlier_line in lines[:index])
+    earlier = sum(_TOKEN_RE.sub('', _docx_plain_line(earlier_line)).count(piece) for earlier_line in lines[:index])
     return {'text': piece, 'occurrence': earlier + 1}
 
 
@@ -1884,7 +1976,7 @@ def office_selection_lines(kind: str, text: str, selection: dict) -> list:
         return []
     out = []
     for number in range(first, last + 1):
-        plain = _TOKEN_RE.sub('', lines[number - 1])
+        plain = _TOKEN_RE.sub('', _docx_plain_line(lines[number - 1]) if kind == 'docx' else lines[number - 1])
         if plain.strip() and any(p in plain or (len(plain.strip()) >= 6 and plain.strip() in p) for p in picked):
             out.append(number)
     if kind == 'docx' and out:

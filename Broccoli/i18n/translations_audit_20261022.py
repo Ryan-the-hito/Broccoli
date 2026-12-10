@@ -592,7 +592,7 @@ AUDIT_TRANSLATIONS = {
     '── review ──': ('── 复核 ──', '── レビュー ──'),
     '📌 Board · %d facts · %d disputed · %d proposed': ('📌 黑板 · %d 条事实 · %d 条有争议 · %d 条提议', '📌 ボード · 事実 %d 件 · 異論 %d 件 · 提案 %d 件'),
     'Default': ('默认', 'デフォルト'),
-    'Default active profile': ('默认（当前启用的配置）', '既定（現在のプロファイル）'),
+    'Default active profile': ('默认（当前启用的配置）', '現在のプロファイル'),     # (2026-12-07: shortened to fit its dropdown)
     'Follow Browser Use selection': ('跟随 Browser Use 的选择', 'Browser Use の選択に従う'),
     'None': ('无', 'なし'),
 }

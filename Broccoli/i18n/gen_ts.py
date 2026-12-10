@@ -11,8 +11,10 @@ from the table is emitted as type="unfinished" (the UI then falls back to the
 English source text — nothing breaks).
 
 Usage:
-    python3 i18n/gen_ts.py            # regenerate the two .ts files
-    lrelease i18n/broccoli_zh_CN.ts   # compile to .qm (repeat for ja_JP)
+    python3 i18n/gen_ts.py            # regenerate the .ts files (zh_CN, ja_JP and the languages in MORE_LANGUAGES)
+    lrelease i18n/broccoli_*.ts       # compile every one to .qm
+
+2026-12-07: ten more languages (i18n/languages/<code>.json, see MORE_LANGUAGES below).
 """
 import ast
 import os
@@ -529,15 +531,15 @@ TRANSLATIONS = {
     'Github Page': ('Github 主页', 'Github ページ'),
     'Hello from Broccoli': ('Broccoli 向你问好', 'Broccoli へようこそ'),
     'Hide': ('隐藏', '隠す'),
-    'Import URLs': ('导入网址', 'URL をインポート'),
+    'Import URLs': ('导入网址', 'URL 取り込み'),      # (2026-12-07: shortened — the row of six buttons did not fit)
     'Launch Browser Use Chrome': ('启动 Browser Use Chrome', 'Browser Use Chrome を起動'),
     'Logic Map': ('逻辑图', 'ロジックマップ'),
     'Manage…': ('管理…', '管理…'),
     'Memory': ('记忆', 'メモリ'),
     'Models': ('模型', 'モデル'),
-    'Neither one above? Buy me a coffee~': ('上面两个都没有？请我喝杯咖啡吧~', 'どちらも使えない？コーヒーをご馳走してください~'),
+    'Neither one above? Buy me a coffee~': ('上面两个都没有？请我喝杯咖啡吧~', 'ほかの方法でコーヒーをおごる~'),
     'Open In': ('打开方式', 'アプリで開く'),
-    'Open status': ('打开状态页', 'ステータスを開く'),
+    'Open status': ('打开状态页', '状態を開く'),      # (2026-12-07: shortened, same row)
     'Prompts': ('提示词', 'プロンプト'),
     'Pull now': ('立即拉取', '今すぐプル'),
     'Push now': ('立即推送', '今すぐプッシュ'),
@@ -1680,10 +1682,15 @@ def _feature_flag_spec_strings(tree):
     return values
 
 
+# the shared Liquid Glass kit Broccoli imports (2026-11-28): its _tr strings are Broccoli's too
+SHARED_SOURCES = [os.path.join(HERE, '..', 'glass_kit.py')]
+
+
 def extract_source_strings():
     tree = ast.parse(open(SOURCE, encoding='utf-8').read())
+    trees = [tree] + [ast.parse(open(path, encoding='utf-8').read()) for path in SHARED_SOURCES if os.path.exists(path)]
     values = set()
-    for node in ast.walk(tree):
+    for node in (node for each in trees for node in ast.walk(each)):
         # approval_tr() reads the same .qm in the language of Settings › Languages (approval windows)
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                 and node.func.id in ('_tr', 'approval_tr') and node.args
@@ -1717,6 +1724,72 @@ def emit_ts(path, language, index):
     return len(strings), missing
 
 
+# ── the other interface languages (2026-12-07, Ryan: thirteen languages in the Language menu) ──────────────────
+# zh_CN and ja_JP stay in the (中, 日) tables above and in translations_*.py. Every other language has ONE file,
+# i18n/languages/<code>.json: {"Broccoli": {<English source>: <translation>}, "BroccoliUiText": {<English text of an
+# entry of BROCCOLI_UI_TEXTS>: <translation>}} — the second part is the approval windows' table, which has only
+# en / zh / ja / ko itself (ui_text_in_language reads the rest from the .qm, context BroccoliUiText).
+# A new _tr string: add (中, 日) as before AND one line to each languages/<code>.json; this script lists what is
+# missing per language and fails until nothing is.
+MORE_LANGUAGES = ['de', 'es', 'fr', 'it', 'pt_BR', 'tr', 'ru', 'th', 'ko', 'zh_TW']
+LANGUAGE_TABLE_DIR = os.path.join(HERE, 'languages')
+UI_TEXT_CONTEXT = 'BroccoliUiText'
+UI_TEXT_TABLE_LANGUAGES = {}     # (a language the table itself has would be taken from there: none of these)
+
+
+def ui_text_table():
+    """BROCCOLI_UI_TEXTS, read straight from the main file."""
+    tree = ast.parse(open(SOURCE, encoding='utf-8').read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'BROCCOLI_UI_TEXTS' for t in node.targets):
+            return ast.literal_eval(node.value)
+    return {}
+
+
+def load_language_table(code):
+    import json
+    try:
+        with open(os.path.join(LANGUAGE_TABLE_DIR, code + '.json'), encoding='utf-8') as handle:
+            data = json.load(handle)
+    except FileNotFoundError:
+        data = {}
+    return {CONTEXT: dict(data.get(CONTEXT) or {}), UI_TEXT_CONTEXT: dict(data.get(UI_TEXT_CONTEXT) or {})}
+
+
+def emit_language_ts(code):
+    """i18n/broccoli_<code>.ts with both contexts → (missing interface strings, missing approval-table texts)."""
+    table = load_language_table(code)
+    ui_texts = ui_text_table()
+    own = UI_TEXT_TABLE_LANGUAGES.get(code)
+    contexts = [(CONTEXT, [(source, table[CONTEXT].get(source, '')) for source in extract_source_strings()])]
+    pairs = {}
+    for entry in ui_texts.values():
+        english = entry.get('english', '')
+        if english:
+            pairs[english] = (entry.get(own, '') if own else '') or table[UI_TEXT_CONTEXT].get(english, '')
+    contexts.append((UI_TEXT_CONTEXT, sorted(pairs.items())))
+    out = ['<?xml version="1.0" encoding="utf-8"?>', '<!DOCTYPE TS>',
+           '<TS version="2.1" language="%s" sourcelanguage="en_US">' % code]
+    missing = []
+    for name, rows in contexts:
+        out += ['<context>', '    <name>%s</name>' % name]
+        lost = []
+        for source, translation in rows:
+            out.append('    <message>')
+            out.append('        <source>%s</source>' % escape(source))
+            if translation:
+                out.append('        <translation>%s</translation>' % escape(translation))
+            else:
+                out.append('        <translation type="unfinished"></translation>')
+                lost.append(source)
+            out.append('    </message>')
+        out.append('</context>')
+        missing.append(lost)
+    out.extend(['</TS>', ''])
+    open(os.path.join(HERE, 'broccoli_%s.ts' % code), 'w', encoding='utf-8').write('\n'.join(out))
+    return missing
+
+
 def main():
     total, missing_zh = emit_ts(os.path.join(HERE, 'broccoli_zh_CN.ts'), 'zh_CN', 0)
     _, missing_ja = emit_ts(os.path.join(HERE, 'broccoli_ja_JP.ts'), 'ja_JP', 1)
@@ -1725,11 +1798,18 @@ def main():
     print('missing zh: %d  missing ja: %d' % (len(missing_zh), len(missing_ja)))
     for item in missing_zh[:20]:
         print('  MISSING:', repr(item))
+    failed = bool(missing_zh or missing_ja)
+    for code in MORE_LANGUAGES:
+        missing, missing_ui = emit_language_ts(code)
+        print('missing %s: %d%s' % (code, len(missing), ('  (approval table: %d)' % len(missing_ui)) if missing_ui else ''))
+        for item in (missing + missing_ui)[:8]:
+            print('  MISSING %s:' % code, repr(item))
+        failed = failed or bool(missing or missing_ui)
     if stale:
         print('stale table entries (no longer in source): %d' % len(stale))
         for item in stale[:20]:
             print('  STALE:', repr(item))
-    return 1 if missing_zh or missing_ja else 0
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

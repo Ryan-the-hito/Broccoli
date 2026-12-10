@@ -1,238 +1,80 @@
-"""Downloadable speech models for Broccoli — 2026-11-16.
+"""The speech models Broccoli runs on this Mac — 2026-11-16, on MLX since 2026-12-05.
 
 Plan: editor_handoff/PLAN_20261116_语音输入与本地模型.md (steps 4 and 6)
 
-The speech models Broccoli runs itself (Qwen3-ASR, SenseVoice, Whisper), all through one runtime
-(sherpa-onnx). Three parts:
+The speech models are MLX models (local_hub.py: the presets, and any speech model found by search);
+they run in the MLX worker process (local_mlx.py), never inside Broccoli. Until 2026-12-05 they were
+another format run by another library (sherpa-onnx) inside Broccoli; Ryan: "把现在的这个入口和架构去掉，
+再重新加一个 MLX 版" — the voice detector and the noise remover moved over with them.
 
-  SPEECH_MODELS + ModelStore   what can be downloaded, where it is kept, downloading (resumable,
-                               cancellable) and deleting
-  SpeechEngine                 loads a model the first time it is needed, keeps it for a while,
-                               turns sound into text; transcribes sound files
-  LocalDictation               one listening: sound comes in as it is spoken, is cut into
-                               sentences at the pauses, each sentence is recognized when it ends
-                               ("final") and, while it is still being spoken, about once a second
-                               ("partial": text that may still change)
+  SPEECH_MODELS    the preset speech models (the ids they always had)
+  SpeechEngine     turns sound into text with a downloaded model; transcribes sound files
+  SoundTreatment   what is done to the sound first: louder, noise taken out, where there is a voice
+  LocalDictation   one listening: sound comes in as it is spoken, is cut into sentences at the
+                   pauses, each sentence is recognized when it ends ("final") and, while it is
+                   still being spoken, about once a second ("partial": text that may still change)
 
-No Qt and nothing of Broccoli's main file in here. Everything slow runs on threads of its own;
-the recognizer itself runs outside Python's lock (onnxruntime).
+No Qt and nothing of Broccoli's main file in here. Everything slow runs on threads of its own, and
+the models themselves in another process.
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
 import os
 import queue
-import shutil
 import subprocess
-import tarfile
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
-import wave
+
+import local_hub
+import local_mlx
+from local_hub import DownloadCancelled, ModelStore  # noqa: F401  (the store of every local model)
 
 SAMPLE_RATE = 16000
 _LOG = logging.getLogger(__name__)
-_RELEASES = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
 
-# The models offered on the Local models page, in its order.
-#   archive      the file on the runtime's own release page (tar.bz2); folder = what it unpacks to
-#   download_mb  size of the download; disk_mb = size once unpacked
-#   language     'auto' = the model hears which language is spoken; 'given' = it must be told
-SPEECH_MODELS = (
-    {'id': 'qwen3-asr-0.6b', 'name': 'Qwen3-ASR 0.6B', 'kind': 'qwen3', 'language': 'auto',
-     'archive': 'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2',
-     'folder': 'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25', 'download_mb': 838, 'disk_mb': 972,
-     'licence': 'Apache-2.0'},
-    {'id': 'sensevoice-small', 'name': 'SenseVoice Small', 'kind': 'sense_voice', 'language': 'auto',
-     'archive': 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2',
-     'folder': 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17', 'download_mb': 155, 'disk_mb': 242,
-     'licence': 'FunASR Model Open Source License'},
-    {'id': 'whisper-turbo', 'name': 'Whisper large-v3-turbo', 'kind': 'whisper', 'language': 'given',
-     'archive': 'sherpa-onnx-whisper-turbo.tar.bz2',
-     'folder': 'sherpa-onnx-whisper-turbo', 'download_mb': 538, 'disk_mb': 1040,
-     'licence': 'MIT'},
-)
+# The speech models the Local models page always lists, in its order (local_hub.PRESETS).
+SPEECH_MODELS = tuple(entry for entry in local_hub.PRESETS if entry['kind'] == 'speech')
 _BY_ID = {entry['id']: entry for entry in SPEECH_MODELS}
-
-# the files a model cannot do without (checked before it counts as installed)
-_NEEDED = {
-    'qwen3': ('conv_frontend.onnx', 'encoder.int8.onnx', 'decoder.int8.onnx', 'tokenizer'),
-    'sense_voice': ('model.int8.onnx', 'tokens.txt'),
-    'whisper': ('turbo-encoder.int8.onnx', 'turbo-decoder.int8.onnx', 'turbo-tokens.txt'),
-}
 WHISPER_LANGUAGES = {'zh', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'yue'}
 
 
-def speech_model(model_id: str) -> dict | None:
-    return _BY_ID.get(str(model_id or ''))
+def speech_model(model_id: str, store: ModelStore | None = None) -> dict | None:
+    """A speech model by its id: a preset, or (with the store) one that was found and downloaded."""
+    found = _BY_ID.get(str(model_id or ''))
+    if found is None and store is not None:
+        entry = store.entry(model_id)
+        found = entry if entry and entry.get('kind') == 'speech' else None
+    return found
 
 
 def runtime_available() -> bool:
-    try:
-        import sherpa_onnx  # noqa: F401
-        import numpy  # noqa: F401
-        return True
-    except Exception:
-        return False
+    """Can a downloaded model run on this Mac? (Apple silicon, and this copy has the MLX runtime.)"""
+    return local_mlx.runtime_available()
 
 
-class DownloadCancelled(Exception):
-    pass
+_WORKER = {'object': None, 'lock': threading.Lock()}
 
 
-class ModelStore:
-    """The downloaded models on disk: <root>/models/<id>/… ; downloads in <root>/downloads/."""
+def shared_worker():
+    """The one MLX speech process of this Broccoli (speech-to-text, the voice detector, the noise
+    remover); None when this copy has no MLX runtime. It is started when something first asks it."""
+    if not local_mlx.runtime_available():
+        return None
+    with _WORKER['lock']:
+        if _WORKER['object'] is None:
+            _WORKER['object'] = local_mlx.SpeechWorker()
+        return _WORKER['object']
 
-    def __init__(self, root: str):
-        self.root = str(root)
-        self._lock = threading.Lock()
-        self._downloads = {}        # id → {'cancel': Event, 'done': int, 'total': int, 'state': str, 'error': str}
 
-    def model_dir(self, model_id: str) -> str:
-        return os.path.join(self.root, 'models', str(model_id))
-
-    def is_installed(self, model_id: str) -> bool:
-        entry = speech_model(model_id)
-        if entry is None:
-            return False
-        base = self.model_dir(model_id)
-        return all(os.path.exists(os.path.join(base, name)) for name in _NEEDED[entry['kind']])
-
-    def installed(self) -> list:
-        return [entry['id'] for entry in SPEECH_MODELS if self.is_installed(entry['id'])]
-
-    def delete(self, model_id: str) -> None:
-        if speech_model(model_id) is None:
-            return
-        self.cancel_download(model_id)
-        shutil.rmtree(self.model_dir(model_id), ignore_errors=True)
-        for name in (self._part_path(model_id),):
-            try:
-                os.remove(name)
-            except OSError:
-                pass
-
-    # ── downloading ──
-    def _part_path(self, model_id: str) -> str:
-        return os.path.join(self.root, 'downloads', f'{model_id}.part')
-
-    def download_state(self, model_id: str) -> dict:
-        """{'state': 'idle' | 'downloading' | 'unpacking' | 'failed', 'done', 'total', 'error'}"""
-        with self._lock:
-            job = self._downloads.get(model_id)
-            if job is None:
-                return {'state': 'idle', 'done': 0, 'total': 0, 'error': ''}
-            return {key: job[key] for key in ('state', 'done', 'total', 'error')}
-
-    def cancel_download(self, model_id: str) -> None:
-        with self._lock:
-            job = self._downloads.get(model_id)
-        if job is not None:
-            job['cancel'].set()
-
-    def start_download(self, model_id: str, on_change=None, url: str = '') -> bool:
-        """Starts (or goes on with) the download on a thread of its own; on_change(model_id) is
-        called from that thread whenever download_state() has news. False = unknown model, already
-        installed, or already downloading."""
-        entry = speech_model(model_id)
-        if entry is None or self.is_installed(model_id):
-            return False
-        with self._lock:
-            job = self._downloads.get(model_id)
-            if job is not None and job['state'] in ('downloading', 'unpacking'):
-                return False
-            job = self._downloads[model_id] = {'cancel': threading.Event(), 'done': 0, 'total': 0,
-                                               'state': 'downloading', 'error': ''}
-        tell = (lambda: on_change(model_id)) if on_change else (lambda: None)
-
-        def work():
-            try:
-                self._download(entry, job, tell, url or _RELEASES + entry['archive'])
-                with self._lock:
-                    self._downloads.pop(model_id, None)
-            except DownloadCancelled:
-                with self._lock:
-                    self._downloads.pop(model_id, None)     # the part file stays: the next start goes on from it
-            except Exception as error:
-                job['state'], job['error'] = 'failed', str(error)[:300]
-            tell()
-        threading.Thread(target=work, name=f'speech-model-download-{model_id}', daemon=True).start()
-        return True
-
-    def _download(self, entry: dict, job: dict, tell, url: str) -> None:
-        part = self._part_path(entry['id'])
-        os.makedirs(os.path.dirname(part), exist_ok=True)
-        have = os.path.getsize(part) if os.path.exists(part) else 0
-        request = urllib.request.Request(url, headers={'User-Agent': 'Broccoli'})
-        if have:
-            request.add_header('Range', f'bytes={have}-')
-        try:
-            response = urllib.request.urlopen(request, timeout=30)
-        except urllib.error.HTTPError as error:
-            if error.code != 416:       # 416: the part file already is the whole file
-                raise
-            response = None
-        if response is not None:
-            resumed = response.status == 206
-            if have and not resumed:
-                have = 0                # the server sent the whole file again
-            length = int(response.headers.get('Content-Length', 0) or 0)
-            job['total'] = have + length if length else 0
-            job['done'] = have
-            tell()
-            last = time.monotonic()
-            with open(part, 'ab' if resumed else 'wb') as out:
-                while True:
-                    if job['cancel'].is_set():
-                        raise DownloadCancelled()
-                    block = response.read(256 * 1024)
-                    if not block:
-                        break
-                    out.write(block)
-                    job['done'] += len(block)
-                    if time.monotonic() - last >= 0.3:
-                        last = time.monotonic()
-                        tell()
-            if job['total'] and job['done'] < job['total']:
-                raise OSError('The download ended early. Start it again to go on.')
-        job['state'] = 'unpacking'
-        tell()
-        staging = tempfile.mkdtemp(prefix=f'{entry["id"]}-', dir=os.path.dirname(part))
-        try:
-            with tarfile.open(part, 'r:bz2') as archive:
-                for member in archive:
-                    if job['cancel'].is_set():
-                        raise DownloadCancelled()
-                    if '/test_wavs/' in '/' + member.name:      # sample recordings: not needed
-                        continue
-                    archive.extract(member, staging, filter='data')
-            unpacked = os.path.join(staging, entry['folder'])
-            if not all(os.path.exists(os.path.join(unpacked, name)) for name in _NEEDED[entry['kind']]):
-                try:
-                    os.remove(part)     # not worth going on from: the next start downloads it afresh
-                except OSError:
-                    pass
-                raise OSError('The downloaded model is incomplete.')
-            target = self.model_dir(entry['id'])
-            shutil.rmtree(target, ignore_errors=True)
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            os.replace(unpacked, target)
-        except (tarfile.TarError, EOFError) as error:
-            try:
-                os.remove(part)         # a broken archive is not worth going on from
-            except OSError:
-                pass
-            raise OSError(f'The downloaded file is damaged ({error}). Download it again.')
-        finally:
-            shutil.rmtree(staging, ignore_errors=True)
-        try:
-            os.remove(part)
-        except OSError:
-            pass
+def stop_shared_worker() -> None:
+    """Broccoli is closing: the speech process ends with it (it would also notice by itself)."""
+    with _WORKER['lock']:
+        worker = _WORKER['object']
+    if worker is not None:
+        worker.stop()
 
 
 def _wave_data(path: str) -> bytes:
@@ -271,77 +113,48 @@ def read_sound_file(path: str):
 
 
 class SpeechEngine:
-    """Loads a downloaded model when it is first needed and keeps it until it has not been used
-    for `idle_seconds` (a model takes a second or two to load and up to a few GB of memory)."""
+    """Sound → text with a downloaded speech model. The model lives in the MLX worker, which loads
+    it when it is first needed and lets it go after ten idle minutes (a model takes a few seconds
+    to load and one to three GB of memory)."""
 
-    def __init__(self, store: ModelStore, idle_seconds: float = 600.0, threads: int = 4):
+    def __init__(self, store: ModelStore, worker=None):
         self.store = store
-        self._idle_seconds = float(idle_seconds)
-        self._threads = int(threads)
-        self._lock = threading.Lock()
-        self._loaded = {}           # (model id, language) → [recognizer, last used]
-        self._use = threading.Lock()    # one recognition at a time (they would only slow each other)
         # how the sound is treated before it is recognized (SoundTreatment below): a function that
         # gives {'detector', 'gain', 'denoise'} when a listening starts, and the folder with the two
-        # small models. None = nothing is treated (the way it was before 2026-11-21).
+        # small models (the voice detector's and the noise remover's). None = nothing is treated.
         self.sound_options = None
         self.sound_models = ''
+        self._worker = worker
 
-    def loaded(self) -> list:
-        with self._lock:
-            return sorted(key[0] for key in self._loaded)
+    @property
+    def worker(self):
+        worker = self._worker if self._worker is not None else shared_worker()
+        if worker is None:
+            raise local_mlx.RuntimeMissing(local_mlx.runtime_problem() or 'not_installed')
+        return worker
 
-    def unload(self, model_id: str = '') -> None:
-        with self._lock:
-            for key in [key for key in self._loaded if not model_id or key[0] == model_id]:
-                del self._loaded[key]
-
-    def _drop_idle(self):
-        now = time.monotonic()
-        with self._lock:
-            for key in [key for key, item in self._loaded.items() if now - item[1] > self._idle_seconds]:
-                del self._loaded[key]
-
-    def recognizer(self, model_id: str, language: str = ''):
-        entry = speech_model(model_id)
+    def _folder(self, model_id: str) -> tuple:
+        entry = speech_model(model_id, self.store)
         if entry is None or not self.store.is_installed(model_id):
             raise LookupError(f'speech model not installed: {model_id}')
-        language = str(language or '').lower().split('-')[0]
-        key = (model_id, language if entry['language'] == 'given' else '')
-        self._drop_idle()
-        with self._lock:
-            item = self._loaded.get(key)
-            if item is not None:
-                item[1] = time.monotonic()
-                return item[0]
-        import sherpa_onnx
-        base = self.store.model_dir(model_id)
+        return self.store.model_dir(model_id), entry
 
-        def at(name):
-            return os.path.join(base, name)
-        if entry['kind'] == 'qwen3':
-            made = sherpa_onnx.OfflineRecognizer.from_qwen3_asr(
-                conv_frontend=at('conv_frontend.onnx'), encoder=at('encoder.int8.onnx'),
-                decoder=at('decoder.int8.onnx'), tokenizer=at('tokenizer'), num_threads=self._threads)
-        elif entry['kind'] == 'sense_voice':
-            made = sherpa_onnx.OfflineRecognizer.from_sense_voice(
-                model=at('model.int8.onnx'), tokens=at('tokens.txt'), num_threads=self._threads, use_itn=True)
-        else:
-            made = sherpa_onnx.OfflineRecognizer.from_whisper(
-                encoder=at('turbo-encoder.int8.onnx'), decoder=at('turbo-decoder.int8.onnx'),
-                tokens=at('turbo-tokens.txt'), num_threads=self._threads,
-                language=key[1] if key[1] in WHISPER_LANGUAGES else 'en', task='transcribe')
-        with self._lock:
-            self._loaded[key] = [made, time.monotonic()]
-        return made
+    def unload(self, model_id: str = '') -> None:
+        try:
+            self.worker.unload(self.store.model_dir(model_id) if model_id else '')
+        except Exception:
+            pass
+
+    def warm(self, model_id: str) -> None:
+        """Loads the model now (a listening is about to start), so the first sentence does not wait."""
+        folder, _entry = self._folder(model_id)
+        self.worker.warm(folder)
 
     def recognize(self, model_id: str, samples, language: str = '') -> str:
-        recognizer = self.recognizer(model_id, language)
-        with self._use:
-            stream = recognizer.create_stream()
-            stream.accept_waveform(SAMPLE_RATE, samples)
-            recognizer.decode_stream(stream)
-            return str(stream.result.text or '').strip()
+        folder, entry = self._folder(model_id)
+        language = str(language or '').lower().split('-')[0]
+        told = (language if language in WHISPER_LANGUAGES else 'en') if entry.get('language') == 'given' else ''
+        return str(self.worker.recognize(folder, samples, told) or '').strip()
 
     def transcribe_file(self, model_id: str, path: str, language: str = '') -> str:
         """A whole sound file: cut at the pauses (the models are made for sentences, not hours),
@@ -422,21 +235,22 @@ def cut_at_pauses(samples, pause_seconds: float = 0.6, max_seconds: float = 25.0
             for a, b in pieces if (b - a) * FRAME_SECONDS >= 0.25]
 
 
-# ── treating the sound before it is recognized (2026-11-21) ──────────────────────────────────
-# Measured that day on 90 s of a voice across a large room (loudness about 0.011): the loudness
+# ── treating the sound before it is recognized (2026-11-21; on MLX since 2026-12-05) ─────────
+# Measured on 2026-11-21 on 90 s of a voice across a large room (loudness about 0.011): the loudness
 # threshold above (PauseDetector) took 5.8 s of it for speech, and nothing at all once the sound
 # was a third as loud — the models themselves still wrote the whole talk at a tenth of the
 # loudness. So three things, each with its own switch in Settings → Voice input (Ryan: "三样是不是
 # 都可以做成开关"), and only for the downloaded models (Apple's recognizer listens by itself):
 #   detector  a small model says where there is a voice (Silero VAD) instead of "louder than X"
 #   gain      quiet sound is made louder (never more than 30 times, never quieter)
-#   denoise   keys, fans and the like are taken out (GTCRN) before anything else hears the sound
+#   denoise   keys, fans and the like are taken out (DeepFilterNet) before anything else hears it
 # Order: gain → denoise → detector → the speech model. The noise remover is only any good WITH the
 # detector (it turns pauses into pure silence, which the loudness threshold cuts to crumbs), and
 # the detector alone hears no voice at all when quiet speech has loud keys over it.
+# The two small models run in the MLX worker like the speech models; their files ship with Broccoli.
 SOUND_DEFAULTS = {'detector': True, 'gain': True, 'denoise': False}
-VAD_MODEL_FILE = 'silero_vad.onnx'          # MIT (snakers4/silero-vad), 0.6 MB
-DENOISE_MODEL_FILE = 'gtcrn_simple.onnx'    # MIT (Xiaobin-Rong/gtcrn), 0.5 MB
+VAD_MODEL_FOLDER = 'silero-vad'             # MIT (snakers4/silero-vad; MLX files: mlx-community/silero-vad), 2 MB
+DENOISE_MODEL_FOLDER = 'deepfilternet'      # MIT / Apache-2.0 (Rikorose/DeepFilterNet 3; mlx-community/DeepFilterNet-mlx), 9 MB
 GAIN_TARGET = 0.08                          # the loudness that loud frames are brought to
 GAIN_MAX = 30.0
 
@@ -448,32 +262,29 @@ def loudness_of(samples) -> float:
 
 class SoundTreatment:
     """What one listening (or one file) does to its sound. Anything that cannot be set up (a model
-    file missing, the runtime too old) is simply left out — the listening goes on without it."""
+    file missing, no MLX runtime) is simply left out — the listening goes on without it."""
 
-    def __init__(self, options=None, models_dir: str = ''):
+    def __init__(self, options=None, models_dir: str = '', worker=None):
         options = options if isinstance(options, dict) else {}
         self.gain = bool(options.get('gain'))
         self.denoise = bool(options.get('denoise'))
         self.detector = bool(options.get('detector'))
         self._models_dir = str(models_dir or '')
+        self._worker = worker
         self._loud = 0.02               # the loudness of the loud frames lately (gain = target / this)
         self._factor = 1.0
         self._pauses = PauseDetector()
-        self._vad = None
-        self._vad_window = 512
-        self._vad_pending = None
-        self._online = None
+        self._vad = None                # the voice detector's session in the worker
+        self._online = None             # the noise remover's
         if self.detector:
             try:
-                self._vad = self._make_vad(0.1)
+                self._vad = self._worker.vad_open(0.1, self._need(VAD_MODEL_FOLDER))
             except Exception as error:
                 _LOG.warning('The voice detector could not be set up: %s', error)
                 self.detector = False
         if self.denoise:
             try:
-                import sherpa_onnx
-                self._online = sherpa_onnx.OnlineSpeechDenoiser(sherpa_onnx.OnlineSpeechDenoiserConfig(
-                    model=self._denoise_model_config()))
+                self._online = self._worker.denoise_open(self._need(DENOISE_MODEL_FOLDER))
             except Exception as error:
                 _LOG.warning('The noise remover could not be set up: %s', error)
                 self.denoise = False
@@ -487,7 +298,11 @@ class SoundTreatment:
             options = asks() if callable(asks) else None
         except Exception:
             options = None
-        return cls(options, getattr(engine, 'sound_models', ''))
+        try:
+            worker = getattr(engine, 'worker', None)
+        except Exception:               # (no MLX runtime on this Mac)
+            worker = None
+        return cls(options, getattr(engine, 'sound_models', ''), worker if worker is not None else shared_worker())
 
     def describe(self) -> dict:
         return {'detector': self.detector, 'gain': self.gain, 'denoise': self.denoise}
@@ -498,28 +313,24 @@ class SoundTreatment:
         needs a moment longer than the loudness threshold to be sure."""
         return 10 if self.detector else 7
 
-    def _file(self, name: str) -> str:
-        path = os.path.join(self._models_dir, name)
-        if not os.path.isfile(path):
+    def _need(self, folder: str) -> str:
+        """The folder of one of the two small models; OSError when it (or the runtime) is not there."""
+        if self._worker is None:
+            raise OSError('no MLX runtime')
+        path = os.path.join(self._models_dir, folder)
+        if not os.path.isfile(os.path.join(path, 'model.safetensors')):
             raise OSError('missing ' + path)
         return path
 
-    def _make_vad(self, min_silence: float):
-        import sherpa_onnx
-        config = sherpa_onnx.VadModelConfig()
-        config.silero_vad.model = self._file(VAD_MODEL_FILE)
-        config.silero_vad.min_silence_duration = float(min_silence)
-        config.silero_vad.min_speech_duration = 0.1
-        config.silero_vad.max_speech_duration = 25.0
-        config.sample_rate = SAMPLE_RATE
-        self._vad_window = int(config.silero_vad.window_size)
-        return sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=60)
-
-    def _denoise_model_config(self):
-        import sherpa_onnx
-        return sherpa_onnx.OfflineSpeechDenoiserModelConfig(
-            gtcrn=sherpa_onnx.OfflineSpeechDenoiserGtcrnModelConfig(model=self._file(DENOISE_MODEL_FILE)),
-            num_threads=1, provider='cpu')
+    def close(self) -> None:
+        """The listening is over: the worker lets the two sessions go."""
+        for ident in (self._vad, self._online):
+            if ident is not None and self._worker is not None:
+                try:
+                    self._worker.close(ident)
+                except Exception:
+                    pass
+        self._vad = self._online = None
 
     # ── as the sound comes (a listening) ──
     def clean(self, samples):
@@ -531,7 +342,11 @@ class SoundTreatment:
         if self.gain and len(samples):
             samples = self._louder(samples)
         if self._online is not None and len(samples):
-            samples = np.asarray(self._online.run(samples, SAMPLE_RATE).samples, dtype='float32')
+            try:
+                samples = np.asarray(self._worker.denoise_feed(self._online, samples), dtype='float32')
+            except Exception as error:
+                _LOG.warning('The noise remover stopped: %s', error)
+                self._online, self.denoise = None, False
         return samples
 
     def finish(self):
@@ -539,7 +354,7 @@ class SoundTreatment:
         if self._online is None:
             return np.zeros(0, dtype='float32')
         try:
-            return np.asarray(self._online.flush().samples, dtype='float32')
+            return np.asarray(self._worker.denoise_feed(self._online, np.zeros(0, dtype='float32'), last=True), dtype='float32')
         except Exception:
             return np.zeros(0, dtype='float32')
 
@@ -563,16 +378,14 @@ class SoundTreatment:
     def is_speech(self, frame) -> bool:
         """Is someone speaking in this frame of (treated) sound?"""
         import numpy as np
-        if self._vad is None:
-            return self._pauses.is_speech(float(np.sqrt(np.mean(frame * frame))) if len(frame) else 0.0)
-        pending = frame if self._vad_pending is None else np.concatenate([self._vad_pending, frame])
-        while len(pending) >= self._vad_window:
-            self._vad.accept_waveform(pending[:self._vad_window])
-            pending = pending[self._vad_window:]
-        self._vad_pending = pending
-        while not self._vad.empty():        # (its own pieces are not used: only "speaking now?")
-            self._vad.pop()
-        return bool(self._vad.is_speech_detected())
+        if self._vad is not None:
+            try:
+                return bool(self._worker.vad_feed(self._vad, frame))
+            except Exception as error:
+                # the worker is gone: the rest of this listening goes by loudness
+                _LOG.warning('The voice detector stopped: %s', error)
+                self._vad, self.detector = None, False
+        return self._pauses.is_speech(float(np.sqrt(np.mean(frame * frame))) if len(frame) else 0.0)
 
     # ── a whole recording at once (a file) ──
     def whole(self, samples):
@@ -589,10 +402,7 @@ class SoundTreatment:
                 samples = samples * np.float32(factor)
         if self.denoise:
             try:
-                import sherpa_onnx
-                remover = sherpa_onnx.OfflineSpeechDenoiser(sherpa_onnx.OfflineSpeechDenoiserConfig(
-                    model=self._denoise_model_config()))
-                samples = np.asarray(remover.run(samples, SAMPLE_RATE).samples, dtype='float32')
+                samples = np.asarray(self._worker.denoise_whole(samples, self._need(DENOISE_MODEL_FOLDER)), dtype='float32')
             except Exception as error:
                 _LOG.warning('The noise remover failed on a file: %s', error)
         return samples
@@ -602,21 +412,12 @@ class SoundTreatment:
         if not self.detector:
             return cut_at_pauses(samples, max_seconds=max_seconds)
         try:
-            vad = self._make_vad(0.6)
-            window, pad, pieces = self._vad_window, int(0.2 * SAMPLE_RATE), []
-
-            def take():
-                while not vad.empty():
-                    piece = vad.front
-                    start, length = int(piece.start), len(piece.samples)
-                    vad.pop()
-                    if length >= int(0.25 * SAMPLE_RATE):
-                        pieces.append((max(0, start - pad), min(len(samples), start + length + pad)))
-            for index in range(0, len(samples) - window + 1, window):
-                vad.accept_waveform(samples[index:index + window])
-                take()
-            vad.flush()
-            take()
+            pad, longest, pieces = int(0.2 * SAMPLE_RATE), int(max_seconds * SAMPLE_RATE), []
+            for start, end in self._worker.vad_cut(samples, 0.6, self._need(VAD_MODEL_FOLDER)):
+                if end - start < int(0.25 * SAMPLE_RATE):
+                    continue
+                for at in range(start, end, longest):       # (no piece longer than the models are made for)
+                    pieces.append((max(0, at - pad), min(len(samples), min(at + longest, end) + pad)))
             return pieces
         except Exception as error:
             _LOG.warning('The voice detector failed on a file: %s', error)
@@ -773,6 +574,7 @@ class LocalDictation:
                 self._jobs.put(('final', np.concatenate(sentence)))     # the last words when it stops
         except Exception as error:
             self._on_error('recognition_failed', str(error)[:300])
+        treatment.close()
         self._jobs.put(('end', None))
 
     # ── the recognizing thread ──

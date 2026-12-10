@@ -4,7 +4,7 @@ switch and Copy setup). Loaded by i18n/gen_ts.py (one table per feature)."""
 
 FEATURE_TRANSLATIONS = {
     "Let other AI apps use Broccoli's tools (MCP)": (
-        '让其他 AI 软件使用 Broccoli 的工具（MCP）', 'ほかの AI アプリから Broccoli のツールを使えるようにする（MCP）'),
+        '让其他 AI 软件使用 Broccoli 的工具（MCP）', 'ほかの AI アプリに Broccoli のツールを公開（MCP）'),
     'AI apps that support MCP (Claude Desktop, Cursor, …) can then read and manage your conversations, '
     'models, memory and scheduled tasks — and the tools of your other apps on this Mac. '
     'Copy setup gives the lines to paste into that app.': (

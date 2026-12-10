@@ -78,21 +78,12 @@ FEATURE_TRANSLATIONS = {
         '録音が外に出ることはありません。'),
     'Tidying what you said… Click to keep it as it is.': ('正在整理你说的话… 点一下保持原样。', '話した内容を整えています… クリックするとそのまま残します。'),
     # downloadable speech models (2026-11-16)
-    "A downloaded speech model listens instead of the one built into macOS when its profile comes first in the "
-    "“Speech to text” row of the Model roles page. Downloads come from the model runtime's release page and can be "
-    "stopped and gone on with later.": (
-        '下载的语音模型，只要它的配置排在“模型分工”页“语音转文字”那一行的第一个，就由它代替 macOS 自带的来听。'
-        '模型从运行库的发布页下载，可以中途停下、以后接着下。',
-        'ダウンロードした音声モデルは、そのプロファイルが「モデルの役割」ページの「音声文字起こし」行の先頭にあるとき、'
-        'macOS 内蔵のものに代わって聞き取ります。モデルはランタイムのリリースページからダウンロードされ、'
-        '途中で止めて、あとで続きから再開できます。'),
     'Delete “{name}” from this Mac? It can be downloaded again.': (
         '把“{name}”从这台 Mac 上删除？以后可以重新下载。', '「{name}」をこの Mac から削除しますか？あとで再度ダウンロードできます。'),
     'Download': ('下载', 'ダウンロード'),
     'Stop download': ('停止下载', 'ダウンロードを中止'),
     'Downloading… {percent}%': ('下载中… {percent}%', 'ダウンロード中… {percent}%'),
     'Not downloaded': ('没有下载', '未ダウンロード'),
-    'Unpacking…': ('解压中…', '展開中…'),
     'The download failed. Start it again to go on.': ('下载失败了。再点一次下载可以接着下。', 'ダウンロードに失敗しました。もう一度開始すると続きから再開します。'),
     # the circle's recording: the card above it, the remembered text box, the clipboard (2026-11-16)
     'Listening…': ('正在听…', '聞き取り中…'),
@@ -268,15 +259,12 @@ FEATURE_TRANSLATIONS = {
         'システムの音だけ：相手の声はきれいに録音されますが、自分の声は録音されません。\n'
         '両方録音：自分の声も録音されますが、相手の言葉が一部重複します。\n\n'
         'ヘッドホンを使えばこの問題は起きません。'),
-    "Don't Insert": ('不插入', '挿入しない'),
-    'Insert After All': ('还是插入', 'やはり挿入'),
-    'Keep listening, but do not put the words into the app in front (another app that follows the live transcript still gets them)': ('继续听，但不把字打进前台的软件（订阅实时转写的软件照样收得到）', '聞き取りは続けますが、手前のアプリには入力しません（リアルタイム文字起こしを受け取るアプリには届きます）'),
-    '→ Nowhere: only heard': ('→ 不插入：只听写', '→ 入力しない：聞き取りのみ'),
-    'Not inserted: only heard (kept in the dictation history)': ('没有插入：只听写了（已存进听写记录）', '入力していません：聞き取りのみ（音声入力の履歴に保存）'),
+    # 2026-12-07: the card's last capsule is "Cancel" (the word itself is in the main table); "Don't Insert" is gone
+    'Stop this recording now and throw it away: nothing is typed, copied or kept': ('马上停止这次录音并丢掉：不填、不复制、不存', 'この録音を今すぐ止めて破棄します：入力もコピーも保存もしません'),
+    'Cancelled.': ('已取消。', 'キャンセルしました。'),
     # 2026-11-22: the dictated words on the circle's card can be edited (style book 5.1.18)
     'Done editing (⌘↩)': ('改好了（⌘↩）', '編集を終える（⌘↩）'),
     'Editing: press ✓ when done. Broccoli learns from what you change.': ('正在修改：改好按 ✓。Broccoli 会从你的修改里学习。', '編集中：終わったら ✓ を押してください。Broccoli は直した内容から学びます。'),
-    'Press ✓ when it reads right.': ('改对了就按 ✓。', '正しくなったら ✓ を押してください。'),
     'Press ✓ when it reads right: then it goes into {app}.': ('改对了就按 ✓，然后填进 {app}。', '正しくなったら ✓ を押してください。{app} に入力します。'),
     'Press ✓ when it reads right: then it is copied.': ('改对了就按 ✓，然后复制到剪贴板。', '正しくなったら ✓ を押してください。クリップボードにコピーします。'),
     'Learned: {pairs}': ('学到了：{pairs}', '学習しました：{pairs}'),

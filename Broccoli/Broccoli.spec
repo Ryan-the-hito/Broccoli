@@ -7,15 +7,83 @@
 #   broccoli_python.py (2026-11-12: the app's own Python for the code runner — see "BroccoliPython" below),
 #   computer_use_display.py, computer_use_experience.py, smooth_widgets.py,
 #   the images / icons / default .txt files below, vendor/ (xterm + mermaid.min.js),
-#   i18n/*.qm (Chinese / Japanese UI), MathJax-2.7.1/ (formulas in the Agent conversation),
+#   i18n/*.qm (the UI in twelve languages besides English, 2026-12-07), MathJax-2.7.1/ (formulas in the Agent conversation),
 #   open_connector/ (2026-10-29: the built-in Open Connector server — Settings › Connected apps),
 #   codexbar/ (2026-10-30: CodexBar's command-line build for the usage bars — Settings › Usage),
 #   agentsview/ (2026-10-31: reads the AI sessions on this Mac for the AI tasks column — Settings › AI tasks),
 #   office_editor/ + office_editor_bridge.py + office_files.py (2026-11-11: Word / Excel / PowerPoint in
 #   the editor — see "Office editor" below),
-#   cli_proxy/ (2026-11-12: CLIProxyAPI for subscription sign-ins — Settings › Models › Subscriptions).
+#   cli_proxy/ (2026-11-12: CLIProxyAPI for subscription sign-ins — Settings › Models › Subscriptions),
+#   glass_kit.py, markdown_preview.py, watermelon_notes.py, app_desktop.py (2026-11-28: shared by all five
+#   apps; byte copies of the source folder's, which are copies of shared/),
+#   task_email.py (2026-12-04, 598: the result of a scheduled task sent to the person's mailbox — plain SMTP
+#   from Python's own smtplib / ssl / email; the sender passwords in the login keychain through pyobjc's
+#   Security, already a hidden import; nothing new to sign, no new entitlement),
+#   carry_tidy.py (2026-12-07, 620: what is kept from one run to the next is tidied — a scheduled task's files, the
+#   permanent memory, the dated notes, the Wiki; plain Python, imported at the top of Broccoli.py),
+#   local_hub.py + local_mlx.py (2026-12-05, 608: the models downloaded in Settings › Models › Local models —
+#   the presets, Hugging Face search, the store on disk; the MLX runtime's processes), local_mlx_worker.py +
+#   BroccoliLocalModels.spec + mlx_runtime/ (2026-12-06: the process those models run in, built as
+#   Contents/Helpers/BroccoliLocalModels.app — see "Local models (MLX)" below).
 # A missing one stops the build (REQUIRED below) instead of shipping an app without it.
-# (Last synced from the source folder 2026-11-26, Broccoli_26new-569 = 2.0.22 (546-569: Broccoli's own 69 tools
+# (Last synced from the source folder 2026-12-10 afternoon, Broccoli_26new-641 = 2.0.23, still unreleased
+#  (releases/latest = v2.0.22). 641: the delivery check sees the whole run, an answer written is no longer taken back
+#  and lost, a scheduled task's answer missing most of its sections is replaced by the run's own report file (or
+#  asked for once more, or mailed marked ⚠️); a new tool send_task_email (82 tools); format_base.py changed (copied
+#  again from shared/); i18n regenerated (three new strings, none unfinished). Nothing new to ship.
+#  640: the two local doors (49153 for timed tasks, 49152 for the browser) are tried again every 5 s when
+#  they cannot open and reopened when they close; a run with a HOME of its own (a test) takes a free port instead —
+#  standard library only, nothing new to ship. 639: five tools for what 614-638 added (list_agent_roles, update_conversation_roles,
+#  update_conversation_effort, get / set_ui_language) and the setting conversation_auto_names — 81 tools. 638: what
+#  opened on hover stays while the pointer is on its way to it and closes 0.8 s after it left (a setting); 637: the
+#  roles of a conversation another Mac runs; 634: roles that work on a question instead of the planner; 633: one
+#  thinking level for a conversation or a group; 628: new conversations named from the person's own words; 629:
+#  scheduled tasks faster (a timeout moves on to the next model, the format check looks at the skeleton); 620 / 625:
+#  what is kept from one run to the next is tidied, NEW module carry_tidy.py (REQUIRED + hidden import below); 621:
+#  @ Claude Code / Codex go on with a chosen earlier session; 622 / 624: a tool error no longer drops a step, what
+#  was found is kept; 619: the update window redone, with this version's release notes; 616 / 618: the UI in
+#  thirteen languages and "System Language" — ten new i18n/broccoli_<code>.qm (folder_datas takes every .qm; the
+#  twelve are in REQUIRED now); 614, 615, 617, 623, 626, 627, 630-632, 635, 636: smaller changes and fixes. Outside
+#  programs: CodexBar v0.86.0, agentsview v0.51.0, CLIProxyAPI v8.1.20 (licences same); the other two unchanged.
+#  Libraries: openai 3.66.0, openai-codex-cli-bin 0.175.0 (LICENSE / NOTICE same as rust-v0.175.0),
+#  pyinstaller-hooks-contrib 2026.11; claude-agent-sdk 0.2.190 (Claude Code 2.1.337) is the latest; held as before.)
+# (Before that: synced 2026-12-06, Broccoli_26new-613 = 2.0.23, still unreleased (releases/latest =
+#  v2.0.22). 613: three tools for the models on this Mac (list_local_models, search_local_models,
+#  create_local_model_download; 76 tools). 612: bringing the main window out has one way in, approval windows no longer
+#  lock the app; 611: the settings pages' checkbox rows; 610: a deliverable that is not done yet is gone on with by
+#  itself, task e-mails go to nobody until addresses are ticked; 609: parallel steps share their result sheets;
+#  608: the local models moved to MLX (sherpa-onnx is gone: no longer imported, no longer shipped; the voice
+#  detector's and the noise remover's small models are MLX files in voice_input/sound_models); 607: a step's
+#  several searches merged into one result sheet; 603-606: steps and the final answer share one toolbox and one
+#  loop; 602: files the AI makes go into the conversation's own work folder; 601: the task e-mail settings redone.
+#  Outside programs: agentsview v0.50.0, CLIProxyAPI v8.1.17 (licences same); the other three unchanged.
+#  Libraries: claude-agent-sdk 0.2.190 (Claude Code 2.1.337), openai 3.65.0, openai-codex-cli-bin 0.174.0 (LICENSE /
+#  NOTICE same as rust-v0.174.0); held as before. MLX runtime (its own environment): mlx 0.32.5, mlx-lm 0.32.2,
+#  mlx-audio 0.6.9 — the latest — with MLX's build for macOS 14 (MLX_MACOS=14.0 mlx_runtime/build.sh: the build pip
+#  takes on this Mac is for macOS 27 only; the macOS 14 one gave the same transcripts and chat answers here, no
+#  slower, 371 MB instead of 439 MB). The worker app is built before the QtWebEngine check, not between it and the
+#  analysis.)
+# (Before that: synced 2026-12-04 (second sync that day), Broccoli_26new-600 = 2.0.23, still unreleased
+#  (releases/latest = v2.0.22). 599 + 600: a window marked for every Space that the system took off every Space while it
+#  was hidden comes up all the same (shared app_desktop.keep_window_on_its_spaces; main window, circle, shelf;
+#  600: asked only on the Mac's real screen — offscreen there is no system window);
+#  598: scheduled-task results by e-mail, NEW module task_email.py (REQUIRED + hidden import below);
+#  597: copied tasks share one format base (format_base.py changed); 596: any picture is converted to JPEG / PNG
+#  before it goes to a model. Outside programs: agentsview v0.49.1, CLIProxyAPI v8.1.15 (licences same); the other
+#  three unchanged. Libraries that day: openai 3.63.0, lxml 6.2.1, markdown2 2.5.6, Pygments 2.21.0,
+#  prompt-toolkit 3.0.53, pynput 1.8.2, mistune 3.4.0, idna 3.21 (held: browser-use 0.13.14 and its pins, numpy,
+#  cryptography, pandas; openai-codex-cli-bin stays 0.172.0).
+#  Before that, the same day: Broccoli_26new-595 = 2.0.23 (595: an AI edit of a Word / PowerPoint file is no longer dropped — what became of an edit is said under the answer, a file that is no longer in the editor is written directly, the editor's state is taken when the question is sent, a script that writes an office file is not a hand edit, refused tool rounds are not counted, a Word paragraph bold as a whole is **marked** in its text view (office_files.py); 594: a task's fixed format, new module format_base.py (shared/); 593: the share picture no longer cuts a wide table's last column; 592: every request to a model of Settings › Models moves on to the next one of its row when it cannot be reached; a camera's raw picture (.dng) from the phone or attached here becomes a JPEG; 591: every "default model" is Settings › Models › Default chat's first usable one, the profile shown on the profiles page only the last fallback; 590: the dictation's translation uses Settings › Models › Default chat's order, not the active profile; 589: the circle's dictation is translated while it is spoken, sentence by sentence; 588: a shortcut for a same-place screenshot into the attachments, not sent; 587: the region screenshot shortcut goes into an open web bar; 586: a global shortcut is not passed on; 585: a picture reaches a web chat once; 583-584: usual steps in the Models panel and the group settings' Models page; 582: the review of an app's tool; 579-581: memory —
+#  glass windows, pictures read from macOS and worker threads no longer kept; a hung Browser Use start is stopped;
+#  the planner reads the saved memory; iPhone messages wait in Queued prompts). No new module or file to bundle.
+#  Before that: 2026-11-28, Broccoli_26new-578 = 2.0.23 (578: app_family.py, the one prompt when
+#  Broccoli needs another app of ours), still unreleased (573 translate after
+#  dictation, 574-576 fixes, 577 the five apps share glass_kit / markdown_preview / watermelon_notes / app_desktop:
+#  start on login, one copy at a time, Dock click, system notifications, error log); Open Connector v1.11.0, CLIProxyAPI v8.1.8 (licences same);
+#  lxml 6.2.0. Before that: 2026-11-27, Broccoli_26new-572 = 2.0.23 (2.0.22 is released; 570: a skill
+#  step can call the tools other apps bring, an app's data is changed only through its tools; 571: the remaining
+#  right-click menus are the system's); CLIProxyAPI v8.1.7; openai 3.60.0, sherpa-onnx 2.0.3; no new modules.
+#  Before that: 2026-11-26, Broccoli_26new-569 = 2.0.22 (546-569: Broccoli's own 69 tools
 #  + other apps' tools through app_mcp_host.py, a step can ask the person, skill-creator, editor / reader in the menu,
 #  memory sync between Macs, web send / capture rules, MCP names after the model); agentsview v0.48.0, CLIProxyAPI v8.1.4;
 #  libraries: claude-agent-sdk 0.2.189 (Claude Code 2.1.332), openai 3.59.0, openai-codex-cli-bin 0.172.0 (LICENSE /
@@ -87,6 +155,21 @@
 # Not tried yet with a real Developer ID build: whether macOS asks for the microphone in Broccoli's
 # name (it should: Broccoli starts the helper) is to be checked on the first signed build.
 #
+# Local models (MLX) (2026-12-06; the models themselves are never packaged: the user downloads them in
+# Settings › Models › Local models). They run in a process of their own, local_mlx_worker.py, built from the MLX
+# runtime's OWN Python — mlx_runtime/env next to this spec, made once with
+#     MLX_MACOS=14.0 mlx_runtime/build.sh && mlx_runtime/env/bin/pip install -r mlx_runtime/requirements-build.txt
+# (MLX_MACOS=14.0: MLX's build for macOS 14, so the worker runs wherever Broccoli runs — pip alone takes the build
+# for the Mac it runs on, and one made on macOS 27 needs 27; the check after QT_MINIMUM_MACOS stops such a build)
+# — by BroccoliLocalModels.spec, which this spec runs by itself before its own analysis (with its own PyInstaller
+# cache, under build/), and then puts the result into the app as
+#     dist/Broccoli.app/Contents/Helpers/BroccoliLocalModels.app      (~370 MB; local_mlx.packaged_worker_path())
+# A nested app, not a fifth program in Contents/MacOS: its libraries are other versions of Broccoli's own (numpy,
+# transformers …) and keep their own Frameworks / Resources. Signing: like every nested app — its Mach-O files
+# (the executable with entitlements.plist), then the .app itself, before the outer app (Ryan's script does it in its
+# steps 4 and 5). No new entitlement: it opens no microphone and needs nothing of the system. Without
+# INCLUDE_LOCAL_MODELS the app still runs; Settings then says the models cannot run in this copy.
+#
 # Office editor (2026-11-11): office_editor/ is the bundled office-editing component (ranuts/document
 # = the ONLYOFFICE web editors + their converter as WebAssembly, AGPL-3.0, ~530 MB of static files).
 # It is refreshed as a whole with the source folder's external_update.py (update office_editor
@@ -120,10 +203,20 @@
 #         --sign "Developer ID Application: <your name> (<team id>)" \
 #         dist/Broccoli.app/Contents/Frameworks/PyQt6/Qt6/lib/QtWebEngineCore.framework/Versions/Resources
 #
+# Local models' worker (2026-12-06): Contents/Helpers/BroccoliLocalModels.app — first every Mach-O file inside it
+# (its executable Contents/MacOS/BroccoliLocalModels with entitlements.plist, its libraries without), then the
+# nested app itself, then the outer app:
+#     codesign --force --options runtime --timestamp --entitlements entitlements.plist \
+#         --sign "Developer ID Application: <your name> (<team id>)" \
+#         dist/Broccoli.app/Contents/Helpers/BroccoliLocalModels.app
+#
 # Order: these (Codex: four files) first, the app last (signing anything inside afterwards breaks the app's
 # signature). Signing the app with --deep re-signs the first four as well (not the placeholder): give
 # that command the same --options runtime --timestamp --entitlements entitlements.plist, or they
 # lose JIT. Check before notarizing: codesign --verify --deep --strict dist/Broccoli.app (silent = good).
+# entitlements.plist (2026-11-27): + com.apple.security.automation.apple-events — the app runs osascript for
+# Notes / Reminders / controlling other apps, and a hardened-runtime app without it is refused (-1743) and
+# never even asked about. Camera: not used by the app (no entry needed).
 
 import os
 import re
@@ -156,6 +249,10 @@ INCLUDE_CLAUDE_CLI = True
 # package's own bundled_codex_path() points: <package>/bin/codex beside codex-package.json.
 INCLUDE_CODEX_CLI = True
 
+# Local models (2026-12-06): build BroccoliLocalModels.app (BroccoliLocalModels.spec, the MLX runtime's own Python)
+# and put it into Contents/Helpers. False: an app whose downloaded models cannot run (Settings says so).
+INCLUDE_LOCAL_MODELS = True
+
 REQUIRED = [
     'Broccoli.py', 'browser_use_worker.py', 'computer_use_worker.py', 'broccoli_python.py',
     'computer_use_display.py', 'computer_use_experience.py', 'smooth_widgets.py',
@@ -170,6 +267,9 @@ REQUIRED = [
     'vendor/xterm/addon-unicode11.js', 'vendor/xterm/addon-webgl.js', 'vendor/xterm/addon-canvas.js',
     'vendor/xterm/addon-web-links.js',
     'i18n/broccoli_zh_CN.qm', 'i18n/broccoli_ja_JP.qm',
+    # 2026-12-07 (616): ten more UI languages (i18n/languages/<code>.json → gen_ts.py → .ts → lrelease → .qm)
+    'i18n/broccoli_de.qm', 'i18n/broccoli_es.qm', 'i18n/broccoli_fr.qm', 'i18n/broccoli_it.qm', 'i18n/broccoli_pt_BR.qm',
+    'i18n/broccoli_tr.qm', 'i18n/broccoli_ru.qm', 'i18n/broccoli_th.qm', 'i18n/broccoli_ko.qm', 'i18n/broccoli_zh_TW.qm',
     'MathJax-2.7.1/MathJax.js', 'MathJax-2.7.1/config/TeX-MML-AM_CHTML.js',
     # 2026-10-29: the built-in Open Connector server, what it was taken from and its licence
     'open_connector/open-connector-darwin-arm64', 'open_connector/manifest.json',
@@ -187,13 +287,19 @@ REQUIRED = [
     # 2026-11-16: voice input — the module and the dictation helper (built by voice_input/build.sh
     # from voice_input/voice_input_helper.swift; Apple's on-device recognizer, macOS 26+)
     'voice_input.py', 'voice_input/BroccoliVoice',
-    # 2026-11-21: the sound before a downloaded speech model hears it — the voice detector's and the
-    # noise remover's small models (Silero VAD, GTCRN; both MIT), found by voice_sound_models_dir()
-    'voice_input/silero_vad.onnx', 'voice_input/gtcrn_simple.onnx',
+    # the sound before a downloaded speech model hears it — the voice detector's and the noise remover's small
+    # models, found by voice_sound_models_dir(). 2026-12-05 (608): MLX files (Silero VAD, MIT; DeepFilterNet 3,
+    # MIT / Apache-2.0), each in a folder of its own under sound_models/ (the .onnx ones of 2026-11-21 are gone)
+    'voice_input/sound_models/silero-vad/model.safetensors', 'voice_input/sound_models/silero-vad/config.json',
+    'voice_input/sound_models/deepfilternet/model.safetensors', 'voice_input/sound_models/deepfilternet/config.json',
     # 2026-11-16: the models on this Mac as ordinary profiles (a small local server answered by BroccoliVoice)
     'local_models.py',
-    # 2026-11-16: the speech models Broccoli downloads and runs itself (runtime: sherpa-onnx, pip)
+    # the speech models Broccoli downloads and runs itself (2026-12-05: on MLX, in the worker process below)
     'local_speech.py',
+    # 2026-12-05 (608): the downloadable models (presets, Hugging Face search, the store) and the MLX runtime's
+    # processes; 2026-12-06: the worker and what builds it (see "Local models (MLX)" above)
+    'local_hub.py', 'local_mlx.py', 'local_mlx_worker.py', 'BroccoliLocalModels.spec',
+    'mlx_runtime/build.sh', 'mlx_runtime/requirements.txt', 'mlx_runtime/requirements-build.txt',
     # 2026-11-10: the bundled Codex's licence (Apache-2.0) and notice, from openai/codex rust-v0.167.0
     # (2026-11-21: byte-identical in rust-v0.171.0, the bundled version now)
     'codex_cli/LICENSE.txt', 'codex_cli/NOTICE.txt',
@@ -201,6 +307,14 @@ REQUIRED = [
     # was taken from and its licence (AGPL-3.0) and notice
     'office_files.py', 'office_editor_bridge.py',
     'app_mcp_host.py',   # 2026-11-26: Broccoli's own tools for other AI apps + the family's shared tool host (since 551)
+    # 2026-11-28 (577): the modules all five apps now share (byte copies of shared/): the glass / menus / dialogs,
+    # the Markdown rendering, Apple Notes, and the desktop behaviour (start on login, one copy, Dock click,
+    # system notifications, error log)
+    'glass_kit.py', 'markdown_preview.py', 'watermelon_notes.py', 'app_desktop.py',
+    'app_family.py',     # 2026-11-28 (578): the one prompt when Broccoli needs another app of ours (shared/app_family.py)
+    'format_base.py',    # 2026-12-03 (594): a task's fixed format — its base, the check of a result (shared/format_base.py)
+    'task_email.py',     # 2026-12-04 (598): scheduled-task results by e-mail (imported at the top of Broccoli.py)
+    'carry_tidy.py',     # 2026-12-07 (620): what is kept from one run to the next is tidied (imported at the top of Broccoli.py)
     'office_editor/manifest.json', 'office_editor/LICENSE.txt', 'office_editor/NOTICE.txt',
     'office_editor/site/editor.html', 'office_editor/site/sdkjs/common/AllFonts.js',
     'office_editor/site/sdkjs/common/wasm/x2t/x2t.wasm.br',
@@ -303,6 +417,15 @@ common_hiddenimports = [
     'anyio._backends._asyncio',
     # imported inside functions / try blocks (the static scan usually finds them; listed to be sure)
     'smooth_widgets',
+    # 2026-11-28 (577): the shared modules and what they import (glass_kit: numpy for the soft shadow,
+    # QtTest to reset the mouse after a system menu; app_desktop: QtNetwork for "one copy at a time",
+    # UserNotifications for system notifications; markdown_preview / watermelon_notes: markdown2, bs4)
+    'glass_kit', 'markdown_preview', 'watermelon_notes', 'app_desktop',
+    'app_family',        # 2026-11-28 (578)
+    'format_base',       # 2026-12-03 (594)
+    'task_email',        # 2026-12-04 (598); it imports smtplib / ssl / email (standard library) and, inside functions, Security
+    'carry_tidy',        # 2026-12-07 (620); standard library only
+    'numpy', 'PyQt6.QtTest', 'PyQt6.QtNetwork', 'markdown2', 'bs4',
     'charset_normalizer',        # the editor's file-encoding detection
     'objc', 'AppKit', 'Foundation', 'CoreFoundation', 'Quartz', 'Vision', 'UserNotifications',
     'Security',                  # 2026-10-29: Open Connector's key and tokens live in the keychain
@@ -317,7 +440,7 @@ common_hiddenimports = [
     *collect_submodules('claude_agent_sdk'),
     'codex_cli_bin',             # 2026-11-10: finds the bundled Codex (bundled_codex_path)
     # 2026-11-11: office files in the editor (imported inside try blocks in Broccoli.py)
-    'voice_input', 'local_models', 'local_speech', 'sherpa_onnx', 'office_files', 'office_editor_bridge', 'app_mcp_host', 'docx', 'pptx', 'openpyxl', 'lxml.etree',
+    'voice_input', 'local_models', 'local_speech', 'local_hub', 'local_mlx', 'office_files', 'office_editor_bridge', 'app_mcp_host', 'docx', 'pptx', 'openpyxl', 'lxml.etree',
     'openpyxl.formula.translate', 'openpyxl.styles.numbers', 'openpyxl.utils.datetime',
     *collect_submodules('mcp'),
     *browser_automation_hiddenimports,
@@ -328,6 +451,9 @@ common_excludes = [
     'torch', 'torchvision', 'torchaudio', 'torchtext', 'torchao',
     'transformers', 'sentence_transformers',
     'tensorflow', 'onnxruntime', 'easyocr', 'cv2',
+    # 2026-12-06: the local models' runtime never runs inside Broccoli (BroccoliLocalModels.app has it), and the
+    # runtime before it is gone (608)
+    'mlx', 'mlx_lm', 'mlx_audio', 'sherpa_onnx',
 ]
 
 import jieba as _jieba   # its dictionary is loaded from the package folder
@@ -389,8 +515,10 @@ resource_datas = [
     # CLIProxyAPI (subscription sign-ins): what it was taken from (the settings page shows its
     # version) and its licence
     ('cli_proxy/manifest.json', 'cli_proxy'),
-    ('voice_input/silero_vad.onnx', 'voice_input'), ('voice_input/gtcrn_simple.onnx', 'voice_input'),
     ('cli_proxy/LICENSE.txt', 'cli_proxy'),
+    # the voice detector's and the noise remover's small MLX models (voice_sound_models_dir(): <_MEIPASS>/voice_input/
+    # sound_models/<model>/); BroccoliLocalModels runs them
+    *folder_datas('voice_input/sound_models'),
     # the bundled Codex: its licence and notice beside it
     ('codex_cli/LICENSE.txt', 'codex_cli_bin'),
     ('codex_cli/NOTICE.txt', 'codex_cli_bin'),
@@ -443,11 +571,52 @@ cli_proxy_binaries = [(str(SPEC_DIR / 'cli_proxy' / CLI_PROXY_BINARY), 'cli_prox
 # (voice_helper_path); it opens the microphone, so entitlements.plist carries
 # com.apple.security.device.audio-input and Info.plist says why (NSMicrophoneUsageDescription)
 voice_input_binaries = [(str(SPEC_DIR / 'voice_input' / 'BroccoliVoice'), 'voice_input')]
-# The downloadable speech models' runtime (2026-11-16): sherpa-onnx carries its own onnxruntime and
-# C libraries in sherpa_onnx/lib (the onnxruntime Python package stays excluded below: not needed).
-# The models themselves are never packaged: the user downloads them (Settings › Models › Local models).
-sherpa_onnx_binaries = collect_dynamic_libs('sherpa_onnx')
+# (2026-12-06: the downloadable models' runtime is no longer sherpa-onnx inside Broccoli but MLX in
+# BroccoliLocalModels.app, built below)
 
+
+# Local models (2026-12-06): BroccoliLocalModels.app, built first with the MLX runtime's own Python and its own
+# PyInstaller cache (PyInstaller's cache is shared by every Python 3.11 environment: a build from another
+# environment must never write into the one the .venv's builds use — 2026-11-17 that broke a Broccoli build).
+LOCAL_MODELS_APP_NAME = 'BroccoliLocalModels.app'
+
+
+def build_local_models_app():
+    import subprocess as _subprocess
+    runtime_python = SPEC_DIR / 'mlx_runtime' / 'env' / 'bin' / 'python'
+    if not runtime_python.is_file():
+        raise SystemExit(f'{runtime_python} is missing (the MLX runtime the local models run in). Make it once, from '
+                         'this folder: MLX_MACOS=14.0 mlx_runtime/build.sh && mlx_runtime/env/bin/pip install -r '
+                         'mlx_runtime/requirements-build.txt — or set INCLUDE_LOCAL_MODELS = False.')
+    have = _subprocess.run([str(runtime_python), '-c', 'import PyInstaller, mlx, mlx_lm, mlx_audio'],
+                           capture_output=True, text=True)
+    if have.returncode:
+        raise SystemExit('mlx_runtime/env lacks PyInstaller or the MLX libraries: mlx_runtime/env/bin/pip install -r '
+                         'mlx_runtime/requirements.txt -r mlx_runtime/requirements-build.txt\n' + have.stderr[-800:])
+    base = Path(workpath) / 'local_models'
+    import shutil
+    shutil.rmtree(base / 'dist', ignore_errors=True)
+    print('Building', LOCAL_MODELS_APP_NAME, 'with', runtime_python, '…')
+    built = _subprocess.run(
+        [str(runtime_python), '-m', 'PyInstaller', '--noconfirm', '--clean', '--distpath', str(base / 'dist'),
+         '--workpath', str(base / 'work'), str(SPEC_DIR / 'BroccoliLocalModels.spec')],
+        cwd=str(SPEC_DIR), env=dict(os.environ, PYINSTALLER_CONFIG_DIR=str(base / 'pyinstaller')),
+        capture_output=True, text=True)
+    (base / 'build.log').write_text(built.stdout + built.stderr, encoding='utf-8')
+    worker_app = base / 'dist' / LOCAL_MODELS_APP_NAME
+    if built.returncode or not (worker_app / 'Contents' / 'MacOS' / 'BroccoliLocalModels').is_file():
+        raise SystemExit(f'Building {LOCAL_MODELS_APP_NAME} failed — see {base / "build.log"}\n'
+                         + (built.stdout + built.stderr)[-1500:])
+    print(LOCAL_MODELS_APP_NAME, 'built:', worker_app)
+    return worker_app
+
+
+# first (a failure stops the build before the long part): the local models' worker app.
+# It is built BEFORE the QtWebEngine check below, so that check stays right before the analysis: a
+# Broccoli (or a test) running from the same venv meanwhile can make the stray folder again (2026-12-06:
+# the trial build stopped with "QtWebEngine was packaged in the wrong place" when the 80-second worker
+# build sat between the check and the analysis while tests with web views ran from the .venv).
+LOCAL_MODELS_APP = build_local_models_app() if INCLUDE_LOCAL_MODELS else None
 
 # QtWebEngine's stray "version" in the BUILD environment (2026-11-09; the build failed with
 # "QtWebEngine placeholder: … already exists"). Running Broccoli from source lets Chromium create the
@@ -482,11 +651,25 @@ if not _minos:
 QT_MINIMUM_MACOS = _minos.group(1)
 print('Minimum macOS (from Qt):', QT_MINIMUM_MACOS)
 
+# The local models' worker must run wherever Broccoli runs (2026-12-06): MLX has one build per macOS (14.0, 15.0,
+# 26.0, 27.0) and pip installs the one for the Mac it runs on — a runtime made on macOS 27 gives a worker that
+# needs 27, and the packaged app's local models would fail on every older Mac it installs on.
+if LOCAL_MODELS_APP:
+    import plistlib as _plistlib
+    _lm_minimum = _plistlib.loads((LOCAL_MODELS_APP / 'Contents' / 'Info.plist').read_bytes())['LSMinimumSystemVersion']
+    _as_tuple = lambda text: tuple(int(part) for part in text.split('.'))
+    if _as_tuple(_lm_minimum) > _as_tuple(QT_MINIMUM_MACOS):
+        raise SystemExit(f'{LOCAL_MODELS_APP_NAME} needs macOS {_lm_minimum}, Broccoli runs from {QT_MINIMUM_MACOS}: '
+                         'mlx_runtime/env has MLX\'s build for a newer macOS. Make it again with the build for macOS '
+                         '14: rm -rf mlx_runtime/env && MLX_MACOS=14.0 mlx_runtime/build.sh && '
+                         'mlx_runtime/env/bin/pip install -r mlx_runtime/requirements-build.txt')
+    print(LOCAL_MODELS_APP_NAME, 'runs from macOS', _lm_minimum)
+
 a = Analysis(
     ['Broccoli.py', 'browser_use_worker.py', 'computer_use_worker.py', 'broccoli_python.py'],
     pathex=[str(SPEC_DIR)],
     binaries=(claude_cli_binaries + codex_cli_binaries + open_connector_binaries + codexbar_binaries
-              + agentsview_binaries + cli_proxy_binaries + voice_input_binaries + sherpa_onnx_binaries),
+              + agentsview_binaries + cli_proxy_binaries + voice_input_binaries),
     datas=resource_datas + codex_cli_datas,
     hiddenimports=common_hiddenimports,
     hookspath=[],
@@ -702,3 +885,22 @@ def add_qtwebengine_placeholder_version(bundle_path):
 
 
 add_qtwebengine_placeholder_version(app.name)
+
+
+def add_local_models_app(bundle_path, worker_app):
+    """BroccoliLocalModels.app into Contents/Helpers, as it is (ditto keeps its links and its layout)."""
+    helpers = os.path.join(bundle_path, 'Contents', 'Helpers')
+    target = os.path.join(helpers, LOCAL_MODELS_APP_NAME)
+    os.makedirs(helpers, exist_ok=True)
+    if os.path.lexists(target):
+        raise RuntimeError(f'{target} already exists')
+    _subprocess.run(['ditto', str(worker_app), target], check=True)
+    executable = os.path.join(target, 'Contents', 'MacOS', 'BroccoliLocalModels')
+    if not os.access(executable, os.X_OK):
+        raise RuntimeError(f'{executable} is missing after copying {worker_app}')
+    print('Local models worker added:', target)
+    print('  sign it like the other nested apps, before the app (notes at the top of Broccoli.spec)')
+
+
+if LOCAL_MODELS_APP is not None:
+    add_local_models_app(app.name, LOCAL_MODELS_APP)
