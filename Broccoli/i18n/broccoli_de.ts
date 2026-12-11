@@ -144,6 +144,10 @@ Das auf dieser Webseite geöffnete KI-Modell wird dabei nicht verwendet.</transl
         <translation>(Weitere Erkenntnisse nur im Schrittarchiv: {n}.)</translation>
     </message>
     <message>
+        <source>* needed</source>
+        <translation>* nötig</translation>
+    </message>
+    <message>
         <source>+{n} more in the step archive</source>
         <translation>+{n} weitere im Schrittarchiv</translation>
     </message>
@@ -300,6 +304,10 @@ Das auf dieser Webseite geöffnete KI-Modell wird dabei nicht verwendet.</transl
         <translation>Ein Bild dieses Berichts – des ausgewählten Texts, falls etwas ausgewählt ist</translation>
     </message>
     <message>
+        <source>A profile needs a name.</source>
+        <translation>Ein Profil braucht einen Namen.</translation>
+    </message>
+    <message>
         <source>A provider has the same color here as on the usage bars. Green, grey, orange and red are kept for a task’s state and for a nearly used-up bar.</source>
         <translation>Ein Anbieter hat hier dieselbe Farbe wie in den Nutzungsbalken. Grün, Grau, Orange und Rot sind für den Status einer Aufgabe und für einen fast aufgebrauchten Balken reserviert.</translation>
     </message>
@@ -334,6 +342,10 @@ Das auf dieser Webseite geöffnete KI-Modell wird dabei nicht verwendet.</transl
     <message>
         <source>A tie: they vote once more.</source>
         <translation>Gleichstand: Es wird noch einmal abgestimmt.</translation>
+    </message>
+    <message>
+        <source>A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request from your iPhone or a scheduled task — and the tools of the apps and Broccoli's own are hidden from other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. Each change is saved at once.</source>
+        <translation>Ein hier ausgeschaltetes Tool bekommt kein Modell von Broccoli – weder die Antwort noch ein Schritt, noch eine Anfrage von deinem iPhone oder eine geplante Aufgabe –, und die Tools der Apps und die von Broccoli selbst sehen andere KI-Apps über MCP nicht mehr. Eine graue Zeile ist an anderer Stelle aus; ausgewählt steht dort, wo. Jede Änderung wird sofort gespeichert.</translation>
     </message>
     <message>
         <source>A translation is already running</source>
@@ -610,6 +622,10 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
         <translation>Nach Abschluss jeder Runde</translation>
     </message>
     <message>
+        <source>After steps have run in the conversation</source>
+        <translation>Nachdem im Gespräch Schritte gelaufen sind</translation>
+    </message>
+    <message>
         <source>Again</source>
         <translation>Erneut</translation>
     </message>
@@ -752,6 +768,10 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
     <message>
         <source>Another move of this conversation is already in progress.</source>
         <translation>Diese Unterhaltung wird bereits an anderer Stelle bewegt.</translation>
+    </message>
+    <message>
+        <source>Another profile already has this name.</source>
+        <translation>Ein anderes Profil hat diesen Namen bereits.</translation>
     </message>
     <message>
         <source>Another report is being written. Try again in a moment.</source>
@@ -966,8 +986,16 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
         <translation>Modell soll Tools auswählen, Runde {n}</translation>
     </message>
     <message>
+        <source>Asking the outside services…</source>
+        <translation>Externe Dienste werden gefragt…</translation>
+    </message>
+    <message>
         <source>Asking you a question</source>
         <translation>Stellt dir eine Frage</translation>
+    </message>
+    <message>
+        <source>At least one profile has to stay.</source>
+        <translation>Mindestens ein Profil muss bleiben.</translation>
     </message>
     <message>
         <source>At the start of each answer every role names a lead; the one named most leads (a tie: the one higher on this page). The lead breaks ties and can end the closing round, but cannot overrule a majority.</source>
@@ -1610,6 +1638,14 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
         <translation>Abgebrochen.</translation>
     </message>
     <message>
+        <source>Cannot check without using it</source>
+        <translation>Nur durch Nutzung prüfbar</translation>
+    </message>
+    <message>
+        <source>Cannot connect</source>
+        <translation>Keine Verbindung</translation>
+    </message>
+    <message>
         <source>Cannot run here</source>
         <translation>Hier nicht ausführbar</translation>
     </message>
@@ -1670,6 +1706,10 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
         <translation>Geändert um {time} von {who}</translation>
     </message>
     <message>
+        <source>Changes</source>
+        <translation>Ändert</translation>
+    </message>
+    <message>
         <source>Changes apply immediately. A BROCCOLI_* environment variable overrides its switch.</source>
         <translation>Änderungen gelten sofort. Eine Umgebungsvariable BROCCOLI_* hat Vorrang vor ihrem Schalter.</translation>
     </message>
@@ -1724,6 +1764,10 @@ Authorization- und schreibgeschützte Header werden aus den Feldern oben erzeugt
     <message>
         <source>Checking that what was asked for is done</source>
         <translation>Prüft, ob alles Verlangte erledigt ist</translation>
+    </message>
+    <message>
+        <source>Checking that {name} runs on this Mac…</source>
+        <translation>Prüfe, ob {name} auf diesem Mac läuft …</translation>
     </message>
     <message>
         <source>Checking the developer signature…</source>
@@ -2622,6 +2666,10 @@ Grund: {reason}</translation>
         <translation>Profil löschen</translation>
     </message>
     <message>
+        <source>Delete profiles</source>
+        <translation>Profile löschen</translation>
+    </message>
+    <message>
         <source>Delete session permanently?</source>
         <translation>Sitzung endgültig löschen?</translation>
     </message>
@@ -2654,6 +2702,10 @@ Grund: {reason}</translation>
         <translation>Diesen Eintrag löschen?</translation>
     </message>
     <message>
+        <source>Delete {names}? Where a setting picks them, its next choice is used instead.</source>
+        <translation>{names} löschen? Wo eine Einstellung sie auswählt, wird stattdessen die nächste Wahl verwendet.</translation>
+    </message>
+    <message>
         <source>Delete {n} conversations permanently?</source>
         <translation>{n} Unterhaltungen endgültig löschen?</translation>
     </message>
@@ -2684,6 +2736,10 @@ Grund: {reason}</translation>
     <message>
         <source>Deleted {n} · freed {size}</source>
         <translation>{n} gelöscht · {size} freigegeben</translation>
+    </message>
+    <message>
+        <source>Deletes</source>
+        <translation>Löscht</translation>
     </message>
     <message>
         <source>Delete…</source>
@@ -2870,6 +2926,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>Downloading the speech model for this language… {percent}%</source>
         <translation>Sprachmodell für diese Sprache wird geladen … {percent} %</translation>
+    </message>
+    <message>
+        <source>Downloading {name} into Broccoli's models ({size}): {percent}%</source>
+        <translation>{name} wird in die Modelle von Broccoli geladen ({size}): {percent} %</translation>
     </message>
     <message>
         <source>Downloading… {done} / {total} MB</source>
@@ -3116,12 +3176,20 @@ Endpunkt-URL ist leer.</translation>
         <translation>Jedes Modell deiner Anmeldungen ist bereits ein Profil.</translation>
     </message>
     <message>
+        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
+        <translation>Alle Modellprofile an einem Ort: testen, ob jedes von diesem Mac aus noch funktioniert, und sie ändern, kopieren oder löschen.</translation>
+    </message>
+    <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
         <translation>Alle Anbieter, die das integrierte CodexBar lesen kann; sonst ist nichts zu installieren. Schalte die ein, die du nutzt: Wer über ein Befehlszeilentool auf diesem Mac angemeldet ist (Codex, Claude Code, Gemini CLI …), braucht nichts weiter; für einen API-Anbieter sicherst du dessen Schlüssel; für einen, den du im Browser nutzt, importierst du die Anmeldung.</translation>
     </message>
     <message>
         <source>Every time</source>
         <translation>Jedes Mal</translation>
+    </message>
+    <message>
+        <source>Every tool the models can use: switch one off, or show them in the "/" list.</source>
+        <translation>Alle Tools, die die Modelle nutzen können: einzeln ausschalten oder in der „/“-Liste zeigen.</translation>
     </message>
     <message>
         <source>Evidence: {evidence}</source>
@@ -3250,6 +3318,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>Facts about you that every request can use, and how long dynamic memory is kept.</source>
         <translation>Fakten über dich, die jede Anfrage nutzen kann, und wie lange das dynamische Gedächtnis aufbewahrt wird.</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Fehlgeschlagen</translation>
     </message>
     <message>
         <source>Failed to append selection: {msg}</source>
@@ -3962,6 +4034,18 @@ Endpunkt-URL ist leer.</translation>
         <translation>Anmeldung für {name} wird importiert … Wenn macOS fragt, ob CodexBar die gesicherten Daten des Browsers verwenden darf, klicke auf „Immer erlauben“.</translation>
     </message>
     <message>
+        <source>In Agent mode</source>
+        <translation>Im Agent-Modus</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has folders</source>
+        <translation>In einem Gespräch einer Gruppe mit Ordnern</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has other conversations</source>
+        <translation>In einem Gespräch einer Gruppe mit weiteren Gesprächen</translation>
+    </message>
+    <message>
         <source>In a group: follow the group; otherwise follow Settings.</source>
         <translation>In einer Gruppe: wie die Gruppe; sonst wie in den Einstellungen.</translation>
     </message>
@@ -4128,6 +4212,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>Key</source>
         <translation>Schlüssel</translation>
+    </message>
+    <message>
+        <source>Key not accepted</source>
+        <translation>Schlüssel abgelehnt</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4352,6 +4440,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>Listening…</source>
         <translation>Hört zu …</translation>
+    </message>
+    <message>
+        <source>Listing the tools…</source>
+        <translation>Tools werden aufgelistet…</translation>
     </message>
     <message>
         <source>Load earlier messages</source>
@@ -4750,6 +4842,10 @@ Endpunkt-URL ist leer.</translation>
         <translation>Modell ist erforderlich.</translation>
     </message>
     <message>
+        <source>Model not found</source>
+        <translation>Modell nicht gefunden</translation>
+    </message>
+    <message>
         <source>Model quality profile</source>
         <translation>Modell-Qualitätsprofil</translation>
     </message>
@@ -4788,6 +4884,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>Models by location</source>
         <translation>Modelle nach Standort</translation>
+    </message>
+    <message>
+        <source>Models by location keeps it from being used here, so nothing was sent.</source>
+        <translation>„Modelle nach Standort“ verhindert die Nutzung hier, daher wurde nichts gesendet.</translation>
     </message>
     <message>
         <source>Models from Hugging Face that can run on this Mac: chat models and speech-to-text models in MLX form. Type words, or paste a model’s address.</source>
@@ -5096,6 +5196,10 @@ Endpunkt-URL ist leer.</translation>
     <message>
         <source>No answer in time — the recommended answer was used: {answer}</source>
         <translation>Keine rechtzeitige Antwort – die empfohlene Antwort wurde verwendet: {answer}</translation>
+    </message>
+    <message>
+        <source>No answer in {n} s</source>
+        <translation>Keine Antwort in {n} s</translation>
     </message>
     <message>
         <source>No answer with steps yet.</source>
@@ -5468,6 +5572,10 @@ Form der Websuche: POST {endpoint}/api/web_search mit Bearer-Schlüssel (z. B. E
         <translation>Noch nicht gelesen.</translation>
     </message>
     <message>
+        <source>Not ready on this Mac</source>
+        <translation>Auf diesem Mac nicht bereit</translation>
+    </message>
+    <message>
         <source>Not restored</source>
         <translation>Nicht wiederhergestellt</translation>
     </message>
@@ -5496,8 +5604,16 @@ Form der Websuche: POST {endpoint}/api/web_search mit Bearer-Schlüssel (z. B. E
         <translation>Nicht angemeldet</translation>
     </message>
     <message>
+        <source>Not tested</source>
+        <translation>Nicht getestet</translation>
+    </message>
+    <message>
         <source>Not undone</source>
         <translation>Nicht widerrufen</translation>
+    </message>
+    <message>
+        <source>Not used at this location</source>
+        <translation>An diesem Standort nicht genutzt</translation>
     </message>
     <message>
         <source>Not written: “{name}” is being changed by another conversation right now.</source>
@@ -5600,8 +5716,20 @@ Form der Websuche: POST {endpoint}/api/web_search mit Bearer-Schlüssel (z. B. E
         <translation>Standardmäßig aus. Wenn eingeschaltet, wird jeder parallele Schritt nach jeder Runde geprüft und läuft bis zu 3 Runden; zwischen den Runden sehen die Schritte die Ergebnisblätter der anderen, und ein Wert, den ein Schritt für den Punkt eines anderen Schritts findet, kommt in dessen Blatt. Kostet etwa 2- bis 3-mal so viele Modellaufrufe pro paralleler Gruppe.</translation>
     </message>
     <message>
+        <source>Off in General › Code execution</source>
+        <translation>Aus unter Allgemein › Codeausführung</translation>
+    </message>
+    <message>
+        <source>Off in General › External context &amp; MCP</source>
+        <translation>Aus unter Allgemein › Externer Kontext &amp; MCP</translation>
+    </message>
+    <message>
         <source>Off.</source>
         <translation>Aus.</translation>
+    </message>
+    <message>
+        <source>Off: no model is set for it in Models › Model roles</source>
+        <translation>Aus: Unter Modelle › Modellrollen ist kein Modell dafür gesetzt</translation>
     </message>
     <message>
         <source>Off: parallel browser steps work in the same Browser Use Chrome, each in its own window, so you sign in once. On: each step starts a separate Chrome with its own profile folder.</source>
@@ -5610,6 +5738,10 @@ Form der Websuche: POST {endpoint}/api/web_search mit Bearer-Schlüssel (z. B. E
     <message>
         <source>Off: the middle of the grid stays empty while the main window is open. With the main window in the collapsed button, the middle always shows Broccoli.</source>
         <translation>Aus: Die Mitte des Rasters bleibt leer, solange das Hauptfenster geöffnet ist. Ist das Hauptfenster in die Taste eingeklappt, zeigt die Mitte immer Broccoli.</translation>
+    </message>
+    <message>
+        <source>Off: the terminal cannot be used</source>
+        <translation>Aus: Das Terminal ist nicht nutzbar</translation>
     </message>
     <message>
         <source>Old</source>
@@ -6000,6 +6132,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>Andere Namen, durch Kommas getrennt</translation>
     </message>
     <message>
+        <source>Out of credit or usage</source>
+        <translation>Guthaben oder Kontingent aufgebraucht</translation>
+    </message>
+    <message>
         <source>Outlook.com, Hotmail and Live mailboxes no longer take such passwords from other programs, so they cannot send from here. They can still receive: put the address under “Send to” and send from another mailbox.</source>
         <translation>Postfächer von Outlook.com, Hotmail und Live nehmen solche Passwörter von anderen Programmen nicht mehr an und können daher von hier aus nicht senden. Empfangen können sie weiterhin: Trage die Adresse unter „Senden an“ ein und sende von einem anderen Postfach.</translation>
     </message>
@@ -6130,6 +6266,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Photo</source>
         <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Pick a tool there and the paragraph you write after it is done with that tool; the model fills in what the tool needs.</source>
+        <translation>Wähle dort ein Tool, und der Absatz, den du danach schreibst, wird mit diesem Tool erledigt; was das Tool braucht, trägt das Modell ein.</translation>
     </message>
     <message>
         <source>Pin window position</source>
@@ -6298,6 +6438,10 @@ Ziel: {goal}</translation>
         <translation>Produktmanager</translation>
     </message>
     <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
         <source>Profile name</source>
         <translation>Profilname</translation>
     </message>
@@ -6318,6 +6462,10 @@ Ziel: {goal}</translation>
     <message>
         <source>Profile: {name}</source>
         <translation>Profil: {name}</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profile</translation>
     </message>
     <message>
         <source>Profiles that go through a VibeProxy installed on this Mac (localhost:8317) are pointed at this proxy instead. Sign in to the same subscriptions here first.</source>
@@ -6358,6 +6506,10 @@ Ziel: {goal}</translation>
     <message>
         <source>Proton Mail gives a sending token only on paid plans, for an address of your own domain. Without one the address can still receive: put it under “Send to” and send from another mailbox.</source>
         <translation>Proton Mail vergibt ein Sende-Token nur in bezahlten Tarifen, für eine Adresse deiner eigenen Domain. Ohne Token kann die Adresse trotzdem empfangen: Trage sie unter „Senden an“ ein und sende von einem anderen Postfach.</translation>
+    </message>
+    <message>
+        <source>Provided by</source>
+        <translation>Bereitgestellt von</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -6618,6 +6770,10 @@ Ziel: {goal}</translation>
     <message>
         <source>Reading…</source>
         <translation>Wird gelesen …</translation>
+    </message>
+    <message>
+        <source>Reads</source>
+        <translation>Liest</translation>
     </message>
     <message>
         <source>Ready</source>
@@ -7588,6 +7744,10 @@ Abfrage: {query}</translation>
         <translation>Wiki durchsuchen</translation>
     </message>
     <message>
+        <source>Search tools</source>
+        <translation>Tools suchen</translation>
+    </message>
+    <message>
         <source>Searched {n} queries, {pages} pages each: {queries}</source>
         <translation>{n} Suchanfragen, je {pages} Seiten: {queries}</translation>
     </message>
@@ -7788,6 +7948,10 @@ Abfrage: {query}</translation>
         <translation>Server und Port</translation>
     </message>
     <message>
+        <source>Server error</source>
+        <translation>Serverfehler</translation>
+    </message>
+    <message>
         <source>Server: {name}</source>
         <translation>Server: {name}</translation>
     </message>
@@ -7970,6 +8134,10 @@ Abfrage: {query}</translation>
     <message>
         <source>Show this Mac’s conversations on the iPhone</source>
         <translation>Unterhaltungen dieses Mac auf dem iPhone anzeigen</translation>
+    </message>
+    <message>
+        <source>Show tools in the "/" list</source>
+        <translation>Tools in der „/“-Liste zeigen</translation>
     </message>
     <message>
         <source>Show usage bars above the window</source>
@@ -8438,6 +8606,10 @@ Ziel: {goal}</translation>
         <translation>Benutzer wechseln</translation>
     </message>
     <message>
+        <source>Switched off here</source>
+        <translation>Hier ausgeschaltet</translation>
+    </message>
+    <message>
         <source>Switched off, this Mac shows as offline to that sender, and what it sends waits in iCloud until you switch it on again.</source>
         <translation>Wenn ausgeschaltet, erscheint dieser Mac für diesen Absender als offline, und was er sendet, wartet in iCloud, bis du es wieder einschaltest.</translation>
     </message>
@@ -8652,12 +8824,28 @@ Ziel: {goal}</translation>
         <translation>Testen</translation>
     </message>
     <message>
+        <source>Test all</source>
+        <translation>Alle testen</translation>
+    </message>
+    <message>
         <source>Test capability</source>
         <translation>Unterstützung testen</translation>
     </message>
     <message>
+        <source>Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at once, and a new name follows the profile wherever it is picked.</source>
+        <translation>Der Test schickt einem Chat-Modell eine kurze Frage (wenige Tokens) und einem Embedding-Modell ein Wort; ein Bild- oder Tonmodell wird nur auf seinem Server nachgeschlagen. Jeder Mac behält seine eigenen Ergebnisse. Eine Änderung hier wird sofort gespeichert, und ein neuer Name folgt dem Profil überall, wo es ausgewählt ist.</translation>
+    </message>
+    <message>
+        <source>Test sends one short request to see whether this profile still works here.</source>
+        <translation>Der Test schickt eine kurze Anfrage, um zu sehen, ob dieses Profil hier noch funktioniert.</translation>
+    </message>
+    <message>
         <source>Tested again the next time the model is used</source>
         <translation>Wird bei der nächsten Verwendung des Modells erneut getestet</translation>
+    </message>
+    <message>
+        <source>Tested {when}.</source>
+        <translation>Getestet: {when}.</translation>
     </message>
     <message>
         <source>Tested: the model accepts it</source>
@@ -9330,6 +9518,10 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Diese Antwort hat nur {have} der {total} Abschnitte des Ergebnisses dieser Aufgabe, obwohl Broccoli noch einmal nach allem gefragt hat.</translation>
     </message>
     <message>
+        <source>This app is off in General › External context &amp; MCP</source>
+        <translation>Diese App ist aus unter Allgemein › Externer Kontext &amp; MCP</translation>
+    </message>
+    <message>
         <source>This app is open-sourced.</source>
         <translation>Diese App ist Open Source.</translation>
     </message>
@@ -9490,6 +9682,10 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Dieser Lauf wurde gestoppt, weil das Kontingent aufgebraucht ist.</translation>
     </message>
     <message>
+        <source>This server does not list its models, and a real test would make a picture or a sound.</source>
+        <translation>Dieser Server listet seine Modelle nicht auf, und ein echter Test würde ein Bild oder einen Ton erzeugen.</translation>
+    </message>
+    <message>
         <source>This source is already syncing.</source>
         <translation>Diese Quelle wird bereits synchronisiert.</translation>
     </message>
@@ -9590,6 +9786,10 @@ Mit Kopfhörern passiert das nicht.</translation>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
         <translation>Zu groß für ein automatisches Backup (mehr als {size}). Genehmige, um ohne Backup fortzufahren.</translation>
+    </message>
+    <message>
+        <source>Too many requests</source>
+        <translation>Zu viele Anfragen</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -9996,6 +10196,10 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Für parallele Automation wird der isolierte Chrome-Profil-Slot {slot} von Browser Use verwendet</translation>
     </message>
     <message>
+        <source>Using {capability}</source>
+        <translation>{capability} wird verwendet</translation>
+    </message>
+    <message>
         <source>Usual step {id}: {name}</source>
         <translation>Üblicher Schritt {id}: {name}</translation>
     </message>
@@ -10236,8 +10440,16 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Was gesendet wird</translation>
     </message>
     <message>
+        <source>What it does</source>
+        <translation>Was es tut</translation>
+    </message>
+    <message>
         <source>What it finds goes into the same result sheet.</source>
         <translation>Was er findet, kommt in dasselbe Ergebnisblatt.</translation>
+    </message>
+    <message>
+        <source>What it takes:</source>
+        <translation>Was es braucht:</translation>
     </message>
     <message>
         <source>What this role looks after</source>
@@ -10280,6 +10492,14 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Wenn Claude Code, Codex oder ein anderes KI-Tool auf diesem Mac (in VS Code, einem Terminal oder Broccoli) oder Broccolis eigener Agent eine Runde beendet, erscheint neben dem Zeiger eine Spalte aus Punkten: Grau = läuft noch, Grün = fertig, Orange = wartet auf dich, Rot = mit einem Fehler beendet. Zeige darauf, um die Aufgaben zu sehen; klicke auf eine, um dorthin zu gehen. Der Ton ist der unter „Abschlusshinweise“. Das integrierte agentsview liest die Sitzungen; nichts verlässt diesen Mac.</translation>
     </message>
     <message>
+        <source>When a skill is on in Prompts › Skills</source>
+        <translation>Wenn ein Skill unter Prompts › Skills an ist</translation>
+    </message>
+    <message>
+        <source>When a task can ask you</source>
+        <translation>Wenn eine Aufgabe dich fragen kann</translation>
+    </message>
+    <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>Wenn sich eine beobachtete Datei ändert, liest das Modell die Änderung (mit der Anweisung, falls du eine geschrieben hast) und teilt sie in Aufgaben auf: Jede Aufgabe ist eine eigene Unterhaltung in dieser Gruppe. Sie laufen gleichzeitig, außer sie ändern dieselben Dateien oder eine braucht das Ergebnis einer anderen – dann warten sie aufeinander. Was die Aufgaben schreiben, gilt nicht als neue Änderung; eine Änderung, die du währenddessen machst, wird aufgegriffen, sobald sie fertig sind. Aufgaben halten bei Genehmigungen an, außer „Automatische Genehmigung“ ist eingeschaltet.</translation>
     </message>
@@ -10314,6 +10534,14 @@ Mit Kopfhörern passiert das nicht.</translation>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>Welches {name}-Gespräch soll @{alias} fortsetzen?</translation>
+    </message>
+    <message>
+        <source>While a file is open in the Editor</source>
+        <translation>Während eine Datei im Editor offen ist</translation>
+    </message>
+    <message>
+        <source>While an Office file is open in the Editor</source>
+        <translation>Während eine Office-Datei im Editor offen ist</translation>
     </message>
     <message>
         <source>While the steps run</source>
@@ -11596,6 +11824,10 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>{count} Tools</translation>
     </message>
     <message>
+        <source>{count} tools · {off} switched off here</source>
+        <translation>{count} Tools · {off} hier ausgeschaltet</translation>
+    </message>
+    <message>
         <source>{days} d {hours} h left</source>
         <translation>noch {days} Tg. {hours} Std.</translation>
     </message>
@@ -11752,6 +11984,10 @@ Mit Kopfhörern passiert das nicht.</translation>
         <translation>Verlauf von {name}</translation>
     </message>
     <message>
+        <source>{name} is on this Mac now.</source>
+        <translation>{name} ist jetzt auf diesem Mac.</translation>
+    </message>
+    <message>
         <source>{name} — {count} questions in the last 7 days</source>
         <translation>{name} – {count} Fragen in den letzten 7 Tagen</translation>
     </message>
@@ -11782,6 +12018,10 @@ Mit Kopfhörern passiert das nicht.</translation>
     <message>
         <source>{n} chars</source>
         <translation>{n} Zeichen</translation>
+    </message>
+    <message>
+        <source>{n} d ago</source>
+        <translation>vor {n} T.</translation>
     </message>
     <message>
         <source>{n} entries</source>
@@ -12218,6 +12458,22 @@ Mit Kopfhörern passiert das nicht.</translation>
     <message>
         <source>✅ The new answer is ready · click here to see it</source>
         <translation>✅ Die neue Antwort ist fertig · hier klicken zum Ansehen</translation>
+    </message>
+    <message>
+        <source>✓ Answers</source>
+        <translation>✓ Antwortet</translation>
+    </message>
+    <message>
+        <source>✓ Gives vectors</source>
+        <translation>✓ Liefert Vektoren</translation>
+    </message>
+    <message>
+        <source>✓ Model found</source>
+        <translation>✓ Modell gefunden</translation>
+    </message>
+    <message>
+        <source>✓ Ready</source>
+        <translation>✓ Bereit</translation>
     </message>
     <message>
         <source>✓ Service reachable — {n} result{s} for "test".</source>

@@ -9,7 +9,7 @@
 
 **Broccoli is an AI workstation that floats on your Mac desktop.** One small window holds your API models, the web versions of ChatGPT, Claude and Gemini, Claude Code / Codex, and a terminal. It still chats, translates, polishes and summarizes like it always did. It can now also make a plan and carry it out: run commands, drive a browser, use your computer and edit files. When several tasks run at once, a coordinator decides who goes first, so no task overwrites another's changes. Every conversation and setting stays on your own Mac.
 
-Latest version: **v2.0.23** · Interface: 13 languages (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Italiano, Português (Brasil), Türkçe, Русский, ไทย), or the system's
+Latest version: **v2.0.24** · Interface: 13 languages (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Italiano, Português (Brasil), Türkçe, Русский, ไทย), or the system's
 
 <details>
 <summary>The old introduction (v1, out of date)</summary>
@@ -161,6 +161,8 @@ The sliders button in the Agent tab's bottom bar (it opens the mode and language
 - You can also set models for one conversation or one group: click 🧠 Models in View's hover column, the history right-click menu or the group settings.
 - The 🧠 Models panel also has a **By step** page: the steps a conversation usually takes, learned from its answers, each with its own model and effort (two Browser Use steps can run on different models), plus steps you add yourself, such as a review at the end. The group settings' Models page has the same, for the whole group.
 - **Models on this Mac**: "Search models…" in Settings › Models › Local models searches Hugging Face for MLX chat and speech-to-text models and downloads the one you pick; once downloaded it is run once and, if it runs, becomes a profile by itself. The models run in a process of their own (Apple silicon), never hold up the window, and end after ten idle minutes to give the memory back.
+- **Profiles page**: the first page of Settings › Models lists every profile in one table, edited right below it and saved at once; each row can be tested to see whether it still answers (Test / Test all), with the results kept per Mac.
+- **These abilities while writing an answer**: speech to text, video to text, text to speech, image generation, video generation and web search can be used directly by the model writing the answer and by every step (same model settings as the steps); a model for this Mac that isn't downloaded yet is downloaded into Broccoli's own model folder first, never outside the app.
 
 ### The circle (the collapsed button)
 
@@ -249,7 +251,7 @@ A single click waits for the double-click interval before it acts, because Brocc
 - **Merging conversations**: select several conversations in the history list and merge them into one new conversation. Conversations in the same group know about each other.
 - **Office files**: the editor opens and edits Word, Excel and PowerPoint files; AI changes are written to the file only after you approve them.
 - **Subscription sign-in**: in Settings › Models › Subscriptions, sign in to an AI subscription you already have in the browser and add its models as profiles in one click (CLIProxyAPI built in, used on this Mac only).
-- **Broccoli's own tools**: 82 tools for conversations, questions, memory, skills, scheduled tasks (and mailing a result again), deliverables, reports, start on login, the models on this Mac (list, search, download), roles, thinking effort, the interface language and more. Broccoli's own agent uses them; other AI apps (Claude Code, Codex and others) connect with "Copy setup" in Settings › External context & MCP. The tools of Tomato, Raspberry, Watermelon and Strawberry on the same Mac are attached by themselves, and every step of a skill can use them; content in those apps is changed only through their tools, never by editing their files. When an answer used MCP services, their names are written after the model.
+- **Broccoli's own tools**: 91 tools for conversations, questions, memory, skills, scheduled tasks (and mailing a result again), deliverables, reports, start on login, the models on this Mac (list, search, download, delete), testing whether profiles still answer, roles, thinking effort, the interface language, the small Wiki, saved lists such as quick commands, more than a hundred settings (approvals, keys and the like stay yours alone) and more. Broccoli's own agent uses them; other AI apps (Claude Code, Codex and others) connect with "Copy setup" in Settings › External context & MCP. The tools of Tomato, Raspberry, Watermelon and Strawberry on the same Mac are attached by themselves, and every step of a skill can use them; content in those apps is changed only through their tools, never by editing their files. When an answer used MCP services, their names are written after the model.
 - **Writes its own skills, asks you midway**: ask Broccoli to save a way of working as a skill, or use the built-in `//skill-creator`; a skill or a step can ask you in the middle, you can answer from another Mac or the iPhone, and with no answer in time it goes on with the recommended one.
 - **Memory sync**: memory is synced by itself between your own Macs.
 - **Web AIs, more reliable**: when no send button is recognised, the general rule is tried and then the keyboard sends; conversations on Claude, ChatGPT, Gemini, Grok, Copilot, Perplexity, Lumo, Kimi, DeepSeek, z.ai, Doubao and Yuanbao can all be read off the page.
@@ -263,6 +265,7 @@ A single click waits for the double-click interval before it acts, because Brocc
 - **@ Claude Code / Codex go on with an earlier session**: the first @ in a conversation asks once — go on with the session open in the Terminal tab, pick another from the history, or start a new one. Scheduled tasks and the phone start a new one.
 - **Hover menus do not close the moment you leave**: they stay while the pointer is on its way to them, and close 0.8 seconds after it left (Settings › General › Window & startup).
 - **Release notes in the update window**: see what a version changes when you check for updates, or skip that version.
+- **A switch for every tool**: Settings › Prompts › Tools lists every tool the AI can use in one table; a tool switched off can't be used for answers, steps, the iPhone, scheduled tasks or by other AI apps, and only you can switch them. Typing "/" in the input box can list tools too, and text after "/tool name" goes to the model to do with that tool.
 - **Also**: background vision, skills, userscripts, MCP, running code locally, finish alerts (sound and Reminders), system notifications, keeping selected text in Broccoli or Notes, one-click updates.
 
 ### Local storage
@@ -418,7 +421,7 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
 
 ## Download and install
 
-1. Download the latest DMG from [Releases](https://github.com/Ryan-the-hito/Broccoli/releases/latest) (its name starts with `Broccoli_v2.0.23`).
+1. Download the latest DMG from [Releases](https://github.com/Ryan-the-hito/Broccoli/releases/latest) (its name starts with `Broccoli_v2.0.24`).
 2. Open the DMG and accept the licence (GPL-3.0).
 3. Drag Broccoli into the Applications folder.
 4. Open Broccoli. A 🥦 icon appears in the menu bar, with "🥦 Start Broccoli!", "⚙️ Settings", "🌐 Language", "🆕 Check for Updates" and more.

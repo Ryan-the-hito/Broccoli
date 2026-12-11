@@ -144,6 +144,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>({n} bulgu daha yalnızca adım arşivinde.)</translation>
     </message>
     <message>
+        <source>* needed</source>
+        <translation>* gerekli</translation>
+    </message>
+    <message>
         <source>+{n} more in the step archive</source>
         <translation>+{n} tane daha adım arşivinde</translation>
     </message>
@@ -300,6 +304,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>Bu raporun resmi — metin seçiliyse seçili metnin resmi</translation>
     </message>
     <message>
+        <source>A profile needs a name.</source>
+        <translation>Profilin bir adı olmalı.</translation>
+    </message>
+    <message>
         <source>A provider has the same color here as on the usage bars. Green, grey, orange and red are kept for a task’s state and for a nearly used-up bar.</source>
         <translation>Bir sağlayıcının buradaki rengi, kullanım çubuklarındaki rengiyle aynıdır. Yeşil, gri, turuncu ve kırmızı; görev durumu ve neredeyse tükenmiş bir çubuk için ayrılmıştır.</translation>
     </message>
@@ -334,6 +342,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
     <message>
         <source>A tie: they vote once more.</source>
         <translation>Eşitlik: bir kez daha oylanıyor.</translation>
+    </message>
+    <message>
+        <source>A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request from your iPhone or a scheduled task — and the tools of the apps and Broccoli's own are hidden from other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. Each change is saved at once.</source>
+        <translation>Burada kapatılan bir araç Broccoli’nin hiçbir modeline verilmez — ne yanıta, ne bir adıma, ne iPhone’unuzdan gelen bir isteğe ne de zamanlanmış bir göreve — ve uygulamaların araçları ile Broccoli’nin kendi araçları, MCP üzerinden kullanan diğer yapay zekâ uygulamalarından gizlenir. Gri bir satır başka bir yerde kapatılmıştır; seçildiğinde nerede olduğunu söyler. Her değişiklik hemen kaydedilir.</translation>
     </message>
     <message>
         <source>A translation is already running</source>
@@ -610,6 +622,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Her tur tamamlanınca</translation>
     </message>
     <message>
+        <source>After steps have run in the conversation</source>
+        <translation>Sohbette adımlar çalıştıktan sonra</translation>
+    </message>
+    <message>
         <source>Again</source>
         <translation>Yeniden</translation>
     </message>
@@ -752,6 +768,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Another move of this conversation is already in progress.</source>
         <translation>Bu sohbet için başka bir taşıma zaten sürüyor.</translation>
+    </message>
+    <message>
+        <source>Another profile already has this name.</source>
+        <translation>Başka bir profil bu adı zaten kullanıyor.</translation>
     </message>
     <message>
         <source>Another report is being written. Try again in a moment.</source>
@@ -966,8 +986,16 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Modelden araç seçmesi isteniyor, {n}. tur</translation>
     </message>
     <message>
+        <source>Asking the outside services…</source>
+        <translation>Dış hizmetlere soruluyor…</translation>
+    </message>
+    <message>
         <source>Asking you a question</source>
         <translation>Size bir soru soruluyor</translation>
+    </message>
+    <message>
+        <source>At least one profile has to stay.</source>
+        <translation>En az bir profil kalmalı.</translation>
     </message>
     <message>
         <source>At the start of each answer every role names a lead; the one named most leads (a tie: the one higher on this page). The lead breaks ties and can end the closing round, but cannot overrule a majority.</source>
@@ -1610,6 +1638,14 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Vazgeçildi.</translation>
     </message>
     <message>
+        <source>Cannot check without using it</source>
+        <translation>Kullanmadan denetlenemez</translation>
+    </message>
+    <message>
+        <source>Cannot connect</source>
+        <translation>Bağlanılamıyor</translation>
+    </message>
+    <message>
         <source>Cannot run here</source>
         <translation>Burada çalışamaz</translation>
     </message>
@@ -1670,6 +1706,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Değiştirilme: {time}, değiştiren: {who}</translation>
     </message>
     <message>
+        <source>Changes</source>
+        <translation>Değiştirir</translation>
+    </message>
+    <message>
         <source>Changes apply immediately. A BROCCOLI_* environment variable overrides its switch.</source>
         <translation>Değişiklikler hemen uygulanır. Bir BROCCOLI_* ortam değişkeni, kendi anahtarını geçersiz kılar.</translation>
     </message>
@@ -1724,6 +1764,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Checking that what was asked for is done</source>
         <translation>İstenenlerin yapılıp yapılmadığı denetleniyor</translation>
+    </message>
+    <message>
+        <source>Checking that {name} runs on this Mac…</source>
+        <translation>{name} modelinin bu Mac’te çalıştığı denetleniyor…</translation>
     </message>
     <message>
         <source>Checking the developer signature…</source>
@@ -2622,6 +2666,10 @@ Neden: {reason}</translation>
         <translation>Profili sil</translation>
     </message>
     <message>
+        <source>Delete profiles</source>
+        <translation>Profilleri sil</translation>
+    </message>
+    <message>
         <source>Delete session permanently?</source>
         <translation>Oturum kalıcı olarak silinsin mi?</translation>
     </message>
@@ -2654,6 +2702,10 @@ Neden: {reason}</translation>
         <translation>Bu kayıt silinsin mi?</translation>
     </message>
     <message>
+        <source>Delete {names}? Where a setting picks them, its next choice is used instead.</source>
+        <translation>{names} silinsin mi? Bunları seçen ayarlarda bir sonraki seçenek kullanılır.</translation>
+    </message>
+    <message>
         <source>Delete {n} conversations permanently?</source>
         <translation>{n} sohbet kalıcı olarak silinsin mi?</translation>
     </message>
@@ -2684,6 +2736,10 @@ Neden: {reason}</translation>
     <message>
         <source>Deleted {n} · freed {size}</source>
         <translation>{n} silindi · {size} boşaltıldı</translation>
+    </message>
+    <message>
+        <source>Deletes</source>
+        <translation>Siler</translation>
     </message>
     <message>
         <source>Delete…</source>
@@ -2870,6 +2926,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Downloading the speech model for this language… {percent}%</source>
         <translation>Bu dilin konuşma modeli indiriliyor… %{percent}</translation>
+    </message>
+    <message>
+        <source>Downloading {name} into Broccoli's models ({size}): {percent}%</source>
+        <translation>{name}, Broccoli modellerine indiriliyor ({size}): %{percent}</translation>
     </message>
     <message>
         <source>Downloading… {done} / {total} MB</source>
@@ -3116,12 +3176,20 @@ Uç nokta URL’si boş.</translation>
         <translation>Giriş yaptığınız hesapların tüm modelleri zaten birer profil.</translation>
     </message>
     <message>
+        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
+        <translation>Tüm model profilleri tek yerde: her birinin bu Mac’ten hâlâ çalışıp çalışmadığını test edin; değiştirin, kopyalayın veya silin.</translation>
+    </message>
+    <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
         <translation>Yerleşik CodexBar’ın okuyabildiği tüm sağlayıcılar; başka bir şey yüklemeniz gerekmez. Kullandıklarınızı açın: bu Mac’teki bir komut satırı aracıyla giriş yapılmış olanlar (Codex, Claude Code, Gemini CLI…) başka bir şey gerektirmez; bir API sağlayıcısı için anahtarını kaydedin; tarayıcıda kullandığınız bir sağlayıcı için girişi içe aktarın.</translation>
     </message>
     <message>
         <source>Every time</source>
         <translation>Her seferinde</translation>
+    </message>
+    <message>
+        <source>Every tool the models can use: switch one off, or show them in the "/" list.</source>
+        <translation>Modellerin kullanabileceği tüm araçlar: birini kapatın ya da “/” listesinde gösterin.</translation>
     </message>
     <message>
         <source>Evidence: {evidence}</source>
@@ -3250,6 +3318,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Facts about you that every request can use, and how long dynamic memory is kept.</source>
         <translation>Her isteğin kullanabileceği, sizinle ilgili bilgiler ve dinamik belleğin ne kadar süre saklanacağı.</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Başarısız</translation>
     </message>
     <message>
         <source>Failed to append selection: {msg}</source>
@@ -3962,6 +4034,18 @@ Uç nokta URL’si boş.</translation>
         <translation>{name} girişi içe aktarılıyor… macOS, CodexBar’ın tarayıcının kayıtlı verilerini kullanıp kullanamayacağını sorarsa “Her Zaman İzin Ver”e tıklayın.</translation>
     </message>
     <message>
+        <source>In Agent mode</source>
+        <translation>Agent modunda</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has folders</source>
+        <translation>Klasörleri olan bir grubun sohbetinde</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has other conversations</source>
+        <translation>Başka sohbetleri de olan bir grubun sohbetinde</translation>
+    </message>
+    <message>
         <source>In a group: follow the group; otherwise follow Settings.</source>
         <translation>Bir gruptaysa gruba, değilse Ayarlar’a uyar.</translation>
     </message>
@@ -4128,6 +4212,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Key</source>
         <translation>Anahtar</translation>
+    </message>
+    <message>
+        <source>Key not accepted</source>
+        <translation>Anahtar kabul edilmedi</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4352,6 +4440,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Listening…</source>
         <translation>Dinleniyor…</translation>
+    </message>
+    <message>
+        <source>Listing the tools…</source>
+        <translation>Araçlar listeleniyor…</translation>
     </message>
     <message>
         <source>Load earlier messages</source>
@@ -4750,6 +4842,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Model gereklidir.</translation>
     </message>
     <message>
+        <source>Model not found</source>
+        <translation>Model bulunamadı</translation>
+    </message>
+    <message>
         <source>Model quality profile</source>
         <translation>Model kalite profili</translation>
     </message>
@@ -4788,6 +4884,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Models by location</source>
         <translation>Konuma göre modeller</translation>
+    </message>
+    <message>
+        <source>Models by location keeps it from being used here, so nothing was sent.</source>
+        <translation>“Konuma göre modeller” burada kullanılmasını engelliyor, bu yüzden hiçbir şey gönderilmedi.</translation>
     </message>
     <message>
         <source>Models from Hugging Face that can run on this Mac: chat models and speech-to-text models in MLX form. Type words, or paste a model’s address.</source>
@@ -5096,6 +5196,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>No answer in time — the recommended answer was used: {answer}</source>
         <translation>Zamanında yanıt gelmedi — önerilen yanıt kullanıldı: {answer}</translation>
+    </message>
+    <message>
+        <source>No answer in {n} s</source>
+        <translation>{n} sn içinde yanıt yok</translation>
     </message>
     <message>
         <source>No answer with steps yet.</source>
@@ -5468,6 +5572,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
         <translation>Henüz okunmadı.</translation>
     </message>
     <message>
+        <source>Not ready on this Mac</source>
+        <translation>Bu Mac’te hazır değil</translation>
+    </message>
+    <message>
         <source>Not restored</source>
         <translation>Geri yüklenmedi</translation>
     </message>
@@ -5496,8 +5604,16 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
         <translation>Giriş yapılmadı</translation>
     </message>
     <message>
+        <source>Not tested</source>
+        <translation>Test edilmedi</translation>
+    </message>
+    <message>
         <source>Not undone</source>
         <translation>Geri alınmadı</translation>
+    </message>
+    <message>
+        <source>Not used at this location</source>
+        <translation>Bu konumda kullanılmıyor</translation>
     </message>
     <message>
         <source>Not written: “{name}” is being changed by another conversation right now.</source>
@@ -5600,8 +5716,20 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
         <translation>Varsayılan olarak kapalıdır. Açıkken, her paralel adım her turdan sonra incelenir ve en çok 3 tur çalışır; turlar arasında adımlar birbirlerinin sonuç tablolarını görür ve bir adımın başka bir adımın öğesi için bulduğu değer o adımın tablosuna girer. Paralel grup başına yaklaşık 2-3 kat daha fazla model çağrısına mal olur.</translation>
     </message>
     <message>
+        <source>Off in General › Code execution</source>
+        <translation>Genel › Kod yürütme bölümünde kapalı</translation>
+    </message>
+    <message>
+        <source>Off in General › External context &amp; MCP</source>
+        <translation>Genel › Dış bağlam ve MCP bölümünde kapalı</translation>
+    </message>
+    <message>
         <source>Off.</source>
         <translation>Kapalı.</translation>
+    </message>
+    <message>
+        <source>Off: no model is set for it in Models › Model roles</source>
+        <translation>Kapalı: Modeller › Model rolleri bölümünde ona model atanmamış</translation>
     </message>
     <message>
         <source>Off: parallel browser steps work in the same Browser Use Chrome, each in its own window, so you sign in once. On: each step starts a separate Chrome with its own profile folder.</source>
@@ -5610,6 +5738,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>Off: the middle of the grid stays empty while the main window is open. With the main window in the collapsed button, the middle always shows Broccoli.</source>
         <translation>Kapalı: ana pencere açıkken ızgaranın ortası boş kalır. Ana pencere daraltılmış düğmedeyken ortada her zaman Broccoli görünür.</translation>
+    </message>
+    <message>
+        <source>Off: the terminal cannot be used</source>
+        <translation>Kapalı: terminal kullanılamıyor</translation>
     </message>
     <message>
         <source>Old</source>
@@ -6000,6 +6132,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>Diğer adlar, virgülle ayırın</translation>
     </message>
     <message>
+        <source>Out of credit or usage</source>
+        <translation>Kredi veya kota bitti</translation>
+    </message>
+    <message>
         <source>Outlook.com, Hotmail and Live mailboxes no longer take such passwords from other programs, so they cannot send from here. They can still receive: put the address under “Send to” and send from another mailbox.</source>
         <translation>Outlook.com, Hotmail ve Live posta kutuları artık başka programlardan bu tür parolaları kabul etmiyor; bu yüzden buradan gönderemezler. Yine de alabilirler: adresi “Alıcı” altına koyun ve başka bir posta kutusundan gönderin.</translation>
     </message>
@@ -6130,6 +6266,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Photo</source>
         <translation>Fotoğraf</translation>
+    </message>
+    <message>
+        <source>Pick a tool there and the paragraph you write after it is done with that tool; the model fills in what the tool needs.</source>
+        <translation>Orada bir araç seçin; ardından yazdığınız paragraf o araçla yapılır, aracın ihtiyaç duyduklarını model doldurur.</translation>
     </message>
     <message>
         <source>Pin window position</source>
@@ -6298,6 +6438,10 @@ Amaç: {goal}</translation>
         <translation>Ürün yöneticisi</translation>
     </message>
     <message>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
         <source>Profile name</source>
         <translation>Profil adı</translation>
     </message>
@@ -6318,6 +6462,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Profile: {name}</source>
         <translation>Profil: {name}</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profiller</translation>
     </message>
     <message>
         <source>Profiles that go through a VibeProxy installed on this Mac (localhost:8317) are pointed at this proxy instead. Sign in to the same subscriptions here first.</source>
@@ -6358,6 +6506,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Proton Mail gives a sending token only on paid plans, for an address of your own domain. Without one the address can still receive: put it under “Send to” and send from another mailbox.</source>
         <translation>Proton Mail, gönderme belirtecini yalnızca ücretli planlarda ve kendi alan adınıza ait bir adres için verir. Belirteç olmadan da adres ileti alabilir: adresi “Alıcı” altına koyun ve başka bir posta kutusundan gönderin.</translation>
+    </message>
+    <message>
+        <source>Provided by</source>
+        <translation>Sağlayan</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -6618,6 +6770,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Reading…</source>
         <translation>Okunuyor…</translation>
+    </message>
+    <message>
+        <source>Reads</source>
+        <translation>Okur</translation>
     </message>
     <message>
         <source>Ready</source>
@@ -7588,6 +7744,10 @@ Sorgu: {query}</translation>
         <translation>Wiki’de ara</translation>
     </message>
     <message>
+        <source>Search tools</source>
+        <translation>Araç ara</translation>
+    </message>
+    <message>
         <source>Searched {n} queries, {pages} pages each: {queries}</source>
         <translation>{n} sorgu arandı, her biri {pages} sayfa: {queries}</translation>
     </message>
@@ -7788,6 +7948,10 @@ Sorgu: {query}</translation>
         <translation>Sunucu ve kapı</translation>
     </message>
     <message>
+        <source>Server error</source>
+        <translation>Sunucu hatası</translation>
+    </message>
+    <message>
         <source>Server: {name}</source>
         <translation>Sunucu: {name}</translation>
     </message>
@@ -7970,6 +8134,10 @@ Sorgu: {query}</translation>
     <message>
         <source>Show this Mac’s conversations on the iPhone</source>
         <translation>Bu Mac’in sohbetlerini iPhone’da göster</translation>
+    </message>
+    <message>
+        <source>Show tools in the "/" list</source>
+        <translation>Araçları “/” listesinde göster</translation>
     </message>
     <message>
         <source>Show usage bars above the window</source>
@@ -8438,6 +8606,10 @@ Amaç: {goal}</translation>
         <translation>Kullanıcı değiştir</translation>
     </message>
     <message>
+        <source>Switched off here</source>
+        <translation>Burada kapalı</translation>
+    </message>
+    <message>
         <source>Switched off, this Mac shows as offline to that sender, and what it sends waits in iCloud until you switch it on again.</source>
         <translation>Kapalıyken bu Mac o gönderene çevrimdışı görünür ve gönderdikleri, siz yeniden açana kadar iCloud’da bekler.</translation>
     </message>
@@ -8652,12 +8824,28 @@ Amaç: {goal}</translation>
         <translation>Test et</translation>
     </message>
     <message>
+        <source>Test all</source>
+        <translation>Tümünü test et</translation>
+    </message>
+    <message>
         <source>Test capability</source>
         <translation>Desteği test et</translation>
     </message>
     <message>
+        <source>Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at once, and a new name follows the profile wherever it is picked.</source>
+        <translation>Test, sohbet modeline kısa bir soru (birkaç token), embedding modeline tek bir kelime gönderir; resim veya ses modeli yalnızca kendi sunucusunda aranır. Her Mac kendi sonuçlarını saklar. Buradaki bir değişiklik hemen kaydedilir ve yeni ad, profilin seçildiği her yere taşınır.</translation>
+    </message>
+    <message>
+        <source>Test sends one short request to see whether this profile still works here.</source>
+        <translation>Test, bu profilin burada hâlâ çalışıp çalışmadığını görmek için kısa bir istek gönderir.</translation>
+    </message>
+    <message>
         <source>Tested again the next time the model is used</source>
         <translation>Model bir sonraki kullanıldığında yeniden test edilecek</translation>
+    </message>
+    <message>
+        <source>Tested {when}.</source>
+        <translation>Test zamanı: {when}.</translation>
     </message>
     <message>
         <source>Tested: the model accepts it</source>
@@ -9330,6 +9518,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Bu yanıt, Broccoli tamamını bir kez daha istemesine rağmen bu görevin sonucunun {total} bölümünden yalnızca {have} tanesini içeriyor.</translation>
     </message>
     <message>
+        <source>This app is off in General › External context &amp; MCP</source>
+        <translation>Bu uygulama Genel › Dış bağlam ve MCP bölümünde kapalı</translation>
+    </message>
+    <message>
         <source>This app is open-sourced.</source>
         <translation>Bu uygulama açık kaynaklıdır.</translation>
     </message>
@@ -9490,6 +9682,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Bu çalıştırma, kullanım hakkı tükendiği için durdu.</translation>
     </message>
     <message>
+        <source>This server does not list its models, and a real test would make a picture or a sound.</source>
+        <translation>Bu sunucu modellerini listelemiyor ve gerçek bir test bir resim ya da ses üretirdi.</translation>
+    </message>
+    <message>
         <source>This source is already syncing.</source>
         <translation>Bu kaynak zaten eşzamanlanıyor.</translation>
     </message>
@@ -9590,6 +9786,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
         <translation>Otomatik yedeklenemeyecek kadar büyük ({size} üzeri). Yedek olmadan çalıştırmak için onaylayın.</translation>
+    </message>
+    <message>
+        <source>Too many requests</source>
+        <translation>Çok fazla istek</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -9996,6 +10196,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Eşzamanlı otomasyon için yalıtılmış Browser Use Chrome profil yuvası {slot} kullanılıyor</translation>
     </message>
     <message>
+        <source>Using {capability}</source>
+        <translation>{capability} kullanılıyor</translation>
+    </message>
+    <message>
         <source>Usual step {id}: {name}</source>
         <translation>Olağan adım {id}: {name}</translation>
     </message>
@@ -10236,8 +10440,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Gönderilenler</translation>
     </message>
     <message>
+        <source>What it does</source>
+        <translation>Ne yapar</translation>
+    </message>
+    <message>
         <source>What it finds goes into the same result sheet.</source>
         <translation>Bulduğu şeyler aynı sonuç tablosuna girer.</translation>
+    </message>
+    <message>
+        <source>What it takes:</source>
+        <translation>Aldıkları:</translation>
     </message>
     <message>
         <source>What this role looks after</source>
@@ -10280,6 +10492,14 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Bu Mac’teki Claude Code, Codex veya başka bir yapay zekâ aracı (VS Code’da, bir terminalde veya Broccoli’de) ya da Broccoli’nin kendi ajanı bir turu bitirdiğinde imlecin yanında bir nokta sütunu belirir: gri = hâlâ çalışıyor, yeşil = bitti, turuncu = sizi bekliyor, kırmızı = hatayla sona erdi. Görevleri görmek için imleci üzerine getirin; oraya gitmek için birine tıklayın. Ses, Tamamlanma uyarıları altındaki sestir. Oturumları yerleşik agentsview okur; hiçbir şey bu Mac’ten çıkmaz.</translation>
     </message>
     <message>
+        <source>When a skill is on in Prompts › Skills</source>
+        <translation>İstemler › Beceriler bölümünde bir beceri açıkken</translation>
+    </message>
+    <message>
+        <source>When a task can ask you</source>
+        <translation>Bir görev size soru sorabildiğinde</translation>
+    </message>
+    <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>İzlenen bir dosya değiştiğinde model değişikliği okur (yazdıysanız yönergeyle birlikte) ve görevlere böler: her görev bu grupta ayrı bir sohbettir. Aynı dosyaları değiştirmedikleri ve biri diğerinin sonucuna gerek duymadığı sürece aynı anda çalışırlar — aksi hâlde birbirlerini beklerler. Görevlerin yazdıkları yeni bir değişiklik sayılmaz; onlar çalışırken yaptığınız bir değişiklik, bittiklerinde ele alınır. Otomatik onay açık değilse görevler onaylarda durur.</translation>
     </message>
@@ -10314,6 +10534,14 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias} hangi {name} sohbetine devam etsin?</translation>
+    </message>
+    <message>
+        <source>While a file is open in the Editor</source>
+        <translation>Düzenleyicide bir dosya açıkken</translation>
+    </message>
+    <message>
+        <source>While an Office file is open in the Editor</source>
+        <translation>Düzenleyicide bir Office dosyası açıkken</translation>
     </message>
     <message>
         <source>While the steps run</source>
@@ -11596,6 +11824,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>{count} araç</translation>
     </message>
     <message>
+        <source>{count} tools · {off} switched off here</source>
+        <translation>{count} araç · {off} tanesi burada kapalı</translation>
+    </message>
+    <message>
         <source>{days} d {hours} h left</source>
         <translation>{days} g {hours} sa kaldı</translation>
     </message>
@@ -11752,6 +11984,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>{name} geçmişi</translation>
     </message>
     <message>
+        <source>{name} is on this Mac now.</source>
+        <translation>{name} artık bu Mac’te.</translation>
+    </message>
+    <message>
         <source>{name} — {count} questions in the last 7 days</source>
         <translation>{name} — son 7 günde {count} soru</translation>
     </message>
@@ -11782,6 +12018,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>{n} chars</source>
         <translation>{n} karakter</translation>
+    </message>
+    <message>
+        <source>{n} d ago</source>
+        <translation>{n} gün önce</translation>
     </message>
     <message>
         <source>{n} entries</source>
@@ -12218,6 +12458,22 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>✅ The new answer is ready · click here to see it</source>
         <translation>✅ Yeni yanıt hazır · görmek için buraya tıklayın</translation>
+    </message>
+    <message>
+        <source>✓ Answers</source>
+        <translation>✓ Yanıt veriyor</translation>
+    </message>
+    <message>
+        <source>✓ Gives vectors</source>
+        <translation>✓ Vektör veriyor</translation>
+    </message>
+    <message>
+        <source>✓ Model found</source>
+        <translation>✓ Model bulundu</translation>
+    </message>
+    <message>
+        <source>✓ Ready</source>
+        <translation>✓ Hazır</translation>
     </message>
     <message>
         <source>✓ Service reachable — {n} result{s} for "test".</source>

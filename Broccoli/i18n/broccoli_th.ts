@@ -144,6 +144,10 @@ It will not use the AI model open in this web page.</source>
         <translation>(สิ่งที่พบอีก {n} รายการอยู่ในคลังเก็บขั้นตอนเท่านั้น)</translation>
     </message>
     <message>
+        <source>* needed</source>
+        <translation>* จำเป็น</translation>
+    </message>
+    <message>
         <source>+{n} more in the step archive</source>
         <translation>+อีก {n} รายการในคลังเก็บขั้นตอน</translation>
     </message>
@@ -300,6 +304,10 @@ It will not use the AI model open in this web page.</source>
         <translation>รูปภาพของรายงานนี้ — หรือของข้อความที่เลือก ถ้ามีการเลือกไว้</translation>
     </message>
     <message>
+        <source>A profile needs a name.</source>
+        <translation>โปรไฟล์ต้องมีชื่อ</translation>
+    </message>
+    <message>
         <source>A provider has the same color here as on the usage bars. Green, grey, orange and red are kept for a task’s state and for a nearly used-up bar.</source>
         <translation>ผู้ให้บริการแต่ละรายใช้สีเดียวกับในแถบการใช้งาน ส่วนสีเขียว เทา ส้ม และแดงสงวนไว้สำหรับสถานะของงานและแถบที่ใกล้หมด</translation>
     </message>
@@ -334,6 +342,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A tie: they vote once more.</source>
         <translation>คะแนนเท่ากัน: ลงคะแนนอีกครั้ง</translation>
+    </message>
+    <message>
+        <source>A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request from your iPhone or a scheduled task — and the tools of the apps and Broccoli's own are hidden from other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. Each change is saved at once.</source>
+        <translation>เครื่องมือที่ปิดตรงนี้จะไม่ถูกส่งให้โมเดลใดของ Broccoli — ทั้งคำตอบ ทุกขั้นตอน คำขอจาก iPhone ของคุณ และงานที่ตั้งเวลาไว้ — และเครื่องมือของแอปต่าง ๆ กับของ Broccoli เองจะถูกซ่อนจากแอป AI อื่นที่ใช้ผ่าน MCP แถวสีเทาถูกปิดจากที่อื่น เมื่อเลือกจะบอกว่าปิดที่ไหน การเปลี่ยนแปลงทุกครั้งจะบันทึกทันที</translation>
     </message>
     <message>
         <source>A translation is already running</source>
@@ -610,6 +622,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>หลังจบแต่ละรอบ</translation>
     </message>
     <message>
+        <source>After steps have run in the conversation</source>
+        <translation>หลังจากมีขั้นตอนทำงานในบทสนทนาแล้ว</translation>
+    </message>
+    <message>
         <source>Again</source>
         <translation>อีกครั้ง</translation>
     </message>
@@ -752,6 +768,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Another move of this conversation is already in progress.</source>
         <translation>กำลังย้ายบทสนทนานี้อยู่แล้ว</translation>
+    </message>
+    <message>
+        <source>Another profile already has this name.</source>
+        <translation>มีโปรไฟล์อื่นใช้ชื่อนี้แล้ว</translation>
     </message>
     <message>
         <source>Another report is being written. Try again in a moment.</source>
@@ -966,8 +986,16 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>กำลังให้โมเดลเลือกเครื่องมือ รอบที่ {n}</translation>
     </message>
     <message>
+        <source>Asking the outside services…</source>
+        <translation>กำลังสอบถามบริการภายนอก…</translation>
+    </message>
+    <message>
         <source>Asking you a question</source>
         <translation>กำลังถามคุณ</translation>
+    </message>
+    <message>
+        <source>At least one profile has to stay.</source>
+        <translation>ต้องเหลือโปรไฟล์อย่างน้อยหนึ่งรายการ</translation>
     </message>
     <message>
         <source>At the start of each answer every role names a lead; the one named most leads (a tie: the one higher on this page). The lead breaks ties and can end the closing round, but cannot overrule a majority.</source>
@@ -1610,6 +1638,14 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>ยกเลิกแล้ว</translation>
     </message>
     <message>
+        <source>Cannot check without using it</source>
+        <translation>ตรวจไม่ได้ถ้าไม่ใช้จริง</translation>
+    </message>
+    <message>
+        <source>Cannot connect</source>
+        <translation>เชื่อมต่อไม่ได้</translation>
+    </message>
+    <message>
         <source>Cannot run here</source>
         <translation>ทำงานที่นี่ไม่ได้</translation>
     </message>
@@ -1670,6 +1706,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>แก้ไขเมื่อ {time} โดย {who}</translation>
     </message>
     <message>
+        <source>Changes</source>
+        <translation>แก้ไข</translation>
+    </message>
+    <message>
         <source>Changes apply immediately. A BROCCOLI_* environment variable overrides its switch.</source>
         <translation>การเปลี่ยนแปลงมีผลทันที ตัวแปรสภาพแวดล้อม BROCCOLI_* จะมีผลเหนือสวิตช์ของตัวเลือกนั้น</translation>
     </message>
@@ -1724,6 +1764,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Checking that what was asked for is done</source>
         <translation>กำลังตรวจสอบว่าสิ่งที่ขอทำเสร็จแล้ว</translation>
+    </message>
+    <message>
+        <source>Checking that {name} runs on this Mac…</source>
+        <translation>กำลังตรวจสอบว่า {name} ทำงานบน Mac เครื่องนี้ได้…</translation>
     </message>
     <message>
         <source>Checking the developer signature…</source>
@@ -2622,6 +2666,10 @@ Reason: {reason}</source>
         <translation>ลบโปรไฟล์</translation>
     </message>
     <message>
+        <source>Delete profiles</source>
+        <translation>ลบโปรไฟล์</translation>
+    </message>
+    <message>
         <source>Delete session permanently?</source>
         <translation>ต้องการลบเซสชันอย่างถาวรหรือไม่</translation>
     </message>
@@ -2654,6 +2702,10 @@ Reason: {reason}</source>
         <translation>ต้องการลบรายการนี้หรือไม่</translation>
     </message>
     <message>
+        <source>Delete {names}? Where a setting picks them, its next choice is used instead.</source>
+        <translation>ลบ {names} หรือไม่ การตั้งค่าที่เลือกไว้จะใช้ตัวเลือกถัดไปแทน</translation>
+    </message>
+    <message>
         <source>Delete {n} conversations permanently?</source>
         <translation>ต้องการลบ {n} บทสนทนาอย่างถาวรหรือไม่</translation>
     </message>
@@ -2684,6 +2736,10 @@ Reason: {reason}</source>
     <message>
         <source>Deleted {n} · freed {size}</source>
         <translation>ลบแล้ว {n} · คืนพื้นที่ {size}</translation>
+    </message>
+    <message>
+        <source>Deletes</source>
+        <translation>ลบได้</translation>
     </message>
     <message>
         <source>Delete…</source>
@@ -2870,6 +2926,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Downloading the speech model for this language… {percent}%</source>
         <translation>กำลังดาวน์โหลดโมเดลเสียงพูดสำหรับภาษานี้… {percent}%</translation>
+    </message>
+    <message>
+        <source>Downloading {name} into Broccoli's models ({size}): {percent}%</source>
+        <translation>กำลังดาวน์โหลด {name} ไปยังโมเดลของ Broccoli ({size}): {percent}%</translation>
     </message>
     <message>
         <source>Downloading… {done} / {total} MB</source>
@@ -3116,12 +3176,20 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ทุกโมเดลจากบัญชีที่คุณลงชื่อเข้าเป็นโปรไฟล์อยู่แล้ว</translation>
     </message>
     <message>
+        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
+        <translation>โปรไฟล์โมเดลทั้งหมดในที่เดียว: ทดสอบว่าแต่ละโปรไฟล์ยังใช้ได้จาก Mac เครื่องนี้หรือไม่ และแก้ไข คัดลอก หรือลบได้</translation>
+    </message>
+    <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
         <translation>ผู้ให้บริการทุกรายที่ CodexBar ในตัวอ่านได้ ไม่ต้องติดตั้งอะไรเพิ่ม เปิดรายที่คุณใช้: รายที่ลงชื่อเข้าผ่านเครื่องมือบรรทัดคำสั่งบน Mac เครื่องนี้ (Codex, Claude Code, Gemini CLI…) ไม่ต้องทำอะไรเพิ่ม สำหรับผู้ให้บริการ API ให้บันทึกคีย์ ส่วนรายที่คุณใช้ในเบราว์เซอร์ ให้นำเข้าการลงชื่อเข้า</translation>
     </message>
     <message>
         <source>Every time</source>
         <translation>ทุกครั้ง</translation>
+    </message>
+    <message>
+        <source>Every tool the models can use: switch one off, or show them in the "/" list.</source>
+        <translation>เครื่องมือทั้งหมดที่โมเดลใช้ได้: ปิดทีละตัว หรือแสดงในรายการ “/”</translation>
     </message>
     <message>
         <source>Evidence: {evidence}</source>
@@ -3250,6 +3318,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Facts about you that every request can use, and how long dynamic memory is kept.</source>
         <translation>ข้อเท็จจริงเกี่ยวกับคุณที่ทุกคำขอนำไปใช้ได้ และระยะเวลาเก็บความจำแบบไดนามิก</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>ล้มเหลว</translation>
     </message>
     <message>
         <source>Failed to append selection: {msg}</source>
@@ -3962,6 +4034,18 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>กำลังนำเข้าการลงชื่อเข้าของ {name}… ถ้า macOS ถามว่าจะให้ CodexBar ใช้ข้อมูลที่บันทึกไว้ของเบราว์เซอร์หรือไม่ ให้คลิก “อนุญาตเสมอ”</translation>
     </message>
     <message>
+        <source>In Agent mode</source>
+        <translation>ในโหมด Agent</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has folders</source>
+        <translation>ในบทสนทนาของกลุ่มที่มีโฟลเดอร์</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has other conversations</source>
+        <translation>ในบทสนทนาของกลุ่มที่มีบทสนทนาอื่นด้วย</translation>
+    </message>
+    <message>
         <source>In a group: follow the group; otherwise follow Settings.</source>
         <translation>ถ้าอยู่ในกลุ่ม: ใช้ตามกลุ่ม ไม่เช่นนั้นใช้ตามการตั้งค่า</translation>
     </message>
@@ -4128,6 +4212,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Key</source>
         <translation>คีย์</translation>
+    </message>
+    <message>
+        <source>Key not accepted</source>
+        <translation>คีย์ไม่ผ่าน</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4352,6 +4440,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Listening…</source>
         <translation>กำลังฟัง…</translation>
+    </message>
+    <message>
+        <source>Listing the tools…</source>
+        <translation>กำลังรวบรวมรายการเครื่องมือ…</translation>
     </message>
     <message>
         <source>Load earlier messages</source>
@@ -4750,6 +4842,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ต้องระบุโมเดล</translation>
     </message>
     <message>
+        <source>Model not found</source>
+        <translation>ไม่พบโมเดล</translation>
+    </message>
+    <message>
         <source>Model quality profile</source>
         <translation>โปรไฟล์คุณภาพของโมเดล</translation>
     </message>
@@ -4788,6 +4884,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Models by location</source>
         <translation>โมเดลตามตำแหน่งที่ตั้ง</translation>
+    </message>
+    <message>
+        <source>Models by location keeps it from being used here, so nothing was sent.</source>
+        <translation>"โมเดลตามตำแหน่งที่ตั้ง" ไม่ให้ใช้ที่นี่ จึงไม่ได้ส่งอะไรออกไป</translation>
     </message>
     <message>
         <source>Models from Hugging Face that can run on this Mac: chat models and speech-to-text models in MLX form. Type words, or paste a model’s address.</source>
@@ -5096,6 +5196,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>No answer in time — the recommended answer was used: {answer}</source>
         <translation>ไม่มีคำตอบทันเวลา — จึงใช้คำตอบที่แนะนำ: {answer}</translation>
+    </message>
+    <message>
+        <source>No answer in {n} s</source>
+        <translation>ไม่ตอบใน {n} วิ</translation>
     </message>
     <message>
         <source>No answer with steps yet.</source>
@@ -5468,6 +5572,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>ยังไม่ได้อ่าน</translation>
     </message>
     <message>
+        <source>Not ready on this Mac</source>
+        <translation>ยังไม่พร้อมบน Mac นี้</translation>
+    </message>
+    <message>
         <source>Not restored</source>
         <translation>ไม่ได้กู้คืน</translation>
     </message>
@@ -5496,8 +5604,16 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>ยังไม่ได้ลงชื่อเข้า</translation>
     </message>
     <message>
+        <source>Not tested</source>
+        <translation>ยังไม่ทดสอบ</translation>
+    </message>
+    <message>
         <source>Not undone</source>
         <translation>ไม่ได้เลิกทำ</translation>
+    </message>
+    <message>
+        <source>Not used at this location</source>
+        <translation>ไม่ใช้ที่ตำแหน่งนี้</translation>
     </message>
     <message>
         <source>Not written: “{name}” is being changed by another conversation right now.</source>
@@ -5600,8 +5716,20 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>ปิดโดยค่าเริ่มต้น เมื่อเปิด ขั้นตอนขนานแต่ละขั้นจะถูกตรวจทานหลังทุกรอบและทำได้สูงสุด 3 รอบ ระหว่างรอบ ขั้นตอนต่างๆ จะเห็นตารางผลลัพธ์ของกันและกัน และค่าที่ขั้นตอนหนึ่งพบสำหรับรายการของอีกขั้นตอนจะถูกใส่ในตารางของขั้นตอนนั้น ใช้การเรียกโมเดลเพิ่มขึ้นราว 2-3 เท่าต่อกลุ่มขนาน</translation>
     </message>
     <message>
+        <source>Off in General › Code execution</source>
+        <translation>ปิดอยู่ใน ทั่วไป › การเรียกใช้โค้ด</translation>
+    </message>
+    <message>
+        <source>Off in General › External context &amp; MCP</source>
+        <translation>ปิดอยู่ใน ทั่วไป › บริบทภายนอกและ MCP</translation>
+    </message>
+    <message>
         <source>Off.</source>
         <translation>ปิดอยู่</translation>
+    </message>
+    <message>
+        <source>Off: no model is set for it in Models › Model roles</source>
+        <translation>ปิดอยู่: ยังไม่ได้ตั้งโมเดลให้ใน โมเดล › บทบาทของโมเดล</translation>
     </message>
     <message>
         <source>Off: parallel browser steps work in the same Browser Use Chrome, each in its own window, so you sign in once. On: each step starts a separate Chrome with its own profile folder.</source>
@@ -5610,6 +5738,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off: the middle of the grid stays empty while the main window is open. With the main window in the collapsed button, the middle always shows Broccoli.</source>
         <translation>ปิด: กลางกริดจะว่างไว้ขณะหน้าต่างหลักเปิดอยู่ เมื่อหน้าต่างหลักย่ออยู่ในปุ่มที่ย่อไว้ ตรงกลางจะแสดง Broccoli เสมอ</translation>
+    </message>
+    <message>
+        <source>Off: the terminal cannot be used</source>
+        <translation>ปิดอยู่: ใช้เทอร์มินัลไม่ได้</translation>
     </message>
     <message>
         <source>Old</source>
@@ -6000,6 +6132,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>ชื่ออื่น คั่นด้วยจุลภาค</translation>
     </message>
     <message>
+        <source>Out of credit or usage</source>
+        <translation>เครดิตหรือโควตาหมด</translation>
+    </message>
+    <message>
         <source>Outlook.com, Hotmail and Live mailboxes no longer take such passwords from other programs, so they cannot send from here. They can still receive: put the address under “Send to” and send from another mailbox.</source>
         <translation>กล่องเมล Outlook.com, Hotmail และ Live ไม่รับรหัสผ่านประเภทนี้จากโปรแกรมอื่นแล้ว จึงส่งจากที่นี่ไม่ได้ แต่ยังรับได้: ใส่ที่อยู่ไว้ใต้ “ส่งถึง” แล้วส่งจากกล่องเมลอื่น</translation>
     </message>
@@ -6130,6 +6266,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Photo</source>
         <translation>รูปภาพ</translation>
+    </message>
+    <message>
+        <source>Pick a tool there and the paragraph you write after it is done with that tool; the model fills in what the tool needs.</source>
+        <translation>เลือกเครื่องมือที่นั่น แล้วย่อหน้าที่คุณเขียนต่อจากนั้นจะทำด้วยเครื่องมือนั้น โมเดลจะกรอกสิ่งที่เครื่องมือต้องการให้</translation>
     </message>
     <message>
         <source>Pin window position</source>
@@ -6298,6 +6438,10 @@ Goal: {goal}</source>
         <translation>ผู้จัดการผลิตภัณฑ์</translation>
     </message>
     <message>
+        <source>Profile</source>
+        <translation>โปรไฟล์</translation>
+    </message>
+    <message>
         <source>Profile name</source>
         <translation>ชื่อโปรไฟล์</translation>
     </message>
@@ -6318,6 +6462,10 @@ Goal: {goal}</source>
     <message>
         <source>Profile: {name}</source>
         <translation>โปรไฟล์: {name}</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>โปรไฟล์</translation>
     </message>
     <message>
         <source>Profiles that go through a VibeProxy installed on this Mac (localhost:8317) are pointed at this proxy instead. Sign in to the same subscriptions here first.</source>
@@ -6358,6 +6506,10 @@ Goal: {goal}</source>
     <message>
         <source>Proton Mail gives a sending token only on paid plans, for an address of your own domain. Without one the address can still receive: put it under “Send to” and send from another mailbox.</source>
         <translation>Proton Mail ให้โทเค็นสำหรับส่งเฉพาะแผนแบบชำระเงิน สำหรับที่อยู่ในโดเมนของคุณเองเท่านั้น ถ้าไม่มีโทเค็น ที่อยู่นั้นยังรับได้: ใส่ไว้ใต้ “ส่งถึง” แล้วส่งจากกล่องเมลอื่น</translation>
+    </message>
+    <message>
+        <source>Provided by</source>
+        <translation>มาจาก</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -6618,6 +6770,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading…</source>
         <translation>กำลังอ่าน…</translation>
+    </message>
+    <message>
+        <source>Reads</source>
+        <translation>อ่านอย่างเดียว</translation>
     </message>
     <message>
         <source>Ready</source>
@@ -7588,6 +7744,10 @@ Query: {query}</source>
         <translation>ค้นหาใน Wiki</translation>
     </message>
     <message>
+        <source>Search tools</source>
+        <translation>ค้นหาเครื่องมือ</translation>
+    </message>
+    <message>
         <source>Searched {n} queries, {pages} pages each: {queries}</source>
         <translation>ค้นหา {n} คำค้น คำละ {pages} หน้า: {queries}</translation>
     </message>
@@ -7788,6 +7948,10 @@ Query: {query}</source>
         <translation>เซิร์ฟเวอร์และพอร์ต</translation>
     </message>
     <message>
+        <source>Server error</source>
+        <translation>เซิร์ฟเวอร์ผิดพลาด</translation>
+    </message>
+    <message>
         <source>Server: {name}</source>
         <translation>เซิร์ฟเวอร์: {name}</translation>
     </message>
@@ -7970,6 +8134,10 @@ Query: {query}</source>
     <message>
         <source>Show this Mac’s conversations on the iPhone</source>
         <translation>แสดงบทสนทนาของ Mac เครื่องนี้บน iPhone</translation>
+    </message>
+    <message>
+        <source>Show tools in the "/" list</source>
+        <translation>แสดงเครื่องมือในรายการ “/”</translation>
     </message>
     <message>
         <source>Show usage bars above the window</source>
@@ -8438,6 +8606,10 @@ Goal: {goal}</source>
         <translation>สลับผู้ใช้</translation>
     </message>
     <message>
+        <source>Switched off here</source>
+        <translation>ปิดตรงนี้แล้ว</translation>
+    </message>
+    <message>
         <source>Switched off, this Mac shows as offline to that sender, and what it sends waits in iCloud until you switch it on again.</source>
         <translation>เมื่อปิด ผู้ส่งรายนั้นจะเห็น Mac เครื่องนี้เป็นออฟไลน์ และสิ่งที่ผู้ส่งส่งมาจะรออยู่ใน iCloud จนกว่าคุณจะเปิดอีกครั้ง</translation>
     </message>
@@ -8652,12 +8824,28 @@ Goal: {goal}</source>
         <translation>ทดสอบ</translation>
     </message>
     <message>
+        <source>Test all</source>
+        <translation>ทดสอบทั้งหมด</translation>
+    </message>
+    <message>
         <source>Test capability</source>
         <translation>ทดสอบการรองรับ</translation>
     </message>
     <message>
+        <source>Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at once, and a new name follows the profile wherever it is picked.</source>
+        <translation>การทดสอบจะส่งคำถามสั้น ๆ หนึ่งข้อ (ไม่กี่โทเคน) ให้โมเดลแชต และส่งคำเดียวให้โมเดลเอ็มเบดดิง ส่วนโมเดลภาพหรือเสียงจะแค่ตรวจหาบนเซิร์ฟเวอร์ของมัน Mac แต่ละเครื่องเก็บผลของตัวเอง การแก้ไขที่นี่บันทึกทันที และชื่อใหม่จะตามโปรไฟล์ไปทุกที่ที่เลือกไว้</translation>
+    </message>
+    <message>
+        <source>Test sends one short request to see whether this profile still works here.</source>
+        <translation>การทดสอบจะส่งคำขอสั้น ๆ หนึ่งครั้งเพื่อดูว่าโปรไฟล์นี้ยังใช้ได้ที่นี่หรือไม่</translation>
+    </message>
+    <message>
         <source>Tested again the next time the model is used</source>
         <translation>จะทดสอบใหม่เมื่อใช้โมเดลนี้ครั้งถัดไป</translation>
+    </message>
+    <message>
+        <source>Tested {when}.</source>
+        <translation>ทดสอบเมื่อ {when}</translation>
     </message>
     <message>
         <source>Tested: the model accepts it</source>
@@ -9330,6 +9518,10 @@ With headphones this does not happen.</source>
         <translation>คำตอบนี้มีเพียง {have} จาก {total} ส่วนของผลลัพธ์ของงานนี้ แม้ Broccoli จะขอให้เขียนทั้งหมดอีกครั้งแล้ว</translation>
     </message>
     <message>
+        <source>This app is off in General › External context &amp; MCP</source>
+        <translation>แอปนี้ปิดอยู่ใน ทั่วไป › บริบทภายนอกและ MCP</translation>
+    </message>
+    <message>
         <source>This app is open-sourced.</source>
         <translation>แอปนี้เป็นโอเพนซอร์ส</translation>
     </message>
@@ -9490,6 +9682,10 @@ With headphones this does not happen.</source>
         <translation>การทำงานครั้งนี้หยุดเพราะโควตาการใช้งานหมด</translation>
     </message>
     <message>
+        <source>This server does not list its models, and a real test would make a picture or a sound.</source>
+        <translation>เซิร์ฟเวอร์นี้ไม่แสดงรายการโมเดล และการทดสอบจริงจะสร้างภาพหรือเสียงขึ้นมา</translation>
+    </message>
+    <message>
         <source>This source is already syncing.</source>
         <translation>แหล่งที่มานี้กำลังซิงค์อยู่แล้ว</translation>
     </message>
@@ -9590,6 +9786,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
         <translation>ใหญ่เกินกว่าจะสำรองข้อมูลอัตโนมัติ (มากกว่า {size}) อนุมัติเพื่อทำงานต่อโดยไม่มีข้อมูลสำรอง</translation>
+    </message>
+    <message>
+        <source>Too many requests</source>
+        <translation>คำขอมากเกินไป</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -9996,6 +10196,10 @@ With headphones this does not happen.</source>
         <translation>กำลังใช้ช่องโปรไฟล์ Chrome แยกเฉพาะของ Browser Use ช่อง {slot} สำหรับการทำงานอัตโนมัติพร้อมกัน</translation>
     </message>
     <message>
+        <source>Using {capability}</source>
+        <translation>กำลังใช้ {capability}</translation>
+    </message>
+    <message>
         <source>Usual step {id}: {name}</source>
         <translation>ขั้นตอนประจำ {id}: {name}</translation>
     </message>
@@ -10236,8 +10440,16 @@ With headphones this does not happen.</source>
         <translation>สิ่งที่ส่ง</translation>
     </message>
     <message>
+        <source>What it does</source>
+        <translation>ทำอะไร</translation>
+    </message>
+    <message>
         <source>What it finds goes into the same result sheet.</source>
         <translation>สิ่งที่พบจะใส่ลงในตารางผลลัพธ์เดียวกัน</translation>
+    </message>
+    <message>
+        <source>What it takes:</source>
+        <translation>สิ่งที่รับ:</translation>
     </message>
     <message>
         <source>What this role looks after</source>
@@ -10280,6 +10492,14 @@ With headphones this does not happen.</source>
         <translation>เมื่อ Claude Code, Codex หรือเครื่องมือ AI อื่นบน Mac เครื่องนี้ (ใน VS Code, เทอร์มินัล หรือ Broccoli) หรือเอเจนต์ของ Broccoli เองทำเสร็จหนึ่งรอบ จะมีจุดเรียงเป็นแถวตั้งปรากฏข้างตัวชี้: เทา = ยังทำงานอยู่, เขียว = เสร็จแล้ว, ส้ม = กำลังรอคุณ, แดง = จบด้วยข้อผิดพลาด ชี้ที่จุดเพื่อดูงาน คลิกงานใดก็ได้เพื่อไปที่นั่น เสียงที่ใช้คือเสียงใน “การแจ้งเตือนเมื่อเสร็จ” agentsview ในตัวเป็นผู้อ่านเซสชัน ไม่มีข้อมูลใดออกจาก Mac เครื่องนี้</translation>
     </message>
     <message>
+        <source>When a skill is on in Prompts › Skills</source>
+        <translation>เมื่อมีทักษะเปิดอยู่ใน พรอมต์ › ทักษะ</translation>
+    </message>
+    <message>
+        <source>When a task can ask you</source>
+        <translation>เมื่องานสามารถถามคุณได้</translation>
+    </message>
+    <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>เมื่อไฟล์ที่เฝ้าดูเปลี่ยนแปลง โมเดลจะอ่านการเปลี่ยนแปลง (พร้อมคำสั่ง หากคุณเขียนไว้) แล้วแบ่งเป็นงาน: แต่ละงานเป็นบทสนทนาของตัวเองในกลุ่มนี้ งานจะทำพร้อมกัน เว้นแต่จะเปลี่ยนไฟล์เดียวกันหรืองานหนึ่งต้องใช้ผลลัพธ์ของอีกงาน — กรณีนั้นงานจะรอกัน สิ่งที่งานเขียนจะไม่นับเป็นการเปลี่ยนแปลงใหม่ ส่วนการเปลี่ยนแปลงที่คุณทำระหว่างที่งานทำอยู่จะถูกรับไปเมื่องานเสร็จ งานจะหยุดรอการอนุมัติ เว้นแต่จะเปิด “การอนุมัติอัตโนมัติ” ไว้</translation>
     </message>
@@ -10314,6 +10534,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias} ควรต่อบทสนทนา {name} ไหน?</translation>
+    </message>
+    <message>
+        <source>While a file is open in the Editor</source>
+        <translation>ขณะมีไฟล์เปิดอยู่ในตัวแก้ไข</translation>
+    </message>
+    <message>
+        <source>While an Office file is open in the Editor</source>
+        <translation>ขณะมีไฟล์ Office เปิดอยู่ในตัวแก้ไข</translation>
     </message>
     <message>
         <source>While the steps run</source>
@@ -11596,6 +11824,10 @@ With headphones this does not happen.</source>
         <translation>{count} เครื่องมือ</translation>
     </message>
     <message>
+        <source>{count} tools · {off} switched off here</source>
+        <translation>เครื่องมือ {count} รายการ · ปิดตรงนี้ {off} รายการ</translation>
+    </message>
+    <message>
         <source>{days} d {hours} h left</source>
         <translation>เหลือ {days} วัน {hours} ชม.</translation>
     </message>
@@ -11752,6 +11984,10 @@ With headphones this does not happen.</source>
         <translation>ประวัติ {name}</translation>
     </message>
     <message>
+        <source>{name} is on this Mac now.</source>
+        <translation>{name} อยู่บน Mac เครื่องนี้แล้ว</translation>
+    </message>
+    <message>
         <source>{name} — {count} questions in the last 7 days</source>
         <translation>{name} — {count} คำถามใน 7 วันที่ผ่านมา</translation>
     </message>
@@ -11782,6 +12018,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} chars</source>
         <translation>{n} อักขระ</translation>
+    </message>
+    <message>
+        <source>{n} d ago</source>
+        <translation>{n} วันที่แล้ว</translation>
     </message>
     <message>
         <source>{n} entries</source>
@@ -12218,6 +12458,22 @@ With headphones this does not happen.</source>
     <message>
         <source>✅ The new answer is ready · click here to see it</source>
         <translation>✅ คำตอบใหม่พร้อมแล้ว · คลิกที่นี่เพื่อดู</translation>
+    </message>
+    <message>
+        <source>✓ Answers</source>
+        <translation>✓ ตอบได้</translation>
+    </message>
+    <message>
+        <source>✓ Gives vectors</source>
+        <translation>✓ ได้เวกเตอร์</translation>
+    </message>
+    <message>
+        <source>✓ Model found</source>
+        <translation>✓ พบโมเดล</translation>
+    </message>
+    <message>
+        <source>✓ Ready</source>
+        <translation>✓ พร้อม</translation>
     </message>
     <message>
         <source>✓ Service reachable — {n} result{s} for "test".</source>

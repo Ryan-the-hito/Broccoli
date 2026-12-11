@@ -26,8 +26,16 @@
 #   BroccoliLocalModels.spec + mlx_runtime/ (2026-12-06: the process those models run in, built as
 #   Contents/Helpers/BroccoliLocalModels.app — see "Local models (MLX)" below).
 # A missing one stops the build (REQUIRED below) instead of shipping an app without it.
-# (Last synced from the source folder 2026-12-10 afternoon, Broccoli_26new-641 = 2.0.23, still unreleased
-#  (releases/latest = v2.0.22). 641: the delivery check sees the whole run, an answer written is no longer taken back
+# (Last synced from the source folder 2026-12-11, Broccoli_26new-650 = 2.0.24, unreleased (releases/latest =
+#  v2.0.23, built from 641). 642–650: the editor / reader opened again when the system put them on no desktop;
+#  Settings › Models › Profiles page + create_profile_test; Broccoli's own settings as tools (update_settings ~100
+#  more, local models, Wiki, saved lists, Computer Use rules: 91 tools); six step capabilities as tools of the
+#  toolbox (speech/video to text, text to speech, image / video generation, web search); Settings › Prompts › Tools
+#  with a switch per tool (app_mcp_host.py reads the family's _tools_off.json — copied again); link names read only
+#  from a page's start (a 36 GB model file link froze the app); 649–650: the Tools table gets the settings table look, its columns fit it. Only new import: CoreFoundation (already a hidden
+#  import); profile_tests.json is user data. i18n: three new translations_feature_*.py, ten languages/*.json,
+#  .qm/.ts regenerated = identical, none unfinished. Nothing new to ship.
+#  Earlier, 2026-12-10 afternoon = 641 (2.0.23). 641: the delivery check sees the whole run, an answer written is no longer taken back
 #  and lost, a scheduled task's answer missing most of its sections is replaced by the run's own report file (or
 #  asked for once more, or mailed marked ⚠️); a new tool send_task_email (82 tools); format_base.py changed (copied
 #  again from shared/); i18n regenerated (three new strings, none unfinished). Nothing new to ship.

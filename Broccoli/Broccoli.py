@@ -960,7 +960,7 @@ def _resolve_bundled_resources_dir() -> str:
 
 
 NAME = 'Broccoli'
-VERSION = '2.0.23'
+VERSION = '2.0.24'
 DEFAULT_UI_SHORTCUT = '<ctrl>+<alt>+b'
 DEFAULT_SAME_POSITION_SCREENSHOT_SHORTCUT = ''
 # 2026-11-30 (Ryan: "我还需要一个快捷键，截图了之后不是立即发送，而是放在附件栏里……等待用户一起发送那种"): the same
@@ -1805,6 +1805,11 @@ LINK_TITLE_FLUSH_MS = 1500
 LINK_TITLE_RETRY_SECONDS = 3600
 LINK_TITLE_BROWSER_SECONDS = 15      # a page opened in the built-in browser only for its name
 LINK_TITLE_BROWSER_PER_OPEN = 30     # at most this many such pages each time the links panel opens
+# 取名字只读网页开头（2026-12-10）：以前取标题把整条链接下载进内存、整段转文字，一条 36 GB 的
+# Ollama 模型文件地址让 Broccoli 卡了 10 分钟、内存涨到 164 GB。现在只看网页（html），最多读这么多、
+# 读到 </title> 就停，最多读这么久；不是网页的链接在对话里记一笔，以后不再去取。
+LINK_TITLE_READ_MAX_BYTES = 512 * 1024
+LINK_TITLE_READ_SECONDS = 20
 # 打开对话时把它发布到 iCloud（iCloud 里缺它的最新版本时）：在后台线程里、晚这么久再做，切换不等它。
 UNIFIED_HISTORY_TOUCH_DELAY_SECONDS = 1.5
 AGENT_MESSAGE_INDEX_TOKEN = '__BROCCOLI_MESSAGE_INDEX_9E31A4__'
@@ -12689,6 +12694,11 @@ APPROVAL_REVIEW_KIND_TEXT = {
                       "action). Such a tool reads or changes that app's own data here, like a calendar event or a "
                       'note does, and sends nothing off this Mac — unless the tool itself is about sending (an '
                       'email, a message, a post, a payment, an upload)'),
+    # 2026-12-10 (Ryan: the model may add quick commands; a script one is checked when it is made, like a terminal
+    # command): judged as if it ran now, because later it runs with no review at all
+    'saved_script': ("a script (AppleScript or zsh) that Broccoli saves now as one of the user's quick commands. "
+                     'Nothing runs now; from then on it runs as the user, without any review, every time the user '
+                     'clicks that quick command. Judge the script as if it ran now'),
     'skill_code': ("a program a skill's instructions made the agent write; Broccoli will run it as the user, "
                    'without a terminal window, in the folder /tmp'),
     'file_edit': ("a change to files on the user's Mac that Broccoli itself will write for the agent (it keeps a "
@@ -12859,7 +12869,10 @@ def build_approval_review_prompt(kind: str, action: str, *, request_text: str = 
         'Decide:',
         '1. "decision": "ok" — or "reject" only when the action is clearly unrelated to the request, does '
         'clearly more than the request needs, or a clearly safer way gets the same result. A needed action '
-        'that merely has risk is "ok": risk is what "level" is for.',
+        'that merely has risk is "ok": risk is what "level" is for. "reject" too when it installs a program or '
+        'fetches a model (uvx, pipx, pip, brew, npm, curl, a first run that downloads into ~/.cache) to do what '
+        'Broccoli does itself — unless the request asks for that very program: ' + BROCCOLI_OWN_ABILITIES_REVIEW
+        + ' Its "suggestion" then names Broccoli\'s tool.',
         '2. "level":',
         '   "read" — changes nothing anywhere: only reads, lists, searches or prints;',
         '   "local" — changes files, app data or settings on this Mac only (calendar events, notes and '
@@ -15307,6 +15320,70 @@ class SettingsShownPage(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self.shown.emit()
+
+
+class SettingsDetailScroll(QScrollArea):
+    """The picked row's details under a settings table (Settings › Prompts › Tools): as tall as its text, at most
+    `max_lines` lines — a longer text scrolls here, so the table and the note below stay on the page (2026-12-10:
+    a tool with many parameters pushed the page's note off its bottom)."""
+
+    def __init__(self, label: QLabel, max_lines: int = 6, parent=None):
+        super().__init__(parent)
+        self._label = label
+        self._max_lines = max(2, int(max_lines))
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setStyleSheet('QScrollArea { background: transparent; border: none; }')
+        self.viewport().setAutoFillBackground(False)
+        label.setAutoFillBackground(False)
+        self.setWidget(label)
+
+    def line_bottoms(self, width: int) -> list:
+        """Where each drawn line of the label ends, at this width. Lines are not all as tall: one with Chinese or
+        Japanese in it is drawn in a taller fallback font, so "6 × one line" cut a line in half (2026-12-10)."""
+        self._label.ensurePolished()
+        doc = PyQt6.QtGui.QTextDocument()
+        doc.setDocumentMargin(0)
+        doc.setDefaultFont(self._label.font())
+        doc.setPlainText(self._label.text())
+        doc.setTextWidth(max(1, width))
+        layout = doc.documentLayout()
+        bottoms = []
+        block = doc.begin()
+        while block.isValid():
+            top = layout.blockBoundingRect(block).top()
+            lines = block.layout()
+            for index in range(lines.lineCount()):
+                line = lines.lineAt(index)
+                bottoms.append(int(math.ceil(top + line.y() + line.height())))
+            block = block.next()
+        return bottoms
+
+    def fit(self):
+        """Height = the text's height at this width, or its first max_lines drawn lines (never half a line)."""
+        margins = self._label.contentsMargins()
+        width = max(1, self.viewport().width())
+        need = self._label.heightForWidth(width)
+        if need <= 0:
+            need = self._label.sizeHint().height()
+        bottoms = self.line_bottoms(width - margins.left() - margins.right())
+        if len(bottoms) > self._max_lines:
+            need = min(need, bottoms[self._max_lines - 1] + margins.top())
+        height = max(1, need)
+        if self.height() != height or self.minimumHeight() != height:
+            self.setFixedHeight(height)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.oldSize().width() != event.size().width():
+            QTimer.singleShot(0, self.fit)
+
+
+class ProfileTestSignals(QObject):
+    """Settings › Models › Profiles: a test that ended (from its worker thread), and the end of the round."""
+    tested = pyqtSignal(object)
+    finished = pyqtSignal()
 
 
 class SortKeyTableItem(QTableWidgetItem):
@@ -20239,6 +20316,25 @@ def tool_review_kind(source, default: str = 'mcp') -> str:
     tool that may act outside this Mac" (2026-11-29)."""
     source_id = str((source or {}).get('id', '') if isinstance(source, dict) else source or '')
     return 'app_connector' if source_id.startswith(APP_CONNECTOR_SOURCE_PREFIX) else default
+
+
+# 2026-12-10: a call of one of Broccoli's own tools that saves something to be run later (a quick command's
+# script) is reviewed as what will run, not as "a tool of an app on this Mac". Tool name → fn(arguments) that
+# gives (review kind, the action to review) or None (reviewed as usual). Filled by BroccoliSelfTools.
+SELF_TOOL_REVIEW_OVERRIDES = {}
+
+
+def self_tool_review_override(meta: dict, arguments: dict):
+    """(kind, action) when this call of a Broccoli tool is reviewed as something else, else None. Such a call
+    is never covered by an earlier "Always" of the same tool: each script is reviewed for itself."""
+    source_id = str(((meta or {}).get('source') or {}).get('id', '') or '')
+    fn = SELF_TOOL_REVIEW_OVERRIDES.get(str((meta or {}).get('tool_name', '') or ''))
+    if fn is None or source_id != APP_CONNECTOR_SOURCE_PREFIX + BROCCOLI_BUNDLE_ID:
+        return None
+    try:
+        return fn(arguments if isinstance(arguments, dict) else {})
+    except Exception:
+        return None
 _APP_CONNECTORS_CACHE = {'key': None, 'records': []}
 _APP_CONNECTORS_LOCK = threading.Lock()
 _APP_CONNECTOR_LAUNCH_LOCK = threading.Lock()
@@ -20512,8 +20608,10 @@ COUNCIL_SETTING_DEFAULTS = {key: default for key, default, _low, _high, _what in
 
 
 # The settings update_settings may set: key → (kind, what to apply after, words for the model). Left out on
-# purpose: everything about approval and autonomy, code running, the connectors' own switches, shortcuts,
-# keys and tokens — a model must not be able to loosen what holds it, and those stay with the person.
+# purpose: everything about approval and autonomy, code running, the connectors' own switches, keys and
+# tokens — a model must not be able to loosen what holds it, and those stay with the person. More of them
+# (2026-12-10, shortcuts too), and for every other setting where it is set or why no tool sets it: after
+# GLOBAL_SETTING_SPECS (SELF_TOOL_SETTINGS_BY_TOOL / SELF_TOOL_SETTINGS_KEPT / SETTINGS_APP_STATE).
 SELF_TOOL_SETTINGS = {
     'languages': ('lines', '', 'The languages offered for answers and translation; the first is the main one.'),
     'suggest_next_question': ('bool', '', 'Suggest a next question under an answer.'),
@@ -20533,13 +20631,15 @@ SELF_TOOL_SETTINGS = {
                                        'the person when it ends. Works once the person has entered the addresses '
                                        'and a sender account in Settings › General › Completion alerts.'),
     'usage_bar_enabled': ('bool', 'usage_bar', 'The usage bars.'),
+    'tools_in_slash_menu': ('bool', '', 'Also list the tools in the "/" list of the prompt box (picked there, the '
+                                        'paragraph after it is done with that tool).'),
     'external_context_enabled': ('bool', '', 'Use the external context sources at all.'),
     'external_context_use_embedding': ('bool', '', 'Pick external context by meaning (embedding).'),
     'background_vision_enabled': ('bool', 'vision', 'Look at the screen in the background and keep short notes.'),
     'background_vision_interval_sec': (('int', 1, 3600), 'vision', 'Seconds between two looks (fixed_interval).'),
     'background_vision_schedule_mode': (('choice', ('fixed_interval', 'after_completion')), 'vision', 'Look every N seconds, or again after each look is done.'),
     'background_vision_show_overlay': ('bool', 'vision', 'Show what was seen as a small overlay.'),
-    'online_memory_enabled': ('bool', '', 'Keep the memory in step with the person\'s online AI accounts.'),
+    'online_memory_enabled': ('bool', 'online_memory', 'Keep the memory in step with the person\'s online AI accounts.'),
     'online_memory_default_interval_minutes': (('int', 1, 525600), '', 'Minutes between two memory syncs.'),
     'report_daily': ('bool', '', 'Write a daily report.'),
     'report_weekly': ('bool', '', 'Write a weekly report.'),
@@ -20648,6 +20748,52 @@ def _self_tool_model_roles() -> tuple:
     """The roles update_model_role may set: the conversation's roles, embedding and the background look —
     not the model that reviews approvals."""
     return tuple(slot for slot in MODEL_ROLE_SLOTS if slot != APPROVAL_REVIEW_CANDIDATES_KEY) + ('embedding', 'background_vision')
+
+
+# Computer Use's experience rules (Settings › General › Computer Use): one way to make, change and delete one, for
+# that page and the update_computer_use_rule tool (2026-12-10). A rule whose words changed is compiled again by the
+# page's background compile (SettingsPanel._experience_compile_rule) before it is used again.
+def cu_experience_new_rule(name: str = 'New experience rule', app: str = 'any', steps: str = '', rule: str = '',
+                           enabled: bool = True, evidence: str = 'Created manually') -> dict:
+    now = time.strftime('%Y-%m-%dT%H:%M:%S')
+    return {
+        'id': f'user-{int(time.time() * 1000)}', 'name': name, 'provenance': cu_experience.PROVENANCE_USER,
+        'enabled': bool(enabled), 'applies_to': {'app': app or 'any', 'task_shape': 'any'},
+        'steps_nl': steps, 'rule_nl': rule,
+        'compiled': {'kind': '', 'payload': {}, 'nl_hash': '', 'compiled_at': '', 'status': cu_experience.STATUS_PENDING,
+                     'error': ''},
+        'evidence': evidence, 'created_at': now, 'updated_at': now,
+    }
+
+
+def cu_experience_edit_rule(store: dict, rule: dict, fields: dict) -> bool:
+    """fields: name, app, steps_nl, rule_nl, enabled (as ExperienceRuleDialog.edited_fields). Saved; True = its words
+    changed, so it must be compiled again (it is marked compiling)."""
+    rule['name'] = fields['name']
+    rule['applies_to'] = {'app': fields['app'],
+                          'task_shape': str((rule.get('applies_to') or {}).get('task_shape', 'any') or 'any')}
+    rule['steps_nl'] = fields['steps_nl']
+    rule['rule_nl'] = fields['rule_nl']
+    rule['enabled'] = fields['enabled']
+    rule['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+    compiled = rule.setdefault('compiled', {})
+    again = str(compiled.get('nl_hash', '') or '') != cu_experience.nl_hash(rule)
+    if again:
+        # natural language changed: the operational form must be made again before the rule is active again
+        compiled['status'] = cu_experience.STATUS_COMPILING
+        compiled['error'] = ''
+    cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
+    return again
+
+
+def cu_experience_delete_rule(store: dict, rule_id: str) -> bool:
+    """A rule that is not built in goes (saved). A built-in one stays: it can be switched off or restored."""
+    rule = cu_experience.find_rule(store, rule_id)
+    if rule is None or rule.get('provenance') == cu_experience.PROVENANCE_BUILTIN:
+        return False
+    store['rules'] = [item for item in store.get('rules') or [] if str(item.get('id')) != str(rule_id)]
+    cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
+    return True
 
 
 class BroccoliSelfTools:
@@ -21024,10 +21170,42 @@ class BroccoliSelfTools:
     def list_profiles(self, a):
         store = load_settings_store()
         default = str(store.get('active_profile', '') or '')
+        tests = load_profile_tests()
         return [{'name': p.get('name', ''), 'model': p.get('model', ''), 'endpoint': p.get('endpoint', ''),
                  'has_api_key': bool(str(p.get('api_key', '') or '').strip()), 'default': p.get('name') == default,
-                 'usable_here': get_profile_from_store_by_name(store, p.get('name', '')) is not None}
+                 'usable_here': get_profile_from_store_by_name(store, p.get('name', '')) is not None,
+                 'last_test': self._profile_test_summary(profile_test_for(p, tests))}
                 for p in store.get('profiles') or []]
+
+    @staticmethod
+    def _profile_test_summary(record) -> dict | None:
+        """A kept test as the tools give it (None = not tested since the profile last changed)."""
+        if not isinstance(record, dict):
+            return None
+        try:
+            when = datetime.datetime.fromtimestamp(float(record.get('at') or 0)).isoformat(timespec='seconds')
+        except (TypeError, ValueError, OSError, OverflowError):
+            when = ''
+        return {'works': bool(record.get('ok')), 'reason': str(record.get('reason', '') or ''),
+                'kind': str(record.get('kind', '') or ''), 'seconds': record.get('seconds'), 'tested_at': when,
+                'detail': str(record.get('detail', '') or '')[:300]}
+
+    def create_profile_test(self, a):
+        """2026-12-10 (Settings › Models › Profiles): the same test as the page's Test button."""
+        store = load_settings_store()
+        wanted = [str(name or '').strip() for name in (a.get('names') or []) if str(name or '').strip()]
+        profiles = [p for p in store.get('profiles') or [] if not wanted or p.get('name') in wanted]
+        missing = [name for name in wanted if name not in {p.get('name') for p in profiles}]
+        if missing:
+            raise SelfToolError(f'No profile named {", ".join(repr(name) for name in missing)} (list_profiles).')
+        records = test_model_profiles(profiles, store)
+        save_profile_tests(records)
+        self.on_main(lambda: getattr(self.w, 'settings_panel', None) is not None
+                     and hasattr(self.w.settings_panel, '_profiles_page_show_tests')
+                     and self.w.settings_panel._profiles_page_show_tests())
+        order = {p.get('name'): index for index, p in enumerate(profiles)}
+        return [dict(self._profile_test_summary(record), name=record['name'])
+                for record in sorted(records, key=lambda record: order.get(record['name'], 0))]
 
     def _refuse_while_settings_open(self, what='model profiles'):
         if self._settings_panel_open():
@@ -21393,38 +21571,140 @@ class BroccoliSelfTools:
             out[key] = [line for line in str(value or '').split('\n') if line.strip()] if kind == 'lines' else value
         return out
 
+    @staticmethod
+    def _setting_value(key, kind, value, g):
+        """The value to store for one setting of SELF_TOOL_SETTINGS, or SelfToolError with what is allowed."""
+        if kind == 'bool':
+            if not isinstance(value, bool):
+                raise SelfToolError(f'{key} is true or false.')
+            return value
+        if kind == 'lines':
+            if not isinstance(value, list) or not value or len(value) > 40:
+                raise SelfToolError(f'{key} is a list of 1–40 texts.')
+            value = '\n'.join(' '.join(str(item).split())[:60] for item in value if str(item).strip())
+            if not value:
+                raise SelfToolError(f'{key} is a list of 1–40 texts.')
+            return value
+        if kind == 'text':
+            return ' '.join(str(value).split())[:60]
+        if kind == 'shortcut':
+            text = str(value or '').strip()
+            if not text:
+                if key == 'ui_shortcut':
+                    raise SelfToolError('ui_shortcut cannot be empty: it brings the window back.')
+                return ''
+            try:
+                return normalize_optional_shortcut_text(text)
+            except ValueError as error:
+                raise SelfToolError(f'{key}: not a shortcut ({error}). Written like "<ctrl>+<alt>+b".')
+        if kind == 'color':
+            color = QColor(str(value or ''))
+            if not re.fullmatch(r'#[0-9a-fA-F]{6}', str(value or '').strip()) or not color.isValid():
+                raise SelfToolError(f'{key} is a color written "#RRGGBB".')
+            return color.name().upper()
+        if kind == 'profile':
+            name = str(value or '').strip()
+            if name and _settings_profile_by_name(load_settings_store(), name) is None:
+                raise SelfToolError(f'{key}: there is no profile {name!r} (list_profiles).')
+            return name
+        if kind == 'colors':
+            if not isinstance(value, dict) or len(value) > 12:
+                raise SelfToolError(f'{key} is {{provider: "#RRGGBB"}}.')
+            merged = dict(normalize_usage_bar_colors(g.get(key)))
+            for provider, color in value.items():
+                provider = str(provider or '').strip().lower()
+                if not re.fullmatch(r'[a-z0-9._-]{1,64}', provider) \
+                        or not re.fullmatch(r'#[0-9a-fA-F]{6}', str(color or '').strip()):
+                    raise SelfToolError(f'{key} is {{provider: "#RRGGBB"}}.')
+                merged[provider] = str(color).strip().upper()
+            return merged
+        name = kind[0]
+        if name in ('int', 'int0'):
+            low, high = kind[1], kind[2]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value \
+                    or not (low <= int(value) <= high or (name == 'int0' and int(value) == 0)):
+                raise SelfToolError(f'{key} is a whole number from {low} to {high}' + (' or 0.' if name == 'int0' else '.'))
+            return int(value)
+        if name == 'float':
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not kind[1] <= float(value) <= kind[2]:
+                raise SelfToolError(f'{key} is a number from {kind[1]} to {kind[2]}.')
+            return round(float(value), 2)
+        if name in ('choice', 'choice_fn', 'choice_now'):
+            options = tuple(kind[1]) if name == 'choice' else (
+                tuple(kind[1]()) if name == 'choice_fn' else ('',) + tuple(kind[1]()))
+            if value not in options:
+                raise SelfToolError(f'{key} is one of: {", ".join(repr(o) for o in options)}.')
+            return value
+        if name == 'list':
+            most, pattern = kind[1], kind[2]
+            if not isinstance(value, list) or len(value) > most:
+                raise SelfToolError(f'{key} is a list of at most {most} texts.')
+            items = []
+            for item in value:
+                item = ' '.join(str(item or '').split())
+                if not re.fullmatch(pattern, item):
+                    raise SelfToolError(f'{key}: {item!r} is not allowed here.')
+                if item not in items:
+                    items.append(item)
+            return items
+        if name == 'folder':
+            text = str(value or '').strip()
+            if not text:
+                return ''
+            folder = os.path.abspath(os.path.expanduser(text))
+            if not os.path.isdir(folder):
+                raise SelfToolError(f'{key}: {text!r} is not a folder on this Mac.')
+            return folder
+        if name == 'longtext':
+            text = str(value or '').strip()
+            if len(text) > kind[1]:
+                raise SelfToolError(f'{key} is at most {kind[1]} characters.')
+            return text
+        if name == 'modes':
+            if not isinstance(value, dict):
+                raise SelfToolError(f'{key} is {{capability: way}}.')
+            merged = dict(g.get(key) or {})
+            for capability, mode in value.items():
+                allowed = [way for _label, way in kind[1].get(capability, [])]
+                if mode not in allowed:
+                    raise SelfToolError(f'{key}: {capability!r} is one of {", ".join(kind[1])}, each with one of its '
+                                        f'ways' + (f' ({", ".join(allowed)})' if allowed else '') + '.')
+                merged[capability] = mode
+            return merged
+        raise SelfToolError(f'{key} cannot be set here.')
+
+    @staticmethod
+    def _shortcut_clash(g) -> str:
+        """'' when every shortcut differs from the others (as Settings checks them), else what is wrong."""
+        taken = [(key, str(g.get(key, '') or '')) for key in SELF_TOOL_SHORTCUT_KEYS if str(g.get(key, '') or '')]
+        for index, (key, one) in enumerate(taken):
+            for other_key, other in taken[index + 1:]:
+                if one == other or shortcuts_overlap(one, other):
+                    return f'{key} and {other_key} would use the same keys ({one}); give them different keys or sides.'
+        return ''
+
     def update_settings(self, a):
         self._refuse_while_settings_open('settings')
+        unknown = sorted(k for k in a if k not in SELF_TOOL_SETTINGS)
+        if unknown:
+            raise SelfToolError(f'Not a setting this tool sets: {", ".join(unknown)}. (read_settings names them.)')
+        current = load_settings_store().get('globals') or {}
         wanted = {}
         for key, (kind, _apply, _words) in SELF_TOOL_SETTINGS.items():
             if a.get(key) is None:
                 continue
-            value = a[key]
-            if kind == 'bool':
-                if not isinstance(value, bool):
-                    raise SelfToolError(f'{key} is true or false.')
-            elif kind == 'lines':
-                if not isinstance(value, list) or not value or len(value) > 40:
-                    raise SelfToolError(f'{key} is a list of 1–40 texts.')
-                value = '\n'.join(' '.join(str(item).split())[:60] for item in value if str(item).strip())
-                if not value:
-                    raise SelfToolError(f'{key} is a list of 1–40 texts.')
-            elif kind == 'text':
-                value = ' '.join(str(value).split())[:60]
-            elif kind[0] == 'int':
-                if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value \
-                        or not kind[1] <= int(value) <= kind[2]:
-                    raise SelfToolError(f'{key} is a whole number from {kind[1]} to {kind[2]}.')
-                value = int(value)
-            elif kind[0] == 'choice':
-                if value not in kind[1]:
-                    raise SelfToolError(f'{key} is one of: {", ".join(kind[1])}.')
-            wanted[key] = value
-        unknown = sorted(k for k in a if k not in SELF_TOOL_SETTINGS)
-        if unknown:
-            raise SelfToolError(f'Not a setting this tool sets: {", ".join(unknown)}. (read_settings names them.)')
+            wanted[key] = BroccoliSelfTools._setting_value(key, kind, a[key], current)
         if not wanted:
             raise SelfToolError('Nothing to change (read_settings names the settings).')
+        after = dict(current, **wanted)
+        for key in wanted:
+            problem = SELF_TOOL_SETTING_CHECKS[key](wanted[key], after) if key in SELF_TOOL_SETTING_CHECKS else ''
+            if problem:
+                raise SelfToolError(f'{key}: {problem}')
+        if any(key in SELF_TOOL_SHORTCUT_KEYS for key in wanted):
+            problem = BroccoliSelfTools._shortcut_clash(after)
+            if problem:
+                raise SelfToolError(problem)
         box = {}
 
         def change(store):
@@ -21437,6 +21717,8 @@ class BroccoliSelfTools:
         update_settings_store(change)
         if 'languages' in box['changed']:
             write_text_file(LANGUAGE_LIST_PATH, wanted['languages'])    # the main window reads this file
+        if 'ui_shortcut' in box['changed']:
+            write_text_file(UI_SHORTCUT_PATH, wanted['ui_shortcut'])    # the hotkeys read this file
         applies = []
         for key in box['changed']:
             apply = SELF_TOOL_SETTINGS[key][1]
@@ -21445,7 +21727,9 @@ class BroccoliSelfTools:
         g = box['globals']
 
         def run_applies():
+            # each the way Settings applies it when saved (SettingsPanel.persist_current_settings)
             w = self.w
+            panel = getattr(w, 'settings_panel', None)
             for name in applies:
                 if name == 'always_on_top':
                     w.set_always_on_top(bool(g.get('always_on_top')))
@@ -21462,10 +21746,41 @@ class BroccoliSelfTools:
                     w.apply_background_vision_settings()
                 elif name == 'usage_bar':
                     w.apply_usage_bar_settings(g)
+                elif name == 'hotkeys':
+                    if panel is not None and getattr(panel, 'hotkey_manager', None) is not None:
+                        panel.hotkey_manager.reload_shortcuts()
+                elif name == 'editor_on_top':
+                    editor = getattr(w, '_editor_window', None)
+                    if editor is not None and hasattr(editor, 'set_editor_always_on_top'):
+                        editor.set_editor_always_on_top(bool(g.get('editor_always_on_top', True)))
+                elif name == 'terminal':
+                    if hasattr(w, 'terminal_widget'):
+                        w.terminal_widget.reload_shell_preferences(notify=True)
+                elif name == 'webfetch_watch':
+                    w.apply_webfetch_watch_settings(g.get('webfetch_download_path', ''))
+                elif name == 'ai_tasks':
+                    w.apply_ai_tasks_settings(g)
+                    if panel is not None and getattr(panel, 'hotkey_manager', None) is not None:
+                        panel.hotkey_manager.reload_shortcuts()     # (holding the right button and moving up)
+                elif name == 'circle':
+                    w.apply_collapsed_circle_settings()
+                elif name == 'circle_icon':
+                    w.apply_collapsed_button_icon()
+                elif name == 'browser_background':
+                    w.set_browser_use_background(bool(g.get('browser_use_background')))
+                elif name == 'icloud_pin':
+                    QTimer.singleShot(0, lambda: schedule_keep_broccoli_icloud_downloaded(force=True))
+                elif name == 'capture_cleanup':
+                    QTimer.singleShot(0, lambda: schedule_delete_old_screenshots(force=True))
+                elif name == 'online_memory':
+                    if panel is not None and not panel.isVisible():
+                        panel.reload_from_store()           # its timer reads the form's switch
+                        panel._apply_online_memory_timer_settings()
         if applies:
             self.on_main(run_applies)
         self._settings_changed()
-        return {'changed': box['changed'], 'settings': self.read_settings({})}
+        return {'changed': box['changed'], 'settings': {key: value for key, value in self.read_settings({}).items()
+                                                        if key in wanted}}
 
     # ---- which model does what (Settings › Models), for every conversation that has no choice of its own
     def list_model_roles(self, a):
@@ -21715,6 +22030,400 @@ class BroccoliSelfTools:
         size = local_model_size_text(entry.get('bytes'))
         return (f'Downloading {entry.get("name") or model_id!r} ({size}) in the background; list_local_models shows how '
                 'far it is. Once its files are here it is run once, then it gets its profile (list_profiles).')
+
+    def delete_local_model(self, a):
+        """2026-12-10 (the Whisper of 12-10 could only be deleted with Terminal): the Delete of Settings › Local models."""
+        self._refuse_while_settings_open('local models')
+        model_id = str(a.get('id', '') or '').strip()
+        if not model_id:
+            raise SelfToolError('id is needed (list_local_models).')
+        store = local_speech_store()
+        entry = local_model_entry(model_id) or next((item for item in store.downloading() if item['id'] == model_id), None)
+        job = store.download_state(model_id)
+        if job['state'] == 'downloading':
+            raise SelfToolError(f'{model_id!r} is being downloaded right now; it can be deleted once that has ended.')
+        if store.is_installed(model_id):
+            names = local_model_delete(model_id, entry or {}, load_settings_store().get('profiles'))
+        elif job['state'] == 'failed':
+            store.forget_failed(model_id)       # nothing of it is in use: off the list, what was fetched is removed
+            store.delete(model_id)
+            names = []
+        else:
+            raise SelfToolError(f'{model_id!r} is not on this Mac (list_local_models).')
+
+        def tidy():
+            panel = getattr(self.w, 'settings_panel', None)
+            if panel is None:
+                return
+            if names:
+                panel.reload_from_store()
+                panel._remove_profiles_named(set(names))    # with every place that named them, as Settings does
+            panel._fill_local_models_table()
+        self.on_main(tidy)
+        return (f'Deleted {str((entry or {}).get("name") or model_id)!r} from this Mac.'
+                + (f' Its profile is gone too: {", ".join(names)}.' if names else '')
+                + (' It can be downloaded again (create_local_model_download).'))
+
+    # ---- the Wiki (Settings › Memory › Wiki, 2026-12-10): until now only put beside a question that names an entry
+    def _wiki_row(self, entry: dict, hidden, full=False) -> dict:
+        row = {'id': entry['id'], 'name': entry['name'], 'aliases': list(entry['aliases']), 'kind': entry['kind'],
+               'summary': entry['summary'] if _wiki_summary_usable(entry, hidden) else '',
+               'summary_by_person': bool(entry['summary_by_user']), 'note': entry['user_note'],
+               'updated': entry['updated_at'][:10],
+               'conversations': len([s for s in entry['sources'] if s['conversation_id'] not in hidden])}
+        if full:
+            row['sources'] = [{'conversation_id': s['conversation_id'], 'title': s['title'], 'date': s['date'],
+                               'what_it_said': s['fact'], 'quote': s['quote']}
+                              for s in entry['sources'] if s['conversation_id'] not in hidden]
+        return row
+
+    def list_wiki_entries(self, a):
+        store = wiki_store_snapshot()
+        hidden, _deleted = _wiki_archive_sets()
+        entry_id = str(a.get('id', '') or '').strip()
+        if entry_id:
+            entry = store['entries'].get(entry_id)
+            if entry is None:
+                raise SelfToolError(f'There is no Wiki entry {entry_id!r} (list_wiki_entries).')
+            return self._wiki_row(entry, hidden, full=True)
+        words = str(a.get('text', '') or '').casefold().split()
+        kind = str(a.get('kind', '') or '').strip()
+        try:
+            limit = max(1, min(200, int(a.get('limit') or 30)))
+        except (TypeError, ValueError):
+            raise SelfToolError('limit is a number (1–200).')
+        found = []
+        for entry in store['entries'].values():
+            if kind and entry['kind'] != kind:
+                continue
+            haystack = ' '.join([entry['name'], *entry['aliases'], entry['summary'], entry['user_note']]).casefold()
+            if all(word in haystack for word in words):
+                found.append(entry)
+        found.sort(key=lambda entry: entry['updated_at'], reverse=True)
+        return {'count': len(found), 'entries': [self._wiki_row(entry, hidden) for entry in found[:limit]],
+                'note': 'Broccoli writes the Wiki itself each night from the conversations; id = all of one entry.'}
+
+    def _wiki_page_reload(self):
+        def reload():
+            panel = getattr(self.w, 'settings_panel', None)
+            if panel is not None and hasattr(panel, '_wiki_reload'):
+                panel._wiki_reload()
+        self.on_main(reload)
+
+    def update_wiki_entry(self, a):
+        self._refuse_while_settings_open('the Wiki')
+        entry_id = str(a.get('id', '') or '').strip()
+        entry = wiki_store_snapshot()['entries'].get(entry_id)
+        if entry is None:
+            raise SelfToolError(f'There is no Wiki entry {entry_id!r} (list_wiki_entries).')
+        changes = {}
+        name = entry['name']
+        if a.get('name') is not None:
+            name = _wiki_line(a['name'], WIKI_NAME_MAX_CHARS)
+            if not name:
+                raise SelfToolError('name cannot be empty.')
+            if name != entry['name']:
+                changes['name'] = name
+        if a.get('aliases') is not None:
+            if not isinstance(a['aliases'], list):
+                raise SelfToolError('aliases is a list of other names.')
+            aliases = []
+            for alias in a['aliases']:
+                alias = _wiki_line(alias, WIKI_NAME_MAX_CHARS)
+                if alias and wiki_name_key(alias) not in {wiki_name_key(name)} | {wiki_name_key(x) for x in aliases}:
+                    aliases.append(alias)
+            changes['aliases'] = aliases[:WIKI_MAX_ALIASES]
+        if a.get('kind') is not None:
+            if a['kind'] not in WIKI_KINDS:
+                raise SelfToolError(f'kind is one of: {", ".join(WIKI_KINDS)}.')
+            changes['kind'] = a['kind']
+        if a.get('summary') is not None:
+            changes['summary'] = _wiki_block_text(a['summary'], WIKI_USER_TEXT_MAX_CHARS)
+        if a.get('note') is not None:
+            changes['user_note'] = _wiki_block_text(a['note'], WIKI_USER_TEXT_MAX_CHARS)
+        if not changes:
+            raise SelfToolError('Nothing to change: name, aliases, kind, summary or note.')
+        box = {}
+        update_wiki_store(lambda store: box.setdefault('done', wiki_apply_edit_to_store(store, entry_id, changes)))
+        if not box.get('done'):
+            raise SelfToolError(f'The Wiki entry {entry_id!r} was deleted meanwhile.')
+        self._wiki_page_reload()
+        after = wiki_store_snapshot()['entries'].get(entry_id)
+        return {'changed': sorted(changes), 'entry': self._wiki_row(after, _wiki_archive_sets()[0]) if after else None,
+                'note': 'Name, other names and kind are the person\'s from now on (the nightly pass keeps them); a '
+                        'summary written here stays as written ("" = Broccoli writes it again).'}
+
+    def delete_wiki_entries(self, a):
+        self._refuse_while_settings_open('the Wiki')
+        ids = a.get('ids')
+        if not isinstance(ids, list) or not ids or len(ids) > 200:
+            raise SelfToolError('ids is a list of Wiki entry ids (list_wiki_entries).')
+        entries = wiki_store_snapshot()['entries']
+        found = [str(item) for item in ids if str(item) in entries]
+        if not found:
+            raise SelfToolError('None of these is a Wiki entry (list_wiki_entries).')
+        names = [entries[item]['name'] for item in found]
+        wiki_delete_entries(found)
+        self._wiki_page_reload()
+        return {'deleted': names, 'not_found': [str(item) for item in ids if str(item) not in entries],
+                'note': 'Only the Wiki entries go; the conversations stay. One can come back when a later '
+                        'conversation talks about it again.'}
+
+    # ---- the person's saved lists (2026-12-10): quick commands (style book 5.1.11), comment templates, the voice
+    # corrections learned from dictation, the voice tidy instructions — one pair of tools for the four
+    SAVED_ITEM_LISTS = ('quick_commands', 'comment_templates', 'voice_corrections', 'voice_tidy_prompts')
+
+    def list_saved_items(self, a):
+        which = str(a.get('list', '') or '').strip()
+        g = load_settings_store().get('globals') or {}
+        if which == 'quick_commands':
+            layers = self.on_main(self.w._launcher_layers)
+            where = {item.get('command'): number + 1 for number, layer in enumerate(layers) for item in layer}
+            return [dict(item, layer=where.get(item['id'], 0)) for item in normalize_circle_commands(
+                g.get(CIRCLE_COMMANDS_KEY, []))]
+        if which == 'comment_templates':
+            return [{'id': item['id'], 'text': item['text']}
+                    for item in normalize_agent_saved_comment_templates(g.get('agent_saved_comment_templates', []))]
+        if which == 'voice_corrections':
+            return [{'heard': item['heard'], 'meant': item['meant'], 'times': item['count']}
+                    for item in normalize_voice_learned(g.get(VOICE_INPUT_LEARNED_KEY, []))]
+        if which == 'voice_tidy_prompts':
+            used = str(g.get(VOICE_INPUT_TIDY_PROMPT_KEY, '') or '')
+            return [dict(item, in_use=item['name'] == used)
+                    for item in normalize_voice_tidy_prompts(g.get(VOICE_INPUT_TIDY_PROMPTS_KEY, []))]
+        raise SelfToolError(f'list is one of: {", ".join(self.SAVED_ITEM_LISTS)}.')
+
+    @staticmethod
+    def _quick_command_after(a) -> dict:
+        """The quick command as update_saved_item would leave it (for its review): the one changed + the new fields."""
+        before = {}
+        if str(a.get('id', '') or '').strip():
+            before = next((item for item in normalize_circle_commands(settings_global_value(CIRCLE_COMMANDS_KEY, []))
+                           if item['id'] == str(a['id']).strip()), {})
+        after = dict(before)
+        for field in ('name', 'kind', 'text', 'icon', 'with_tray'):
+            if a.get(field) is not None:
+                after[field] = a[field]
+        return after
+
+    @classmethod
+    def _saved_item_review(cls, a):
+        """A quick command that is a script is reviewed as the script (SELF_TOOL_REVIEW_OVERRIDES)."""
+        if str(a.get('list', '') or '') != 'quick_commands' or str(a.get('action', '') or '') not in ('add', 'change'):
+            return None
+        after = cls._quick_command_after(a)
+        kind = str(after.get('kind', '') or 'ask')
+        if kind not in ('applescript', 'shell'):
+            return None
+        return 'saved_script', ('%s quick command “%s” (%s):\n%s' % (
+            'A new' if a.get('action') == 'add' else 'A changed', str(after.get('name', '') or ''),
+            'AppleScript' if kind == 'applescript' else 'zsh script', str(after.get('text', '') or '')))[:8000]
+
+    def update_saved_item(self, a):
+        self._refuse_while_settings_open('the saved lists')
+        which = str(a.get('list', '') or '').strip()
+        action = str(a.get('action', '') or '').strip()
+        if which not in self.SAVED_ITEM_LISTS:
+            raise SelfToolError(f'list is one of: {", ".join(self.SAVED_ITEM_LISTS)}.')
+        if action not in ('add', 'change', 'delete'):
+            raise SelfToolError('action is add, change or delete.')
+        if which == 'quick_commands':
+            return self._update_quick_command(a, action)
+        box = {}
+
+        def change(store):
+            g = store['globals']
+            box['result'] = self._change_saved_list(which, action, a, g)
+        update_settings_store(change)
+        self._settings_changed()
+        return box['result']
+
+    def _update_quick_command(self, a, action):
+        identifier = str(a.get('id', '') or '').strip()
+        commands = normalize_circle_commands(settings_global_value(CIRCLE_COMMANDS_KEY, []))
+        existing = next((item for item in commands if item['id'] == identifier), None) if identifier else None
+        if action in ('change', 'delete') and existing is None:
+            raise SelfToolError('id is one of the quick commands (list_saved_items quick_commands).')
+        if action == 'delete':
+            self.on_main(lambda: self.w._delete_circle_command(identifier))
+            return f'Deleted the quick command {existing["name"]!r}.'
+        if action == 'add' and len(commands) >= CIRCLE_COMMANDS_MAX:
+            raise SelfToolError(f'There are already {CIRCLE_COMMANDS_MAX} quick commands; delete one first.')
+        command = self._quick_command_after(a) if existing else {
+            'name': a.get('name'), 'kind': a.get('kind') or 'ask', 'text': a.get('text'), 'icon': a.get('icon') or '',
+            'with_tray': bool(a.get('with_tray', False))}
+        if str(command.get('kind', '') or '') not in dict(CIRCLE_COMMAND_KINDS):
+            raise SelfToolError('kind is ask (a question to the Agent), applescript or shell.')
+        if not ' '.join(str(command.get('name', '') or '').split()) or not str(command.get('text', '') or '').strip():
+            raise SelfToolError('A quick command needs a name and a text (the question, or the script).')
+        layer = a.get('layer')
+        if layer is None:
+            wanted = 'auto'
+        elif isinstance(layer, bool) or not isinstance(layer, (int, float)) or not 0 <= int(layer) <= COLLAPSED_LAUNCHER_LAYERS:
+            raise SelfToolError(f'layer is 1–{COLLAPSED_LAUNCHER_LAYERS} (a layer of the 🥦 circle\'s grid) or 0 (not in '
+                                'the grid).')
+        else:
+            wanted = 'none' if int(layer) == 0 else int(layer) - 1
+        saved = self.on_main(lambda: self.w._store_circle_command(command, layer=wanted))
+        if not saved:
+            raise SelfToolError('The quick command could not be saved.')
+        script = saved['kind'] != 'ask'
+        return {'quick_command': saved, 'note': (
+            'Saved. A script quick command runs as the person, without any review, each time they click it.'
+            if script else 'Saved. Clicking it asks the Agent this question in a new conversation.')}
+
+    @staticmethod
+    def _change_saved_list(which, action, a, g):
+        """comment_templates / voice_corrections / voice_tidy_prompts: the change, in the settings store (g)."""
+        now = datetime.datetime.now().isoformat(timespec='seconds')
+        if which == 'comment_templates':
+            records = normalize_agent_saved_comment_templates(g.get('agent_saved_comment_templates', []))
+            identifier = str(a.get('id', '') or '').strip()
+            record = next((item for item in records if item['id'] == identifier), None)
+            if action != 'add' and record is None:
+                raise SelfToolError('id is one of the comment templates (list_saved_items comment_templates).')
+            if action == 'delete':
+                records = [item for item in records if item is not record]
+            else:
+                text = str(a.get('text', '') or '').strip()
+                if not normalize_agent_saved_comment_text(text):
+                    raise SelfToolError('text is the comment.')
+                if action == 'add':
+                    if len(records) >= 200:
+                        raise SelfToolError('There are already 200 comment templates; delete one first.')
+                    record = {'id': _new_agent_saved_comment_template_id(), 'text': text, 'created_at': now,
+                              'updated_at': now}
+                    records.append(record)
+                else:
+                    record.update(text=text, updated_at=now)
+            g['agent_saved_comment_templates'] = normalize_agent_saved_comment_templates(records)
+            return {'comment_templates': len(g['agent_saved_comment_templates']),
+                    'id': record['id'] if action != 'delete' else identifier}
+        if which == 'voice_corrections':
+            records = normalize_voice_learned(g.get(VOICE_INPUT_LEARNED_KEY, []))
+            heard = str(a.get('heard', '') or '').strip()
+            record = next((item for item in records if item['heard'].casefold() == heard.casefold()), None)
+            if not heard:
+                raise SelfToolError('heard is what voice input wrote down.')
+            if action == 'delete':
+                if record is None:
+                    raise SelfToolError(f'There is no correction for {heard!r} (list_saved_items voice_corrections).')
+                records = [item for item in records if item is not record]
+            else:
+                meant = str(a.get('meant', '') or '').strip()
+                if not meant or meant == heard or len(heard) > VOICE_LEARNED_PART_MAX_CHARS \
+                        or len(meant) > VOICE_LEARNED_PART_MAX_CHARS:
+                    raise SelfToolError(f'heard and meant are different words of at most {VOICE_LEARNED_PART_MAX_CHARS} '
+                                        'characters each.')
+                if record is None:
+                    if action == 'change':
+                        raise SelfToolError(f'There is no correction for {heard!r} (action add makes one).')
+                    records.insert(0, {'heard': heard, 'meant': meant, 'count': 1, 'at': now})
+                else:
+                    record.update(meant=meant, at=now)
+            g[VOICE_INPUT_LEARNED_KEY] = normalize_voice_learned(records)
+            return {'voice_corrections': len(g[VOICE_INPUT_LEARNED_KEY])}
+        records = normalize_voice_tidy_prompts(g.get(VOICE_INPUT_TIDY_PROMPTS_KEY, []))
+        name = ' '.join(str(a.get('name', '') or '').split())[:80]
+        record = next((item for item in records if item['name'] == name), None)
+        if action != 'add' and record is None:
+            raise SelfToolError('name is one of the tidy instructions (list_saved_items voice_tidy_prompts).')
+        if action == 'delete':
+            records = [item for item in records if item is not record]
+            if g.get(VOICE_INPUT_TIDY_PROMPT_KEY) == name:
+                g[VOICE_INPUT_TIDY_PROMPT_KEY] = ''         # Broccoli's own is used again
+        else:
+            text = str(a.get('text', '') or '').strip() or (record or {}).get('text', '')
+            if not name or not text or len(text) > 8000:
+                raise SelfToolError('A tidy instruction needs a name and a text (at most 8000 characters).')
+            new_name = ' '.join(str(a.get('new_name', '') or '').split())[:80]
+            if action == 'add':
+                if record is not None:
+                    raise SelfToolError(f'There is already one named {name!r} (action change).')
+                if len(records) >= VOICE_TIDY_PROMPTS_MAX:
+                    raise SelfToolError(f'There are already {VOICE_TIDY_PROMPTS_MAX}; delete one first.')
+                records.append({'name': name, 'text': text})
+            else:
+                if new_name and new_name != name and any(item['name'] == new_name for item in records):
+                    raise SelfToolError(f'There is already one named {new_name!r}.')
+                record['text'] = text
+                if new_name and new_name != name:
+                    record['name'] = new_name
+                    if g.get(VOICE_INPUT_TIDY_PROMPT_KEY) == name:
+                        g[VOICE_INPUT_TIDY_PROMPT_KEY] = new_name
+        g[VOICE_INPUT_TIDY_PROMPTS_KEY] = normalize_voice_tidy_prompts(records)
+        return {'voice_tidy_prompts': [item['name'] for item in g[VOICE_INPUT_TIDY_PROMPTS_KEY]],
+                'in_use': g.get(VOICE_INPUT_TIDY_PROMPT_KEY, '') or '(Broccoli\'s own)'}
+
+    # ---- Computer Use's experience rules (Settings › General › Computer Use, 2026-12-10)
+    def list_computer_use_rules(self, a):
+        store = cu_experience.load_store(BROCCOLI_APP_DATA_DIR)
+        g = load_settings_store().get('globals') or {}
+        rows = []
+        for rule in store.get('rules') or []:
+            compiled = rule.get('compiled') or {}
+            rows.append({'id': str(rule.get('id', '') or ''), 'name': str(rule.get('name', '') or ''),
+                         'made_by': {'builtin': 'built in', 'auto': 'learned', 'user': 'the person'}.get(
+                             str(rule.get('provenance', '') or ''), '?'),
+                         'enabled': bool(rule.get('enabled', True)),
+                         'app': str((rule.get('applies_to') or {}).get('app', 'any') or 'any'),
+                         'steps': str(rule.get('steps_nl', '') or ''), 'rule': str(rule.get('rule_nl', '') or ''),
+                         'state': str(compiled.get('status', '') or ''), 'error': str(compiled.get('error', '') or '')})
+        return {'rules_followed': bool(g.get('computer_use_experience_enabled', True)),
+                'learns_by_itself': bool(g.get('computer_use_experience_autolearn', True)), 'rules': rows,
+                'note': 'A rule is used once its state is active; after its words change it is compiled again in the '
+                        'background (a few seconds).'}
+
+    def update_computer_use_rule(self, a):
+        self._refuse_while_settings_open('the experience rules')
+        action = str(a.get('action', '') or '').strip()
+        if action not in ('add', 'change', 'delete', 'restore'):
+            raise SelfToolError('action is add, change, delete or restore.')
+        store = cu_experience.load_store(BROCCOLI_APP_DATA_DIR)
+        rule = None
+        if action != 'add':
+            rule = cu_experience.find_rule(store, str(a.get('id', '') or '').strip())
+            if rule is None:
+                raise SelfToolError('id is one of the rules (list_computer_use_rules).')
+        builtin = rule is not None and rule.get('provenance') == cu_experience.PROVENANCE_BUILTIN
+        if action == 'delete':
+            if builtin:
+                raise SelfToolError('A built-in rule cannot be deleted; switch it off (change, enabled false).')
+            cu_experience_delete_rule(store, rule['id'])
+            self.on_main(lambda: getattr(self.w, 'settings_panel', None) and self.w.settings_panel._experience_rules_refresh())
+            return f'Deleted the rule {rule.get("name", "")!r}.'
+        if action == 'restore':
+            if not builtin or not cu_experience.restore_builtin(store, rule['id']):
+                raise SelfToolError('Only a built-in rule can be restored.')
+            cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
+            self.on_main(lambda: getattr(self.w, 'settings_panel', None) and self.w.settings_panel._experience_rules_refresh())
+            return f'The built-in rule {rule.get("name", "")!r} is as it was again.'
+        if action == 'add':
+            if not str(a.get('rule', '') or '').strip():
+                raise SelfToolError('rule is the rule in words (what to do or not to do).')
+            rule = cu_experience_new_rule(evidence='Made by the Agent')
+            store.setdefault('rules', []).append(rule)
+        fields = {'name': ' '.join(str(a.get('name', '') or '').split())[:120] or str(rule.get('name', '') or ''),
+                  'app': ' '.join(str(a.get('app', '') or '').split())[:120]
+                         or str((rule.get('applies_to') or {}).get('app', 'any') or 'any'),
+                  'steps_nl': str(a['steps']) if a.get('steps') is not None else str(rule.get('steps_nl', '') or ''),
+                  'rule_nl': str(a['rule']) if a.get('rule') is not None else str(rule.get('rule_nl', '') or ''),
+                  'enabled': bool(a['enabled']) if isinstance(a.get('enabled'), bool) else bool(rule.get('enabled', True))}
+        if action == 'add' and not str(a.get('name', '') or '').strip():
+            fields['name'] = ' '.join(fields['rule_nl'].split())[:48]
+        again = cu_experience_edit_rule(store, rule, fields)
+        rule_id = rule['id']
+
+        def refresh():
+            panel = getattr(self.w, 'settings_panel', None)
+            if panel is not None:
+                panel._experience_rules_refresh()
+                if again:
+                    panel._experience_compile_rule(rule_id)     # the page's own background compile
+        self.on_main(refresh)
+        return {'id': rule_id, 'name': fields['name'], 'compiling': again,
+                'note': 'It is compiled in the background and used once active (list_computer_use_rules).'
+                        if again else 'Saved.'}
 
     # ---- reports: written now, and their templates (Settings › Reports)
     def _report_key(self, a):
@@ -22701,8 +23410,18 @@ class BroccoliSelfTools:
             'stopped with the answer, or running. Waits up to wait_seconds (20, at most 25) for it.',
             obj(['request_id'], request_id=text('From create_question.'), wait_seconds=number('Seconds to wait.')),
             self.read_question_answer, main_thread=False, timeout=40)
-        add('list_profiles', 'The model profiles: name, model, endpoint, whether a key is set, which is the default. '
-            'API keys are never shown.', obj(), self.list_profiles, **quick)
+        add('list_profiles', 'The model profiles: name, model, endpoint, whether a key is set, which is the default, '
+            'and the last test of each on this Mac (last_test: works, reason, seconds, tested_at; null = not tested '
+            'since it last changed). API keys are never shown.', obj(), self.list_profiles, **quick)
+        # 2026-12-10: the Test button of Settings › Models › Profiles (each Mac tests and keeps its own results)
+        add('create_profile_test', 'Tests whether model profiles still work from this Mac, now: a chat model gets one '
+            'short question, an embedding model one word, a picture or sound model only "do you know this model". '
+            'Costs a few tokens each. names: the profiles (list_profiles); none = all of them. Returns for each: '
+            'works, reason (wrong_key, used_up, rate_limited, not_found, cannot_connect, timed_out, server_error, '
+            'not_ready, blocked_here = not sent because Models by location blocks it here, cannot_check, failed), '
+            'seconds, detail (the server\'s own words). The results also show in Settings.',
+            obj(names={'type': 'array', 'items': {'type': 'string'}, 'description': 'Profile names; empty = all.'}),
+            self.create_profile_test, mutating=True, main_thread=False, timeout=PROFILE_TEST_MAX_SECONDS * 6 + 30)
         add('create_profile', 'Adds a model profile (an OpenAI-compatible endpoint). Ask the person first.',
             obj(['name', 'endpoint', 'model'], name=text('A name.'), endpoint=text('Base URL, e.g. https://api.openai.com.'),
                 model=text('The model id.'), api_key=text('The API key (stored in Broccoli, never shown again).'),
@@ -22759,18 +23478,34 @@ class BroccoliSelfTools:
         for key, (kind, _apply, words) in SELF_TOOL_SETTINGS.items():
             if kind == 'bool':
                 setting_schema[key] = {'type': 'boolean', 'description': words}
-            elif kind == 'lines':
+            elif kind in ('lines',) or kind[0] == 'list':
                 setting_schema[key] = {'type': 'array', 'items': {'type': 'string'}, 'description': words}
-            elif kind == 'text':
+            elif kind in ('text', 'shortcut', 'color', 'profile') or kind[0] in ('folder', 'longtext'):
                 setting_schema[key] = text(words)
-            elif kind[0] == 'int':
-                setting_schema[key] = number(f'{words} ({kind[1]}–{kind[2]})')
+            elif kind[0] in ('int', 'int0', 'float'):
+                setting_schema[key] = number(f'{words} ({kind[1]}–{kind[2]}{" or 0" if kind[0] == "int0" else ""})')
+            elif kind == 'colors':
+                setting_schema[key] = {'type': 'object', 'additionalProperties': {'type': 'string'}, 'description': words}
+            elif kind[0] == 'modes':
+                setting_schema[key] = {'type': 'object', 'description': words, 'properties': {
+                    capability: {'type': 'string', 'enum': [way for _label, way in ways]}
+                    for capability, ways in kind[1].items()}, 'additionalProperties': False}
+            elif kind[0] == 'choice_fn':
+                setting_schema[key] = {'type': 'string', 'enum': list(kind[1]()), 'description': words}
+            elif kind[0] == 'choice_now':
+                setting_schema[key] = text(words + ' A value not allowed is refused with the ones that are.')
             else:
                 setting_schema[key] = {'type': 'string', 'enum': list(kind[1]), 'description': words}
-        add('read_settings', 'Broccoli\'s switches that a tool may set (window, answers, languages, background look at '
-            'the screen, memory sync, reports, voice input, usage bars), with their values now.', obj(), self.read_settings, **quick)
-        add('update_settings', 'Sets one or more of those switches; the rest stay. Not here on purpose: anything about '
-            'approval, permissions, shortcuts, keys.', {'type': 'object', 'properties': setting_schema, 'additionalProperties': False},
+        add('read_settings', 'Broccoli\'s settings that a tool may set (the window, answers, languages, global '
+            'shortcuts, what goes with a question, how the Agent plans and runs steps, the background look at the '
+            'screen, memory sync, reports, voice input, AI tasks, the 🥦 circle, usage bars, Browser Use / Computer '
+            'Use limits), with their values now.', obj(), self.read_settings, **quick)
+        add('update_settings', 'Sets one or more of those settings; the rest stay. Applied at once, as Settings '
+            'applies them. A global shortcut is written like "<ctrl>+<alt>+b", "<cmd>+<shift>+2" or "<ralt>+<ralt>" '
+            '(a double press), "" = none; each must differ from the others. Not here on purpose: approval and '
+            'autonomy, running code, the connectors\' own switches, keys and accounts, switching Browser Use / '
+            'Computer Use on or off.',
+            {'type': 'object', 'properties': setting_schema, 'additionalProperties': False},
             self.update_settings, mutating=True, **quick)
         add('get_launch_at_login', 'Whether Broccoli opens by itself when the person logs in to this Mac (it then '
             'stays in the menu bar, no window).', obj(), self.get_launch_at_login, **quick)
@@ -22826,6 +23561,59 @@ class BroccoliSelfTools:
             'A download that stopped goes on from where it was.',
             obj(['id'], id=text('The model\'s id.')), self.create_local_model_download, mutating=True, main_thread=False,
             timeout=60)
+        # 2026-12-10: the rest of Broccoli's own settings that are not switches (Ryan: "像 /remember 这种，把 broccoli 里自己的
+        # 设置的功能变成工具，这个下载模型也是其中一个")
+        add('delete_local_model', 'Deletes a downloaded model from this Mac (Settings › Models › Local models › '
+            'Delete): its files go; a model that is not a preset loses its profile too. It can be downloaded again. '
+            'Ask the person first.', obj(['id'], id=text('The model\'s id (list_local_models).')),
+            self.delete_local_model, destructive=True, main_thread=False, timeout=60)
+        wiki_kind = {'type': 'string', 'enum': list(WIKI_KINDS)}
+        add('list_wiki_entries', 'Broccoli\'s Wiki (Settings › Memory › Wiki): the people, projects, ideas, files and '
+            'places its conversations talk about, written each night — name, other names, kind, a summary, the '
+            'person\'s note, how many conversations. text: words that must appear; id: one entry in full, with the '
+            'conversations it comes from and what each said.',
+            obj(text=text('Words to look for ("" = all, newest first).'), kind=wiki_kind, id=text('One entry\'s id.'),
+                limit=number('At most this many (30).')), self.list_wiki_entries, **quick)
+        add('update_wiki_entry', 'Changes a Wiki entry: name, aliases (its other names, all of them), kind, summary '
+            '(kept as written; "" = Broccoli writes it again), note (the person\'s own).',
+            obj(['id'], id=text('The entry (list_wiki_entries).'), name=text('Its name.'),
+                aliases={'type': 'array', 'items': {'type': 'string'}}, kind=wiki_kind, summary=text('Its summary.'),
+                note=text('The person\'s note.')), self.update_wiki_entry, mutating=True, **quick)
+        add('delete_wiki_entries', 'Deletes Wiki entries (only the entries: the conversations stay; one can come back '
+            'when a later conversation talks about it). Ask the person first.',
+            obj(['ids'], ids={'type': 'array', 'items': {'type': 'string'}}), self.delete_wiki_entries,
+            destructive=True, **quick)
+        saved_list = {'type': 'string', 'enum': list(self.SAVED_ITEM_LISTS)}
+        add('list_saved_items', 'One of the person\'s saved lists: quick_commands (the 🥦 circle\'s commands: a '
+            'question to the Agent, or an AppleScript / zsh script; layer = where in the circle\'s grid, 0 = not '
+            'there), comment_templates (comments kept for marking up answers), voice_corrections (what dictation wrote '
+            '→ what was meant, learned from the person\'s fixes), voice_tidy_prompts (instructions for tidying a '
+            'dictation; one is in use).', obj(['list'], list=saved_list), self.list_saved_items, **quick)
+        add('update_saved_item', 'Adds, changes or deletes one item of a saved list (list_saved_items). quick_commands: '
+            'id (change / delete), name, kind (ask = a question to the Agent; applescript / shell = a script that '
+            'then runs as the person WITHOUT review each time they click it, so it is reviewed now like a terminal '
+            'command), text (the question or the script), with_tray (an ask takes the tray\'s things along), layer '
+            '(1–5 = that layer of the circle\'s grid, 0 = not in the grid). comment_templates: id, text. '
+            'voice_corrections: heard, meant. voice_tidy_prompts: name, text, new_name. Ask the person before deleting.',
+            obj(['list', 'action'], list=saved_list, action={'type': 'string', 'enum': ['add', 'change', 'delete']},
+                id=text('The item (quick_commands, comment_templates).'), name=text('Its name.'),
+                kind={'type': 'string', 'enum': [key for key, _label in CIRCLE_COMMAND_KINDS]},
+                text=text('The question, the script, the comment or the instruction.'),
+                with_tray={'type': 'boolean'}, layer=number('Grid layer 1–5, 0 = none.'),
+                heard=text('What dictation wrote.'), meant=text('What was meant.'), new_name=text('A new name.')),
+            self.update_saved_item, mutating=True, **quick)
+        SELF_TOOL_REVIEW_OVERRIDES['update_saved_item'] = self._saved_item_review
+        add('list_computer_use_rules', 'Computer Use\'s experience rules (Settings › General › Computer Use): for an '
+            'app (or any), what to do or not to do; built in, learned by itself or made by the person; on or off; '
+            'active once compiled.', obj(), self.list_computer_use_rules, **quick)
+        add('update_computer_use_rule', 'Adds, changes, deletes or restores an experience rule of Computer Use: rule = '
+            'the rule in words, steps = the steps it is about, app = the app ("any" = every app), name, enabled. A '
+            'built-in rule cannot be deleted (switch it off, or restore it as it was). New words are compiled in the '
+            'background before the rule is used.',
+            obj(['action'], action={'type': 'string', 'enum': ['add', 'change', 'delete', 'restore']},
+                id=text('The rule (list_computer_use_rules).'), name=text('A short name.'), app=text('The app, or any.'),
+                steps=text('The steps it is about.'), rule=text('The rule in words.'), enabled={'type': 'boolean'}),
+            self.update_computer_use_rule, mutating=True, main_thread=False, timeout=40)
         report_kind = {'type': 'string', 'enum': list(REPORT_KINDS)}
         template_name = text('The template\'s name (list_report_templates).')
         used_for = {'type': 'array', 'items': {'type': 'string', 'enum': list(REPORT_KINDS)},
@@ -27368,6 +28156,9 @@ GLOBAL_SETTING_SPECS = [
     ('skills', [], ('fn', 'normalize_skill_records')),
     ('app_skills_disabled', [], ('fn', 'normalize_app_skills_disabled')),
     ('app_connectors_disabled', [], ('fn', 'normalize_app_connectors_disabled')),
+    # every tool's own switch, and the tools in the "/" list (Settings › Prompts › Tools, 2026-12-10)
+    ('tools_off', [], ('fn', 'normalize_tools_off')),
+    ('tools_in_slash_menu', False, 'bool'),
     ('specialized_profiles', ('call', 'default_specialized_profiles'),
      ('fn', 'normalize_specialized_profiles')),
     ('specialized_profile_candidates', {}, ('fn', 'normalize_specialized_profile_candidates')),
@@ -27497,6 +28288,266 @@ GLOBAL_SETTING_GROUP_SPECS = [
     ('default_computer_use_settings', 'normalize_computer_use_settings'),
     ('default_background_vision_settings', 'normalize_background_vision_settings'),
 ]
+
+
+# ── Broccoli's own settings as tools (2026-12-10, Ryan: "把 broccoli 里自己的设置的功能变成工具"、"快捷键…可以啊") ──
+# Every key of GLOBAL_SETTING_SPECS and of the setting groups is in exactly one of four places, and
+# tool_coverage_verify.py fails when one is in none (a new setting must be put somewhere, with its reason):
+#   SELF_TOOL_SETTINGS          read_settings / update_settings set it (here: the ones added 2026-12-10)
+#   SELF_TOOL_SETTINGS_BY_TOOL  another tool of Broccoli sets it (its name)
+#   SELF_TOOL_SETTINGS_KEPT     no tool sets it on purpose (why)
+#   SETTINGS_APP_STATE          not a setting: Broccoli keeps it for itself (what it is)
+# Kinds besides bool / lines / text / ('int', a, b) / ('choice', options): 'shortcut' ('' = none), ('int0', a, b)
+# (0 or a…b), ('float', a, b), ('list', most, pattern), ('folder',) (an existing folder, '' = the default),
+# ('longtext', most), 'color' (#RRGGBB), 'profile' (a model profile, '' = none), ('modes', {capability: options}),
+# 'colors' ({provider: #RRGGBB}), ('choice_fn', fn) (what fn gives: worked out when the tools are listed — for names
+# defined further down), ('choice_now', fn) ('' or what fn gives at the time of the change: lists that change).
+SELF_TOOL_SHORTCUT_KEYS = (
+    'ui_shortcut', 'same_position_screenshot_shortcut', SAME_POSITION_ATTACH_SHORTCUT_KEY, 'region_screenshot_shortcut',
+    'edge_toggle_shortcut', AI_TASKS_SHORTCUT_KEY, COLLAPSED_BUTTON_SHORTCUT_KEY, VOICE_INPUT_SHORTCUT_KEY,
+    VOICE_BOX_SHORTCUT_KEY, VOICE_RECORD_SHORTCUT_KEY) + COLLAPSED_BUTTON_LAYER_SHORTCUT_KEYS
+_SHORTCUT_WORDS = {
+    'ui_shortcut': 'Shows / hides the main window (cannot be empty).',
+    'same_position_screenshot_shortcut': 'Takes a screenshot of the same place as the last one.',
+    SAME_POSITION_ATTACH_SHORTCUT_KEY: 'Takes a screenshot of the same place and attaches it to the prompt.',
+    'region_screenshot_shortcut': 'Takes a screenshot of a region the person drags.',
+    'edge_toggle_shortcut': 'Shows / hides the window hidden at the screen edge.',
+    AI_TASKS_SHORTCUT_KEY: 'Shows the AI tasks dots.',
+    COLLAPSED_BUTTON_SHORTCUT_KEY: 'Brings out the collapsed 🥦 circle.',
+    VOICE_INPUT_SHORTCUT_KEY: 'Voice input with the circle, into the app in front.',
+    VOICE_BOX_SHORTCUT_KEY: 'Voice input into Broccoli\'s own prompt box.',
+    VOICE_RECORD_SHORTCUT_KEY: 'Starts / stops a long recording that is kept.',
+}
+for _number, _layer_key in enumerate(COLLAPSED_BUTTON_LAYER_SHORTCUT_KEYS, 1):
+    _SHORTCUT_WORDS[_layer_key] = f'Opens layer {_number} of the circle\'s grid.'
+# (how a shortcut is written is said once, in update_settings' description)
+SELF_TOOL_SETTINGS.update({
+    **{key: ('shortcut', 'hotkeys', 'Global shortcut: ' + _SHORTCUT_WORDS[key]) for key in SELF_TOOL_SHORTCUT_KEYS},
+    # the window, the editor, the terminal, web pages
+    'editor_always_on_top': ('bool', 'editor_on_top', 'The editor window above other windows.'),
+    'terminal_auto_start_agent_cli_tabs': ('bool', '', 'Open the Codex / Claude Code tabs of the Terminal when '
+                                                       'Broccoli starts.'),
+    'terminal_shell_mode': (('choice', tuple(key for key, _label in TERMINAL_SHELL_MODE_OPTIONS)), 'terminal',
+                            'How the Terminal tab starts its shell: ' + '; '.join(
+                                f'{key} = {label}' for key, label in TERMINAL_SHELL_MODE_OPTIONS) + '.'),
+    'terminal_use_bash': ('bool', 'terminal', 'The Terminal tab uses bash instead of zsh.'),
+    'annotation_pen_color': ('color', '', 'The pen color for marking up screenshots, "#RRGGBB".'),
+    'web_auto_send_after_inject': ('bool', '', 'Click Send by itself after filling the prompt of a Web / Localhost '
+                                               'page.'),
+    'webfetch_download_path': (('folder',), 'webfetch_watch', 'A folder whose new downloads are offered as context '
+                                                              '("" = none).'),
+    'conversation_export_folder': (('folder',), '', 'The folder 🔻 Save of a conversation opens in ("" = ask).'),
+    'output_save_folder': (('folder',), '', 'The folder Save of the outputs panel opens in ("" = ask).'),
+    'remote_follow_last_device': ('bool', '', 'New conversations go to the Mac a conversation was last moved to '
+                                              '(🎛️ Move to).'),
+    'history_display_limit': (('int0', HISTORY_DISPLAY_LIMIT_MIN, HISTORY_DISPLAY_LIMIT_MAX), '',
+                              'Rows the History list shows (0 = all; only what is shown, nothing is deleted).'),
+    'external_attach_editor_files': ('bool', '', 'Send the files open in the editor along to @web / @terminal '
+                                                 'targets.'),
+    # what goes with a question
+    'webfetch_context_use_embedding': ('bool', '', 'Pick the parts of fetched web pages by meaning (embedding).'),
+    'generated_output_context_use_embedding': ('bool', '', 'Pick the parts of earlier outputs by meaning (embedding).'),
+    'external_context_max_chars': (('int', 1000, 200000), '', 'Characters of the external context sources sent with '
+                                                             'a question, at most.'),
+    'prefer_displayed_history_context': ('bool', '', 'Send the conversation as shown when it is short, instead of '
+                                                     'the parts found by meaning.'),
+    'display_history_context_max_chars': (('int', 500, 200000), '', 'Characters up to which the conversation counts '
+                                                                   'as short for that.'),
+    'skip_retrieval_for_blank_prompt': ('bool', '', 'No search of memory / history when only attachments are sent.'),
+    **{key: (('float', 0.0, 1.0), '', f'Least similarity (0–1, 0 = no limit) for {what} found by meaning to be sent.')
+       for key, what in (('retrieval_min_cosine_memory', 'memory'), ('retrieval_min_cosine_history', 'parts of this '
+                         'conversation'), ('retrieval_min_cosine_attachments', 'parts of attachments'),
+                         ('retrieval_min_cosine_external', 'external context'),
+                         ('retrieval_min_cosine_cross_history', 'parts of other conversations'))},
+    'memory_retention_days': (('int', 1, 3650), '', 'Days the daily notes are kept before they are folded into the '
+                                                    'memory.'),
+    'online_memory_snooze_when_idle': ('bool', '', 'Memory sync: let the hidden pages sleep when idle.'),
+    # how the Agent works
+    'planner_reasoning_effort': (('choice_fn', lambda: REASONING_EFFORT_STEP_LEVELS), '',
+                                 'How hard the planner thinks when it plans.'),
+    'agent_plan_step_review_seconds': (('int', AGENT_PLAN_STEP_REVIEW_MIN_SECONDS, AGENT_PLAN_STEP_REVIEW_MAX_SECONDS),
+                                       '', 'Seconds the plan waits before each step, so the person can change it.'),
+    'agent_auto_parallel_enabled': ('bool', '', 'Run steps that do not need each other at the same time.'),
+    'agent_parallel_board_enabled': ('bool', '', 'Steps running at the same time share their result sheets.'),
+    'agent_parallel_max_workers': (('int', SPECIALIZED_PARALLEL_WORKERS_MIN, SPECIALIZED_PARALLEL_WORKERS_MAX), '',
+                                   'Steps that may run at the same time, at most.'),
+    AGENT_STEP_ARCHIVE_ENABLED_KEY: ('bool', '', 'Keep every tool result of a run on disk, so a later step or model '
+                                                 'can read it again.'),
+    'agent_run_event_log_enabled': ('bool', '', 'Keep a log of each run\'s events (for finding out what went wrong).'),
+    'specialized_execution_modes': (('modes', SPECIALIZED_EXECUTION_OPTIONS), '', 'How each kind of step calls its '
+                                                                              'model: {capability: way}.'),
+    # iCloud and other Macs
+    'icloud_keep_downloaded': ('bool', 'icloud_pin', 'Keep iCloud Drive › Broccoli downloaded on this Mac.'),
+    'capture_cleanup_enabled': ('bool', 'capture_cleanup', 'Delete Broccoli\'s own old screenshots by themselves.'),
+    'guest_model_profile': ('profile', '', 'The model profile tasks of other people this Mac is shared with run on '
+                                           '("" = the default).'),
+    # the usage bars
+    'usage_bar_providers': (('list', USAGE_BAR_MAX_PROVIDERS, r'[a-z0-9._-]{1,64}'), 'usage_bar',
+                            'The providers whose usage bars are shown (ids like claude, codex), in order.'),
+    'usage_bar_window': (('choice', USAGE_BAR_WINDOW_MODES), 'usage_bar', 'Which usage a bar shows: auto, the '
+                                                                          'session\'s or the week\'s.'),
+    'usage_bar_display': (('choice', USAGE_BAR_DISPLAY_MODES), 'usage_bar', 'When the bars show: always, near the '
+                                                                            'limit, or on hover.'),
+    'usage_bar_colors': ('colors', 'usage_bar', 'A color per provider {provider: "#RRGGBB"} (no reds or oranges: '
+                                                'they mean "over").'),
+    # voice input
+    VOICE_INPUT_LANGUAGE_KEY: (('choice_now', lambda: [key for _name, key in voice_input_languages()]), '',
+                               'The language voice input listens for ("" = automatic).'),
+    VOICE_INPUT_TIDY_PROMPT_KEY: (('choice_now', lambda: [item['name'] for item in normalize_voice_tidy_prompts(
+        settings_global_value(VOICE_INPUT_TIDY_PROMPTS_KEY, []))]), '',
+                                  'The tidy instruction used for dictation ("" = Broccoli\'s own; the others: '
+                                  'list_saved_items voice_tidy_prompts).'),
+    VOICE_INPUT_CIRCLE_COPY_KEY: ('bool', '', 'What the circle heard also goes to the clipboard.'),
+    VOICE_INPUT_CIRCLE_MODE_KEY: (('choice', VOICE_CIRCLE_MODES), '', 'The circle\'s voice input: hold = ends when '
+                                                                      'let go; latch = goes on, a click ends it.'),
+    VOICE_INPUT_CIRCLE_HISTORY_KEY: ('bool', '', 'What the circle heard is kept in the history (group "Dictation").'),
+    # AI tasks (the dots beside the pointer when an AI tool finishes a turn); the hooks switch stays with the person
+    AI_TASKS_ENABLED_KEY: ('bool', 'ai_tasks', 'Show the AI tasks dots when Claude Code, Codex… finish a turn.'),
+    AI_TASKS_COUNT_KEY: (('int', 1, AI_TASKS_MAX_COUNT), 'ai_tasks', 'Dots shown at most.'),
+    AI_TASKS_RIGHT_DRAG_KEY: ('bool', 'ai_tasks', 'Holding the right button and moving up shows the dots.'),
+    AI_TASKS_QUIET_REMINDER_KEY: ('bool', 'ai_tasks', 'A reminder when a task had no news for 15 minutes.'),
+    AI_TASKS_DISABLED_AGENTS_KEY: (('list', 40, r'[a-z0-9._-]{1,64}'), 'ai_tasks', 'The AI tools whose tasks are '
+                                                                                   'not shown (ids like codex).'),
+    # the collapsed 🥦 circle
+    COLLAPSED_BUTTON_ICON_KEY: (('choice', tuple(key for key, _label in COLLAPSED_BUTTON_ICONS)), 'circle_icon',
+                                'The circle\'s picture (custom = the picture chosen in Settings, only when there is '
+                                'one).'),
+    COLLAPSED_BUTTON_WITH_MAIN_KEY: ('bool', 'circle', 'The circle stays out while the main window is open.'),
+    COLLAPSED_BUTTON_HOME_WITH_MAIN_KEY: ('bool', 'circle', 'Its grid opens at the middle then.'),
+    COLLAPSED_BUTTON_DOUBLE_CLICK_KEY: ('bool', 'circle', 'A double click on the circle opens layer 2 of its grid.'),
+    # reports
+    'report_next_to_reminders': ('bool', '', 'Put the next day\'s report beside Apple Reminders.'),
+    'report_languages': (('list', 20, r'.{1,%d}' % REPORT_LANGUAGE_MAX_CHARS), '', 'The languages a report may be '
+                                                                                   'written in (report_language picks one).'),
+    'report_sources_off': (('list', 40, r'(agent|web|terminal|cli:[a-z0-9._-]{1,40})'), '',
+                           'Where reports do NOT read from: agent, web, terminal, cli:<id> (claude, codex, gemini…).'),
+    # the background look at the screen (the models: update_model_role background_vision)
+    'background_vision_completion_delay_sec': (('int', 0, 3600), 'vision', 'Seconds after a look is done before the '
+                                                                           'next (after_completion).'),
+    'background_vision_toast_sec': (('int', 1, 300), 'vision', 'Seconds the overlay of what was seen stays.'),
+    'background_vision_multi_target_wait_mode': (('choice', ('first_done', 'all_done')), 'vision',
+                                                 'With several models: go on when the first / all are done.'),
+    'background_vision_max_workers': (('int', 1, 16), 'vision', 'Models that look at the same time, at most.'),
+    'background_vision_image_format': (('choice', ('png', 'webp_lossless')), 'vision', 'The format of the screenshots.'),
+    'background_vision_keep_history_context': ('bool', 'vision', 'Each look sees the notes of the looks before.'),
+    'background_vision_max_history_messages': (('int', 0, 200), 'vision', 'How many of those notes, at most.'),
+    'background_vision_prompt': (('longtext', 4000), 'vision', 'What the model is asked at each look ("" = Broccoli\'s '
+                                                               'own).'),
+    'background_vision_save_captures': ('bool', 'vision', 'Keep the screenshots on disk.'),
+    'background_vision_capture_dir': (('folder',), 'vision', 'Where they are kept ("" = Broccoli\'s own folder).'),
+    'background_vision_max_records': (('int', 10, 1000), 'vision', 'Notes kept, at most.'),
+    # Browser Use (its models: update_model_role browser_use); switching it on / off and its Chrome stay with the person
+    'browser_use_llm': (('choice', tuple(value for _label, value in BROWSER_USE_LLM_OPTIONS)), '',
+                        'The kind of API Browser Use talks to its model through.'),
+    'browser_use_max_steps': (('int', 1, MAX_BROWSER_USE_STEPS), '', 'Steps one Browser Use task may take.'),
+    'browser_use_use_vision': (('choice', ('auto', 'on', 'off')), '', 'Browser Use also looks at screenshots.'),
+    'browser_use_open_new_window': ('bool', '', 'A task opens a new Chrome window.'),
+    'browser_use_close_window_after_task': ('bool', '', 'That window is closed when the task ends.'),
+    'browser_use_speed_mode': (('choice', BROWSER_USE_SPEED_MODES), '', 'standard; no_thinking = no thinking field; '
+                                                                        'flash = fastest.'),
+    'browser_use_history_items': (('int0', 6, MAX_BROWSER_USE_STEPS), '', 'Entries of its action diary kept (0 = all).'),
+    'browser_use_task_context': (('choice', BROWSER_USE_TASK_CONTEXT_MODES), '', 'compact = the goal first, less '
+                                                                                 'context; full = everything.'),
+    'browser_use_search_engine': (('choice', BROWSER_USE_SEARCH_ENGINES), '', 'The search engine it searches with.'),
+    'browser_use_parallel_separate_chrome': ('bool', '', 'Steps at the same time each get a Chrome of their own '
+                                                         '(off = windows of one Chrome).'),
+    'browser_use_background': ('bool', 'browser_background', 'Its Chrome waits in the corner and never takes the front '
+                                                             '(the menu bar\'s "Browser Use in background").'),
+    # Computer Use (switching it on / off and its driver stay with the person)
+    'computer_use_max_steps': (('int', 1, MAX_COMPUTER_USE_STEPS), '', 'Steps one Computer Use task may take.'),
+    'computer_use_own_cursor': ('bool', '', 'Try every way without the real pointer first; move the real pointer '
+                                            'only when nothing else works (off = the old way).'),
+    'computer_use_experience_enabled': ('bool', '', 'Computer Use follows its experience rules '
+                                                    '(list_computer_use_rules).'),
+    'computer_use_experience_autolearn': ('bool', '', 'Computer Use learns new experience rules by itself.'),
+})
+# the checks beyond the kind: key → fn(value, the settings after the change) → '' or what is wrong
+SELF_TOOL_SETTING_CHECKS = {
+    COLLAPSED_BUTTON_ICON_KEY: lambda value, g: (
+        'There is no custom picture yet: it is chosen in Settings › Shortcuts & tools.'
+        if value == 'custom' and not str(g.get(COLLAPSED_BUTTON_ICON_PATH_KEY, '') or '').strip() else ''),
+    'usage_bar_colors': lambda value, g: (
+        'Reds and oranges mean "over"; pick another color.' if any(provider_color_reserved(QColor(color))
+                                                                    for color in value.values()) else ''),
+}
+SELF_TOOL_SETTINGS_BY_TOOL = {
+    'custom_prompt': 'list_saved_prompts / create_saved_prompt / update_saved_prompt / delete_saved_prompt',
+    'start_on_login': 'set_launch_at_login',
+    'embedding_profile': 'update_model_role (embedding)',
+    'browser_use_profile': 'update_model_role (browser_use)',
+    'specialized_profiles': 'update_model_role',
+    'specialized_profile_candidates': 'update_model_role',
+    'background_vision_profile_names': 'update_model_role (background_vision)',
+    'external_context_sources': 'create_context_source / update_context_source / delete_context_source',
+    'memory_text': 'create_memory_note / delete_memory_note',
+    'memory_items': 'create_memory_note / delete_memory_note',
+    'skills': 'create_skill / update_skill / delete_skill',
+    'app_skills_disabled': 'update_skill (enabled)',
+    'report_templates': 'create_report_template / update_report_template / delete_report_template',
+    CIRCLE_TRAY_ITEMS_KEY: 'create_tray_item / delete_tray_item',
+    CIRCLE_COMMANDS_KEY: 'update_saved_item (quick_commands)',
+    'agent_saved_comment_templates': 'update_saved_item (comment_templates)',
+    VOICE_INPUT_LEARNED_KEY: 'update_saved_item (voice_corrections)',
+    VOICE_INPUT_TIDY_PROMPTS_KEY: 'update_saved_item (voice_tidy_prompts)',
+}
+SELF_TOOL_SETTINGS_KEPT = {
+    # what holds the model (it must not loosen it)
+    'auto_approve_all': 'approval: what may run without asking the person',
+    'auto_approve_backup_max_mb': 'approval: the backups kept before an automatic approval',
+    'agent_autonomy_default': 'autonomy: runs that do not wait for the person',
+    'code_execution_enabled': 'running code at all',
+    'code_execution_timeout': 'how long code may run',
+    'code_runners': 'which programs run code',
+    'mcp_tool_runtime_enabled': 'the connectors\' own switch (tools of other programs)',
+    'app_mcp_service_enabled': 'the connectors\' own switch (Broccoli\'s tools for other AI apps)',
+    'app_connectors_disabled': 'the connectors\' own switch (the apps on this Mac)',
+    'tools_off': 'which tools the models may use at all (Settings › Prompts › Tools): only the person switches them',
+    'open_connector_enabled': 'the connectors\' own switch (Open Connector)',
+    'open_connector_port': 'the connectors\' own switch (Open Connector\'s port)',
+    'userscripts': 'scripts run inside web pages',
+    'external_strictness_tiers': 'what Claude Code / Codex may do on their own',
+    'model_location_rules': 'which models may be used where (Models by location)',
+    'icloud_feature_flags': 'what goes over iCloud to other Macs and the phone',
+    AI_TASK_HOOKS_KEY: 'writes into the settings of Claude Code / Codex',
+    'browser_use_enabled': 'Browser Use at all',
+    'browser_use_chrome_mode': 'which Chrome Browser Use drives (it may be the person\'s own, signed in)',
+    'browser_use_cdp_url': 'which Chrome Browser Use drives',
+    'browser_use_chrome_executable': 'the program Browser Use starts',
+    'browser_use_user_data_dir': 'the Chrome profile (sign-ins) Browser Use uses',
+    'browser_use_parallel_share_login': 'copies the sign-ins into other Chrome profiles',
+    'computer_use_enabled': 'Computer Use at all',
+    'computer_use_driver_command': 'the program Computer Use starts',
+    # keys, addresses, accounts: the person's
+    'custom_services': 'keys and tokens of outside services',
+    TASK_EMAIL_ACCOUNTS_KEY: 'mail accounts and their passwords',
+    TASK_EMAIL_RECIPIENTS_KEY: 'mail addresses (the person adds them: 2026-12-05)',
+    TASK_EMAIL_RULES_KEY: 'which task mails whom (the person decides: 2026-12-05)',
+    'online_memory_sources': 'the person\'s signed-in AI accounts',
+    'online_memory_route_from': 'where the memory flows between the person\'s signed-in accounts',
+    'online_memory_route_to': 'where the memory flows between the person\'s signed-in accounts',
+    # picked among things only Settings shows
+    VOICE_INPUT_DEVICE_KEY: 'picked among the microphones connected to this Mac',
+    VOICE_INPUT_DEVICE_NAME_KEY: 'picked among the microphones connected to this Mac',
+    'computer_use_target_display': 'picked among the screens of this Mac',
+    COLLAPSED_BUTTON_ICON_PATH_KEY: 'a picture the picker copies into Broccoli\'s data',
+    COLLAPSED_BUTTON_SHORTCUTS_KEY: 'arranged by dragging in the circle\'s grid',
+    COLLAPSED_BUTTON_LAYERS_KEY: 'arranged by dragging in the circle\'s grid (quick commands: update_saved_item)',
+    'conversation_export_format': 'the kind 🔻 Save picked last',
+    AGENT_ROLES_KEY: 'the roles themselves (name, duty, own model): Settings › Models › Roles — no tool yet '
+                     '(which roles a conversation uses: update_conversation_roles)',
+}
+SETTINGS_APP_STATE = {
+    'plan_panel_splitter_sizes': 'where the plan panel\'s dividers were dragged',
+    'update_skipped_version': 'Skip This Version of the update window',
+    'remote_last_device_id': 'the Mac a conversation was last moved to',
+    'remote_last_device_name': 'the Mac a conversation was last moved to',
+    'memory_last_rollup_date': 'when the daily notes were last folded in',
+    'online_memory_last_sync_at': 'when the memory was last synced',
+    'icloud_flags_defaults_rev': 'which defaults of the iCloud switches were applied',
+    USAGE_BAR_ENABLED_CHOSEN_KEY: 'whether the person ever chose the usage bars',
+    COLLAPSED_BUTTON_POSITION_KEY: 'where the circle was dragged to',
+    CIRCLE_LAST_CONVERSATION_KEY: 'the conversation last asked from the circle',
+}
 
 
 def _resolve_setting_default(default):
@@ -28795,6 +29846,11 @@ _MODEL_LOCATION_STATE = {'public_ip': '', 'public_checked_at': 0.0, 'public_erro
 
 class ModelBlockedHereError(RuntimeError):
     """A model call to a model blocked at the current network location."""
+
+
+class LocalModelNotHereError(RuntimeError):
+    """A model that runs on this Mac could not be downloaded into Broccoli (ensure_local_model_here): the next
+    model of its row is tried, as for a model that cannot be reached (2026-12-10)."""
 
 
 def default_model_location_rules() -> dict:
@@ -35726,12 +36782,15 @@ def normalize_link_record(item: dict | str) -> dict | None:
     url = clean_extracted_url(item.get('url', ''))
     if not url:
         return None
-    return {
+    record = {
         'url': url,
         'title': str(item.get('title', '')).strip(),
         'first_seen_at': str(item.get('first_seen_at', '')).strip(),
         'source': str(item.get('source', 'assistant')).strip() or 'assistant',
     }
+    if item.get('not_a_page') is True:
+        record['not_a_page'] = True   # a file, not a web page: it has no name to fetch (2026-12-10)
+    return record
 
 
 def merge_conversation_links(existing_links: list, messages: list[dict], fallback_seen_at: str = '') -> list[dict]:
@@ -39268,9 +40327,13 @@ def model_request_timed_out(exc) -> bool:
     off may also raise the transport's own one)."""
     if isinstance(exc, (openai.APITimeoutError, TimeoutError)):
         return True
+    # Only a transport that is already loaded: its exception cannot exist otherwise. Importing it here (httpx is
+    # not loaded with openai 3) made a second thread's request fail meanwhile: openai looks at a half-loaded
+    # sys.modules['httpx'] ("partially initialized module 'httpx' has no attribute 'Timeout'", 2026-12-10).
     for _transport in ('httpx2', 'httpx'):
         try:
-            if isinstance(exc, __import__(_transport).TimeoutException):
+            module = sys.modules.get(_transport)
+            if module is not None and isinstance(exc, module.TimeoutException):
                 return True
         except Exception:
             pass
@@ -39926,8 +40989,8 @@ _MODEL_UNAVAILABLE_STATUS = {401, 402, 408, 409, 429, 500, 502, 503, 504}
 
 
 def _is_model_unavailable_error(exc: Exception) -> bool:
-    if isinstance(exc, ModelBlockedHereError):
-        return True   # blocked at this network location: try the next model
+    if isinstance(exc, (ModelBlockedHereError, LocalModelNotHereError)):
+        return True   # blocked at this network location / not on this Mac and not downloadable: try the next model
     status = getattr(exc, 'status_code', None)
     if status is None:
         status = getattr(exc, 'http_status', None)
@@ -40508,6 +41571,24 @@ def build_model_candidates_block(store: dict | None = None) -> str:
     candidates = get_specialized_profile_candidates_from_store(store)
     step_capabilities = {key for key, _label in SPECIALIZED_CAPABILITIES}
     lines = []
+    # whether a model of this Mac is downloaded (2026-12-10: a Whisper that was not was chosen, and nothing said so)
+    profiles_by_name, local_state = {}, None
+    try:
+        for profile in (store if isinstance(store, dict) else load_settings_store()).get('profiles') or []:
+            if isinstance(profile, dict) and str(profile.get('name', '') or '') not in profiles_by_name:
+                profiles_by_name[str(profile.get('name', '') or '')] = profile
+        local_state = local_models.load_state(LOCAL_MODELS_STATE_PATH)
+    except Exception:
+        profiles_by_name = {}
+
+    def local_note(name):
+        profile = profiles_by_name.get(name)
+        if not profile or not local_state:
+            return ''
+        try:
+            return local_model_state_note(profile, local_state)
+        except Exception:
+            return ''
     for capability, names in sorted(candidates.items()):
         # 只有 planner 可分配的步骤能力进提示词；router/embedding/
         # browser_use 的排序是"首选+备选"，不参与步骤选型。
@@ -40520,7 +41601,8 @@ def build_model_candidates_block(store: dict | None = None) -> str:
         for rank, name in enumerate(usable, start=1):
             summary = model_quality_auto_summary(name)
             notes = get_model_quality_entry(name).get('user_notes', '')[:120]
-            detail = '; '.join(part for part in (summary, ('user notes: ' + notes) if notes else '') if part)
+            detail = '; '.join(part for part in (local_note(name), summary, ('user notes: ' + notes) if notes else '')
+                               if part)
             lines.append(f'  {rank}. {name}' + (f' — {detail}' if detail else ''))
     return '\n'.join(lines)
 
@@ -41025,6 +42107,334 @@ def record_profile_rename(old_name: str, new_name: str):
         _write_json_atomic(PROFILE_RENAMES_PATH, renames, indent=1)
     except Exception:
         logging.exception('Could not record the profile rename %s -> %s', old_name, new_name)
+
+
+def follow_profile_names_in_globals(g: dict, follow) -> dict:
+    """Every setting that names a profile, rewritten through follow(name): the new name, or '' when the profile
+    is gone (a list then drops it). Settings › Models › Profiles renames and deletes with it — on the settings
+    on disk, on Settings' own copy and on what its dropdowns show. Conversations and groups are not in here
+    (record_profile_rename / rename_profile_in_group_model_roles)."""
+    if not isinstance(g, dict):
+        return g
+
+    def one(name):
+        name = str(name or '').strip()
+        return str(follow(name) or '').strip() if name else ''
+
+    def many(names):
+        return list(dict.fromkeys(kept for kept in (one(name) for name in names or []) if kept))
+
+    for key in ('embedding_profile', 'browser_use_profile', 'guest_model_profile'):
+        if isinstance(g.get(key), str):
+            g[key] = one(g[key])
+    if isinstance(g.get('specialized_profiles'), dict):
+        g['specialized_profiles'] = {slot: one(name) for slot, name in g['specialized_profiles'].items()}
+    if isinstance(g.get('specialized_profile_candidates'), dict):
+        g['specialized_profile_candidates'] = {
+            slot: many(names if isinstance(names, (list, tuple)) else [names])
+            for slot, names in g['specialized_profile_candidates'].items()}
+    if isinstance(g.get('background_vision_profile_names'), list):
+        g['background_vision_profile_names'] = many(g['background_vision_profile_names'])
+    rules = g.get('model_location_rules')
+    if isinstance(rules, dict):
+        for location in rules.get('locations') or []:
+            if isinstance(location, dict) and isinstance(location.get('blocked'), list):
+                location['blocked'] = many(location['blocked'])
+    roles = g.get(AGENT_ROLES_KEY)
+    if isinstance(roles, dict):
+        for role in roles.get('roles') or []:
+            if isinstance(role, dict) and str(role.get('model', '') or '').strip():
+                role['model'] = one(role['model'])
+    mapping = g.get('icloud_logical_agent_profiles')
+    if isinstance(mapping, dict):
+        g['icloud_logical_agent_profiles'] = {agent: one(name) for agent, name in mapping.items() if one(name)}
+    return g
+
+
+# ── Settings › Models › Profiles: is each profile still answering? (2026-12-10) ─────────────────────────────────
+# Ryan: "在 model 在第一页前面加一页，管理所有 profile，并且有 test 测试这个 profile 还通不通的功能". He chose (the four
+# recommended answers): one table of every profile with the picked one's fields under it, each change saved at once
+# (the form of General › Add & manage profiles stays); a test asks each kind of model its own way; tests run only
+# when the Test / Test all buttons or the create_profile_test tool ask; each Mac keeps its own results (its network
+# decides what answers); a result never changes which model a request goes to.
+PROFILE_TESTS_PATH = os.path.join(BROCCOLI_USER_DATA_DIR, 'profile_tests.json')
+PROFILE_TEST_QUESTION = 'Reply with just the word OK.'
+PROFILE_TEST_MAX_SECONDS = 60     # a test waits this long at most (the profile's own timeout when that is shorter)
+PROFILE_TEST_AT_ONCE = 6          # "Test all": this many profiles at the same time
+# models that do not chat: the server is only asked whether it knows them — nothing is drawn, said or written
+PROFILE_TEST_NOT_CHAT_MARKERS = ('image', 'dall-e', 'dalle', 'imagen', 'flux', 'stable-diffusion', 'sdxl', 'sora',
+                                 'veo', 'whisper', 'transcribe', 'tts', 'speech', 'asr', 'moderation', 'rerank')
+PROFILE_TEST_USED_UP_MARKERS = ('quota', 'credit', 'balance', 'billing', 'insufficient', 'payment required',
+                                'usage limit', 'exceeded your')   # (not "limit reached": "Rate limit reached" is busy)
+PROFILE_TEST_NOT_FOUND_MARKERS = ('model_not_found', 'does not exist', 'not found', 'no such model', 'unknown model',
+                                  'invalid model', 'not a valid model')
+_PROFILE_TESTS_LOCK = threading.Lock()
+
+
+def profile_test_fingerprint(profile: dict) -> str:
+    """What the profile connects to (address, key, model): a kept result counts only while this stays the same."""
+    profile = profile if isinstance(profile, dict) else {}
+    key_digest = hashlib.sha256(str(profile.get('api_key', '') or '').strip().encode('utf-8')).hexdigest()[:16]
+    raw = '\n'.join((normalize_endpoint_value(str(profile.get('endpoint', '') or '')),
+                     '1' if profile.get('append_v1', True) else '0',
+                     str(profile.get('model', '') or '').strip(), key_digest))
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest()[:20]
+
+
+def profile_test_kind(profile: dict, store: dict | None = None) -> str:
+    """How a profile is tested: 'chat' (one short question), 'embedding' (one word turned into numbers), 'speech'
+    (a model on this Mac that turns speech into text: is it there and ready) or 'model' (pictures, sound…: does the
+    server know the model)."""
+    profile = profile if isinstance(profile, dict) else {}
+    local_id = local_model_profile_id(profile)
+    if local_id:
+        if local_id == 'apple-intelligence':
+            return 'chat'
+        if local_id == 'apple-speech':
+            return 'speech'
+        return 'speech' if (local_model_entry(local_id) or {}).get('kind') == 'speech' else 'chat'
+    model = str(profile.get('model', '') or '').strip().lower()
+    if 'embed' in model:
+        return 'embedding'
+    if isinstance(store, dict):
+        g = store.get('globals') or {}
+        embedding = set(normalize_specialized_profile_candidates(g.get('specialized_profile_candidates')).get('embedding')
+                        or [])
+        embedding.add(str(g.get('embedding_profile', '') or '').strip())
+        if str(profile.get('name', '') or '').strip() in embedding - {''}:
+            return 'embedding'
+    if any(marker in model for marker in PROFILE_TEST_NOT_CHAT_MARKERS):
+        return 'model'
+    return 'chat'
+
+
+def profile_test_reason(exc) -> str:
+    """Why a test failed, as a code (profile_test_reason_text says it in words)."""
+    if isinstance(exc, ModelBlockedHereError):
+        return 'blocked_here'
+    # a real wait that ran out (not any error whose words happen to say "Timeout")
+    if model_request_timed_out(exc) or 'timed out' in llm_error_text(exc).lower():
+        return 'timed_out'
+    if isinstance(exc, openai.APIConnectionError):
+        return 'cannot_connect'
+    status = getattr(exc, 'status_code', None)
+    try:
+        status = int(status) if status is not None else None
+    except (TypeError, ValueError):
+        status = None
+    text = llm_error_text(exc).lower()
+    if status in (401, 403) or any(marker in text for marker in (
+            'invalid api key', 'incorrect api key', 'invalid_api_key', 'unauthorized', 'authentication')):
+        return 'wrong_key'
+    if status == 402 or any(marker in text for marker in PROFILE_TEST_USED_UP_MARKERS):
+        return 'used_up'
+    if status == 429 or 'rate limit' in text or 'rate_limit' in text or 'too many requests' in text:
+        return 'rate_limited'
+    if status == 404 or any(marker in text for marker in PROFILE_TEST_NOT_FOUND_MARKERS):
+        return 'not_found'
+    if status is not None and status >= 500:
+        return 'server_error'
+    if status is None and any(marker in text for marker in ('connection refused', 'connection error',
+                                                             'nodename nor servname', 'name or service not known')):
+        return 'cannot_connect'
+    return 'failed'
+
+
+def profile_test_model_known(client, model: str):
+    """Whether the server knows this model: True / False, or None when it cannot say (it lists no models)."""
+    try:
+        client.models.retrieve(model)
+        return True
+    except openai.APIStatusError as exc:
+        if getattr(exc, 'status_code', None) not in (400, 404, 405, 422, 501):
+            raise
+    try:
+        page = client.models.list()
+    except openai.APIStatusError as exc:
+        if getattr(exc, 'status_code', None) in (400, 404, 405, 422, 501):
+            return None
+        raise
+    names = {str(getattr(item, 'id', '') or '') for item in (getattr(page, 'data', None) or [])}
+    return model in names
+
+
+def test_model_profile(profile: dict, store: dict | None = None) -> dict:
+    """Tests one profile now (off the window's thread; it waits for the server). The record that is kept for it:
+    {name, fingerprint, kind, ok, reason, seconds, timeout, detail, at}. reason: '' when it answered, else
+    blocked_here / wrong_key / used_up / rate_limited / not_found / cannot_connect / timed_out / server_error /
+    not_ready / cannot_check / failed. detail: the server's own words (or the start of the answer), not translated."""
+    profile = profile if isinstance(profile, dict) else {}
+    kind = profile_test_kind(profile, store)
+    model = str(profile.get('model', '') or '').strip()
+    endpoint = profile_runtime_base_url(profile)
+    try:
+        timeout = max(5, min(PROFILE_TEST_MAX_SECONDS, int(profile.get('timeout') or PROFILE_TEST_MAX_SECONDS)))
+    except (TypeError, ValueError):
+        timeout = PROFILE_TEST_MAX_SECONDS
+    record = {'name': str(profile.get('name', '') or ''), 'fingerprint': profile_test_fingerprint(profile),
+              'kind': kind, 'ok': False, 'reason': '', 'seconds': None, 'timeout': timeout, 'detail': '',
+              'at': time.time()}
+    started = time.monotonic()
+    try:
+        model_location_guard_call(endpoint, model)        # blocked here: nothing is sent
+        if local_model_profile_id(profile) and local_models_server() is None:
+            record['reason'] = 'not_ready'
+        else:
+            client = create_openai_client(str(profile.get('api_key', '') or '').strip(), endpoint, timeout)
+            client = client.with_options(max_retries=0)   # a busy server is a result, not something to wait out
+            if kind == 'chat':
+                response = create_chat_completion(client, endpoint=endpoint, model=model, stream=False,
+                                                  messages=[{'role': 'user', 'content': PROFILE_TEST_QUESTION}])
+                choices = getattr(response, 'choices', None) or []
+                if not choices:
+                    record['reason'], record['detail'] = 'failed', 'The server answered without a reply.'
+                else:
+                    # an answer came back: what it says does not matter (a model that thinks long may say little)
+                    message = getattr(choices[0], 'message', None)
+                    record['detail'] = ' '.join(str(getattr(message, 'content', '') or '').split())[:120]
+            elif kind == 'embedding':
+                response = client.embeddings.create(model=model, input='Broccoli profile test')
+                data = getattr(response, 'data', None) or []
+                if not (data and getattr(data[0], 'embedding', None)):
+                    record['reason'], record['detail'] = 'failed', 'The server answered without a vector.'
+            else:
+                known = profile_test_model_known(client, model)
+                if known is None:
+                    record['reason'] = 'cannot_check'
+                elif not known:
+                    record['reason'] = 'not_ready' if kind == 'speech' else 'not_found'
+        record['ok'] = not record['reason']
+    except Exception as exc:
+        record['reason'] = profile_test_reason(exc)
+        record['detail'] = ' '.join(llm_error_text(exc).split())[:500]
+    record['seconds'] = round(time.monotonic() - started, 1)
+    return record
+
+
+def test_model_profiles(profiles: list, store: dict | None = None, on_done=None) -> list:
+    """Tests these profiles, PROFILE_TEST_AT_ONCE at the same time; on_done(record) as each one ends (from a worker
+    thread). Off the window's thread. Nothing is saved here (save_profile_tests)."""
+    profiles = [profile for profile in profiles or [] if isinstance(profile, dict) and profile.get('name')]
+    records = []
+    if not profiles:
+        return records
+    with ThreadPoolExecutor(max_workers=max(1, min(PROFILE_TEST_AT_ONCE, len(profiles))),
+                            thread_name_prefix='profile-test') as pool:
+        futures = [pool.submit(test_model_profile, profile, store) for profile in profiles]
+        for future in as_completed(futures):
+            record = future.result()
+            records.append(record)
+            if on_done is not None:
+                try:
+                    on_done(record)
+                except Exception:
+                    logging.exception('A profile test result could not be shown.')
+    return records
+
+
+def load_profile_tests() -> dict:
+    """profile name → its last test record (this Mac, this user)."""
+    try:
+        with open(PROFILE_TESTS_PATH, encoding='utf-8') as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return {str(name): record for name, record in data.items() if isinstance(record, dict)} \
+        if isinstance(data, dict) else {}
+
+
+def change_profile_tests(change):
+    """change(records) on a fresh copy of the kept results, then written back (one writer at a time)."""
+    with _PROFILE_TESTS_LOCK:
+        records = load_profile_tests()
+        change(records)
+        try:
+            _write_json_atomic(PROFILE_TESTS_PATH, records, indent=1)
+        except Exception:
+            logging.exception('Could not keep the profile test results.')
+
+
+def save_profile_tests(records: list):
+    def change(kept):
+        for record in records or []:
+            if isinstance(record, dict) and record.get('name'):
+                kept[str(record['name'])] = dict(record)
+    change_profile_tests(change)
+
+
+def profile_test_for(profile: dict, tests: dict | None = None) -> dict | None:
+    """The kept test of this profile, while it still connects to the same address, key and model."""
+    tests = load_profile_tests() if tests is None else tests
+    record = tests.get(str((profile or {}).get('name', '') or ''))
+    if isinstance(record, dict) and record.get('fingerprint') == profile_test_fingerprint(profile):
+        return record
+    return None
+
+
+def profile_test_age_text(at, now: float | None = None) -> str:
+    try:
+        seconds = max(0.0, (now if now is not None else time.time()) - float(at or 0))
+    except (TypeError, ValueError):
+        return ''
+    if seconds < 86400:
+        return ai_task_age_text(time.time() - seconds)
+    return _tr('{n} d ago').format(n=int(seconds // 86400))
+
+
+def profile_test_reason_text(record: dict) -> str:
+    reason = str((record or {}).get('reason', '') or '')
+    if reason == 'timed_out':
+        return _tr('No answer in {n} s').format(n=int((record or {}).get('timeout') or PROFILE_TEST_MAX_SECONDS))
+    return {
+        'wrong_key': _tr('Key not accepted'),
+        'used_up': _tr('Out of credit or usage'),
+        'rate_limited': _tr('Too many requests'),
+        'not_found': _tr('Model not found'),
+        'cannot_connect': _tr('Cannot connect'),
+        'server_error': _tr('Server error'),
+        'not_ready': _tr('Not ready on this Mac'),
+    }.get(reason, _tr('Failed'))
+
+
+def profile_test_status_text(record: dict | None, now: float | None = None) -> str:
+    """The Status cell of Settings › Models › Profiles."""
+    if not isinstance(record, dict):
+        return _tr('Not tested')
+    reason = str(record.get('reason', '') or '')
+    if record.get('ok'):
+        head = {'embedding': _tr('✓ Gives vectors'), 'speech': _tr('✓ Ready'),
+                'model': _tr('✓ Model found')}.get(str(record.get('kind', '') or ''), _tr('✓ Answers'))
+        if record.get('seconds') is not None:
+            head += ' · ' + _tr('{n} s').format(n=f'{float(record["seconds"]):.1f}')
+    elif reason == 'blocked_here':
+        head = _tr('Not used at this location')
+    elif reason == 'cannot_check':
+        head = _tr('Cannot check without using it')
+    else:
+        head = '✗ ' + profile_test_reason_text(record)
+    age = profile_test_age_text(record.get('at'), now)
+    return f'{head} · {age}' if age else head
+
+
+def profile_test_hover_text(record: dict | None) -> str:
+    """The Status cell's hover text: the whole status (the cell may end in …), when, and the server's own words."""
+    if not isinstance(record, dict):
+        return _tr('Test sends one short request to see whether this profile still works here.')
+    lines = [profile_test_status_text(record)]
+    try:
+        when = datetime.datetime.fromtimestamp(float(record.get('at') or 0)).strftime('%Y-%m-%d %H:%M')
+        lines.append(_tr('Tested {when}.').format(when=when))
+    except (TypeError, ValueError, OSError, OverflowError):
+        pass
+    reason = str(record.get('reason', '') or '')
+    if reason == 'blocked_here':
+        lines.append(_tr('Models by location keeps it from being used here, so nothing was sent.'))
+    elif reason == 'cannot_check':
+        lines.append(_tr('This server does not list its models, and a real test would make a picture or a sound.'))
+    detail = str(record.get('detail', '') or '').strip()
+    if detail:
+        lines.append(detail)
+    return '\n'.join(lines)
 
 
 def model_role_name_available(store: dict, name: str) -> bool:
@@ -53908,6 +55318,7 @@ def agent_work_places() -> dict:
     editor_reason = ('A file open in the editor is changed by the final answer only: its change is shown '
                      'in the editor for the person to accept.')
     step_without = {AGENT_EDITOR_READ_TOOL_NAME: editor_reason, OFFICE_DOCUMENT_TOOL_NAME: editor_reason}
+    # (each of these is also a tool of the toolbox since 2026-12-10, running this same call: CAPABILITY_TOOLS)
     media = 'One call to a media service; no model works with tools here.'
     return {
         # shows: 'all' = every tool's full description in every request; 'on_demand' = large groups by
@@ -53952,6 +55363,125 @@ def agent_place_works_with_tools(place: str) -> bool:
 def agent_place_has_tool(place: str, tool_name: str) -> bool:
     spec = agent_work_places().get(str(place or '').strip()) or {}
     return str(spec.get('works', '') or '') == 'tools' and tool_name not in (spec.get('without') or {})
+
+
+# ── every capability a step can be planned for is also a tool (2026-12-10) ──────────────────────────────────
+# The recording of 12-10: the planned Speech to text step failed, and the model that wrote the answer had no way to
+# turn a recording into text — it pulled a Whisper with uvx in Terminal (19 commands, half an hour). Ryan: "六种'使用类'
+# 能力做成工具…和规划器排的步骤共用同一段代码". A tool runs MyWidget._execute_specialized_step — the model its row in
+# Settings › Models names, a custom service, the next one of the row when one fails, a model of this Mac downloaded
+# into Broccoli first (ensure_local_model_here). tool_coverage_verify.py fails when a capability is in neither table.
+CAPABILITY_TOOLS = {
+    'speech_to_text': 'broccoli_speech_to_text',
+    'video_to_text': 'broccoli_video_to_text',
+    'text_to_speech': 'broccoli_text_to_speech',
+    'image_generation': 'broccoli_generate_image',
+    'video_generation': 'broccoli_generate_video',
+    'web_search': 'broccoli_web_search',
+}
+CAPABILITY_NOT_TOOLS = {
+    'task_reasoning': 'A model thinking: the model that would call it does that itself.',
+    'web_page_read': 'A tool already: broccoli_read_web_page.',
+    'terminal_command': 'A tool already: the terminal tool.',
+    'skill': 'A tool already: load_skill.',
+    'browser_use': 'Its own agent that clicks in a browser for minutes: to be designed on its own (2026-12-10).',
+    'computer_use': 'Its own agent that clicks on the desktop for minutes: to be designed on its own (2026-12-10).',
+}
+CAPABILITY_TOOL_RESULT_CHARS = 40000     # a longer text goes into a file of the conversation, its start into the result
+
+
+def capability_tool_definition(capability: str) -> dict:
+    name = CAPABILITY_TOOLS[capability]
+    row = specialized_capability_label(capability)
+    where = 'with the model set for %s in Broccoli (Settings › Models)' % row
+    text = lambda about: {'type': 'string', 'description': about}
+    if capability in ('speech_to_text', 'video_to_text'):
+        what = 'recording' if capability == 'speech_to_text' else 'video or recording'
+        description = ('Turns a %s into text %s; a model that runs on this Mac is downloaded into Broccoli first when '
+                       'it is not here yet. file: an absolute path; leave it out for the newest %s sent in this '
+                       'conversation.' % (what, where, what))
+        properties = {'file': text('The %s (absolute path).' % what),
+                      'goal': text('Anything to keep in mind, e.g. the language spoken.')}
+        required = []
+    elif capability == 'text_to_speech':
+        description = 'Reads a text aloud into an MP3 file %s. The file is one of this conversation\'s files.' % where
+        properties = {'text': text('What is read (at most about 3900 characters).')}
+        required = ['text']
+    elif capability in ('image_generation', 'video_generation'):
+        what = 'picture' if capability == 'image_generation' else 'short video (it can take minutes)'
+        description = 'Makes a %s from a description %s. The file is one of this conversation\'s files.' % (what, where)
+        properties = {'prompt': text('The whole description of what to make.')}
+        required = ['prompt']
+    else:
+        description = ('Searches the web %s and gives what was found with the sources. query: one search; queries: '
+                       'several separate searches at once.' % where)
+        properties = {'query': text('What to find.'),
+                      'queries': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Several short searches.'}}
+        required = []
+    return {'type': 'function', 'function': {
+        'name': name, 'description': description + ' Returns the result and the paths of any files made.',
+        'parameters': {'type': 'object', 'properties': properties, 'required': required, 'additionalProperties': False}}}
+
+
+def capability_tool_ready(store: dict, capability: str) -> bool:
+    """Is there something to run this capability with (a model of its row, a custom service, an outside target)? A
+    capability with nothing set is left out of the toolbox: its tool would only say so."""
+    if not capability_is_implemented(capability):
+        return False
+    try:
+        if str(get_specialized_profiles_from_store(store).get(capability, '') or '').strip():
+            return True
+        return resolve_step_model_profile(store, capability) is not None
+    except Exception:
+        return False
+
+
+class specialized_outputs_into:
+    """`with specialized_outputs_into(folder):` — the files a media step or tool on this thread makes go into `folder`
+    (2026-12-10: they went into whichever conversation was on screen, not the one the work was for). An outer scope
+    wins (a tool's choice is not undone by the step code it runs); '' = the old place."""
+
+    def __init__(self, folder: str):
+        self.folder = str(folder or '')
+
+    def __enter__(self):
+        self._previous = getattr(_SPECIALIZED_OUTPUTS_LOCAL, 'folder', '')
+        _SPECIALIZED_OUTPUTS_LOCAL.folder = self._previous or self.folder
+        return _SPECIALIZED_OUTPUTS_LOCAL.folder
+
+    def __exit__(self, *_exc):
+        _SPECIALIZED_OUTPUTS_LOCAL.folder = self._previous
+        return False
+
+
+_SPECIALIZED_OUTPUTS_LOCAL = threading.local()
+
+
+def note_task_created_file(path: str, conversation_path: str, run_id: str = '', summary: str = '') -> None:
+    """A file a task made without the write gate (a picture, an audio file of a tool) is recorded as made by that
+    conversation's AI work: it is shown with the answer like a file the file tool wrote."""
+    try:
+        write_gate().pool.record_change({
+            'change_id': new_broccoli_uuid('chg-'), 'at': datetime.datetime.now().isoformat(timespec='seconds'),
+            'path': os.path.abspath(path), 'action': 'create', 'origin': 'agent', 'owner': str(conversation_path or ''),
+            'run_id': str(run_id or ''), 'conversation_path': str(conversation_path or ''), 'user_key': ACTIVE_USER_KEY,
+            'summary': str(summary or '')[:400]})
+    except Exception:
+        logging.exception('Recording a made file failed: %s', path)
+
+
+BROCCOLI_OWN_ABILITIES_RULE = (
+    'Broccoli\'s own abilities first: turning a recording or video into text, reading a text aloud, making a picture '
+    'or a video and searching the web are done with Broccoli\'s tools for them (%s) when they are in your tool list; '
+    'a model that runs on this Mac is downloaded with Broccoli\'s create_local_model_download into its own models '
+    'folder. Never install a program or fetch a model in Terminal for any of that (uvx, pipx, pip, brew, npm, curl, '
+    'a first run that downloads into ~/.cache).' % ', '.join(CAPABILITY_TOOLS.values()))
+# the same for the review of a command or program (build_approval_review_prompt): what Broccoli does itself, by tool
+BROCCOLI_OWN_ABILITIES_REVIEW = (
+    'turning speech or a video into text (broccoli_speech_to_text, broccoli_video_to_text), reading a text aloud '
+    '(broccoli_text_to_speech), making a picture or a video (broccoli_generate_image, broccoli_generate_video), '
+    'searching the web (broccoli_web_search), running a model on this Mac (create_local_model_download: into '
+    'Broccoli\'s own models folder).')
 
 
 def code_runner_languages(store: dict | None = None) -> list[str]:
@@ -54204,6 +55734,423 @@ class AgentLoopSignals:
         self.office_document = office_document if office_document is not None else AgentLoopEmitter()
         self.finished = AgentLoopEmitter()
         self.failed = AgentLoopEmitter()
+
+
+# ── every tool in one table, a switch for each (2026-12-10, Ryan: "在设置里新增一个页面管理各种工具，可以像看 profile 一样
+# 看所有工具"; "每个工具一个开关"; "可以在设置里加一个开关是否显示这些隐藏的工具" — in the "/" list) ──────────────────────
+# A tool is named by tool_switch_key(): "<its source's id>::<its name>", "builtin::<function name>" for what the toolbox
+# puts in itself. A tool switched off (TOOLS_OFF_KEY) is taken out of THE toolbox (AsyncChatThread._build_toolbox: the
+# answer, every step, the phone's and the scheduled tasks' runs) and of a skill step's app tools; a tool of an app on
+# this Mac or one of Broccoli's own is also left out of what other AI apps see through the MCP bridge
+# (app_mcp_host.TOOLS_OFF_FILE, written by sync_family_tools_off). Only the person switches them (Settings › Prompts ›
+# Tools; SELF_TOOL_SETTINGS_KEPT). Where else a tool can be off (the terminal, an app, a service, code execution …)
+# stays as it was: a tool is given only when both let it.
+TOOLS_OFF_KEY = 'tools_off'
+TOOLS_IN_SLASH_MENU_KEY = 'tools_in_slash_menu'
+BUILTIN_TOOL_SOURCE_ID = 'builtin'
+TOOL_KIND_WORDS = {'reads': 'Reads', 'changes': 'Changes', 'deletes': 'Deletes'}     # the Kind column (through _tr)
+TOOL_CATALOG_MAX_AGE_SECONDS = 120          # the "/" list asks for a new list when the one it has is older
+TOOL_SLASH_ABOUT_CHARS = 90                 # the words after a tool in the "/" list
+TOOL_REQUEST_TASK_CHARS = 300               # of each "/tool" paragraph, in the note for the models
+
+
+def tool_switch_key(source_id, tool_name) -> str:
+    return '%s::%s' % (str(source_id or '').strip() or BUILTIN_TOOL_SOURCE_ID, str(tool_name or '').strip())
+
+
+def normalize_tools_off(raw) -> list:
+    out = []
+    for item in raw if isinstance(raw, (list, tuple, set, frozenset)) else []:
+        key = str(item or '').strip()[:300]
+        source_id, sep, name = key.partition('::')
+        if sep and source_id and name and key not in out:
+            out.append(key)
+    return out
+
+
+_TOOL_SWITCHES_CACHE = {'signature': (), 'off': frozenset(), 'slash': False}
+
+
+def tool_switches_now() -> tuple:
+    """(the switched-off tools, whether the "/" list shows tools) — read again only when the settings file changed
+    (the "/" list asks at every key)."""
+    signature = settings_store_file_signature()
+    if signature is None or signature != _TOOL_SWITCHES_CACHE['signature']:
+        try:
+            globals_store = load_settings_store().get('globals') or {}
+        except Exception:
+            globals_store = {}
+        _TOOL_SWITCHES_CACHE.update({
+            'signature': signature, 'off': frozenset(normalize_tools_off(globals_store.get(TOOLS_OFF_KEY))),
+            'slash': bool(globals_store.get(TOOLS_IN_SLASH_MENU_KEY, False))})
+    return _TOOL_SWITCHES_CACHE['off'], _TOOL_SWITCHES_CACHE['slash']
+
+
+def switched_off_tools(config=None) -> set:
+    """The tools the person switched off: from a toolbox's config (or the globals) when it carries them, else from
+    the settings."""
+    if isinstance(config, dict) and TOOLS_OFF_KEY in config:
+        return set(normalize_tools_off(config.get(TOOLS_OFF_KEY)))
+    return set(tool_switches_now()[0])
+
+
+def mcp_source_switch_id(source) -> str:
+    source = source if isinstance(source, dict) else {}
+    return str(source.get('id') or source.get('name') or source.get('endpoint') or source.get('command') or 'mcp').strip()
+
+
+def toolbox_entry_switch_key(function_name, meta) -> str:
+    """The switch of one tool of a toolbox (its tool_map entry): "builtin::<function name>" for what the toolbox
+    puts in itself; "<source id>::<its name>" for a tool of an app, of Broccoli's own MCP or of an outside service."""
+    meta = meta if isinstance(meta, dict) else {}
+    if not meta.get('runtime') and isinstance(meta.get('source'), dict) and meta.get('tool_name'):
+        return tool_switch_key(mcp_source_switch_id(meta['source']), meta['tool_name'])
+    return tool_switch_key(BUILTIN_TOOL_SOURCE_ID, function_name)
+
+
+def drop_switched_off_tools(tool_defs: list, tool_map: dict, off) -> list:
+    """Takes the switched-off tools out of a toolbox, in place. Gives the function names taken out."""
+    off = set(off or ())
+    if not off:
+        return []
+    dropped = [name for name, meta in list(tool_map.items()) if toolbox_entry_switch_key(name, meta) in off]
+    if dropped:
+        gone = set(dropped)
+        tool_defs[:] = [definition for definition in tool_defs
+                        if str(((definition or {}).get('function') or {}).get('name', '') or '') not in gone]
+        for name in dropped:
+            tool_map.pop(name, None)
+    return dropped
+
+
+def sync_family_tools_off(off=None) -> bool:
+    """Writes which tools of the apps on this Mac and of Broccoli's own are switched off into the family's card
+    folder, where the MCP bridge for other AI apps and each app's service read it (app_mcp_host.TOOLS_OFF_FILE)."""
+    off = switched_off_tools() if off is None else set(normalize_tools_off(off))
+    by_app = {}
+    for key in sorted(off):
+        source_id, _sep, name = key.partition('::')
+        if source_id.startswith(APP_CONNECTOR_SOURCE_PREFIX) and name:
+            by_app.setdefault(source_id[len(APP_CONNECTOR_SOURCE_PREFIX):], []).append(name)
+    try:
+        return bool(app_mcp_host.write_tools_off(by_app, APP_CONNECTORS_DIR))
+    except Exception:
+        logging.exception('Writing the switched-off tools for the other AI apps failed.')
+        return False
+
+
+def builtin_tool_kind(name: str) -> str:
+    """What one of the toolbox's own tools does to the person's things: 'reads'; 'deletes' — it can also take things
+    away (a command, a program, a file's delete action, forgetting a memory); else 'changes' (also: makes a file)."""
+    if name in ('broccoli_terminal_run_command', FILE_EDIT_TOOL_NAME, AGENT_RUN_CODE_TOOL_NAME, MEMORY_TOOL_NAME):
+        return 'deletes'
+    reads = {FILE_READ_TOOL_NAME, TASK_BOARD_TOOL_NAME, AGENT_EDITOR_READ_TOOL_NAME, WEB_PAGE_READ_TOOL_NAME,
+             'broccoli_group_files', GROUP_CONVERSATIONS_TOOL_NAME, AGENT_LOAD_SKILL_TOOL_NAME,
+             AGENT_STEP_ARCHIVE_TOOL_NAME, AGENT_ASK_USER_TOOL_NAME, CAPABILITY_TOOLS['web_search'],
+             CAPABILITY_TOOLS['speech_to_text'], CAPABILITY_TOOLS['video_to_text']}
+    return 'reads' if name in reads else 'changes'
+
+
+def builtin_tool_notes(name: str, store: dict) -> tuple:
+    """(where it is off besides this page — '' when it is not; when a model is given it). English, shown through _tr."""
+    if name in ('broccoli_terminal_run_command', FILE_READ_TOOL_NAME, FILE_EDIT_TOOL_NAME, TASK_BOARD_TOOL_NAME):
+        return ('' if agent_terminal_capability_enabled() else 'Off: the terminal cannot be used'), 'In Agent mode'
+    if name == AGENT_EDITOR_READ_TOOL_NAME:
+        return '', 'While a file is open in the Editor'
+    if name == OFFICE_DOCUMENT_TOOL_NAME:
+        return '', 'While an Office file is open in the Editor'
+    if name == 'broccoli_group_files':
+        return '', 'In a conversation of a group that has folders'
+    if name == GROUP_CONVERSATIONS_TOOL_NAME:
+        return '', 'In a conversation of a group that has other conversations'
+    if name == AGENT_RUN_CODE_TOOL_NAME:
+        return ('' if code_runner_languages(store) else 'Off in General › Code execution'), 'In Agent mode'
+    if name == AGENT_LOAD_SKILL_TOOL_NAME:
+        return '', 'When a skill is on in Prompts › Skills'
+    if name == AGENT_STEP_ARCHIVE_TOOL_NAME:
+        return '', 'After steps have run in the conversation'
+    if name == AGENT_ASK_USER_TOOL_NAME:
+        return '', 'When a task can ask you'
+    for capability, tool_name in CAPABILITY_TOOLS.items():
+        if name == tool_name:
+            return ('' if capability_tool_ready(store, capability)
+                    else 'Off: no model is set for it in Models › Model roles'), 'In Agent mode'
+    return '', 'In Agent mode'
+
+
+class _ToolboxStandInSignals:
+    def __init__(self):
+        self.status = AgentLoopEmitter()
+        self.office_document = AgentLoopEmitter()
+
+
+class _ToolboxStandIn:
+    """What AsyncChatThread._build_toolbox reads of its thread: so the list of every tool is taken from the toolbox's
+    own code (builtin_toolbox_definitions)."""
+
+    def __init__(self, config: dict):
+        self.config = config
+        self.signals = _ToolboxStandInSignals()
+
+
+def builtin_toolbox_definitions(store: dict) -> list:
+    """Every tool the toolbox puts in itself, as [(definition, tool_map entry)] — made by AsyncChatThread._build_toolbox
+    with everything on, and the definitions _agent_extra_tools gives it, so this list cannot drift from what a model
+    is given."""
+    def nothing(arguments, loop):
+        return ''
+
+    skills = [record for record in load_skill_records_from_store(store, enabled_only=True) if not is_skill_creator(record)]
+    extras = [{'definition': agent_run_code_tool_definition(code_runner_languages(store) or ['python']), 'handler': nothing},
+              {'definition': agent_load_skill_tool_definition(skills), 'handler': nothing},
+              {'definition': agent_step_archive_tool_definition(), 'handler': nothing},
+              {'definition': agent_ask_user_tool_definition(), 'handler': nothing}]
+    extras += [{'definition': capability_tool_definition(capability), 'handler': nothing} for capability in CAPABILITY_TOOLS]
+    stand_in = _ToolboxStandIn({
+        'mcp_tool_runtime_enabled': False, 'terminal_command_runtime_enabled': True, 'terminal_auto_approved': False,
+        'editor_read_files': {'(the files open in the Editor)': ''}, 'web_page_tool_enabled': True,
+        'memory_tool_enabled': True, 'group_read_roots': ['(the folders of the conversation\'s group)'],
+        'conversation_path': '', 'extra_tools': extras, TOOLS_OFF_KEY: []})
+    tool_defs, tool_map = AsyncChatThread._build_toolbox(stand_in)
+    out = [(definition, tool_map.get(definition['function']['name']) or {}) for definition in tool_defs]
+    names = {definition['function']['name'] for definition, _meta in out}
+    if GROUP_CONVERSATIONS_TOOL_NAME not in names:       # given only in a conversation of a group
+        out.append((group_conversations_tool_definition('', group_name='<the group>'),
+                    {'runtime': 'group_conversations'}))
+    if OFFICE_DOCUMENT_TOOL_NAME not in names:           # given only while an Office file is open, if this Mac can
+        try:
+            office = office_document_tool_definition(['(an Office file open in the Editor).docx'])
+        except Exception:
+            office = None
+        if office is not None:
+            out.append((office, {'runtime': 'office_document'}))
+    return out
+
+
+def _sourced_tool_kind(source: dict, tool: dict) -> str:
+    name = str(tool.get('name', '') or '')
+    annotations = tool.get('annotations') if isinstance(tool.get('annotations'), dict) else {}
+    if isinstance(source.get('app_connector'), dict):
+        reads = app_connector_tool_reads_only(tool)
+    elif source.get('id') == OPEN_CONNECTOR_SOURCE_ID:
+        reads = name != 'execute_action'
+    elif isinstance(annotations.get('readOnlyHint'), bool):
+        reads = annotations['readOnlyHint']
+    else:
+        reads = not is_mcp_tool_potentially_mutating(name)
+    if reads:
+        return 'reads'
+    if annotations.get('destructiveHint') is True or re.search(r'delete|remove|purge|erase|trash', name.lower()):
+        return 'deletes'
+    return 'changes'
+
+
+def tool_catalog_rows(store: dict | None = None, *, connector_source=None, ask_services: bool = True) -> list:
+    """Every tool a model of Broccoli can be given, one row each, for Settings › Prompts › Tools and the "/" list:
+    {key, name, source, source_id, builtin, description, parameters, kind, off_elsewhere, when}. off_elsewhere and
+    when are English (shown through _tr). ask_services: the outside MCP services are asked for their tools — slow,
+    so off the GUI thread (refresh_tool_catalog)."""
+    store = store if isinstance(store, dict) else load_settings_store()
+    globals_store = store.get('globals') or {}
+    rows = []
+    for definition, _meta in builtin_toolbox_definitions(store):
+        function = definition.get('function') or {}
+        name = str(function.get('name', '') or '')
+        off_elsewhere, when = builtin_tool_notes(name, store)
+        rows.append({'key': tool_switch_key(BUILTIN_TOOL_SOURCE_ID, name), 'name': name, 'source': NAME,
+                     'source_id': BUILTIN_TOOL_SOURCE_ID, 'builtin': True,
+                     'description': str(function.get('description', '') or '').strip(),
+                     'parameters': function.get('parameters') if isinstance(function.get('parameters'), dict) else {},
+                     'kind': builtin_tool_kind(name), 'off_elsewhere': off_elsewhere, 'when': when})
+    runtime_off = '' if bool(globals_store.get('mcp_tool_runtime_enabled', True)) else \
+        'Off in General › External context & MCP'
+    apps_off = set(normalize_app_connectors_disabled(globals_store.get('app_connectors_disabled', [])))
+    sources = []
+    own = broccoli_self_tool_source()
+    if own is not None:
+        sources.append((own, runtime_off, 'In Agent mode'))
+    for card in load_app_connector_cards():
+        sources.append((_app_connector_source(card),
+                        runtime_off or ('This app is off in General › External context & MCP'
+                                        if card['id'].lower() in apps_off else ''), 'In Agent mode'))
+    if ask_services:
+        for source in normalize_external_context_sources(globals_store.get('external_context_sources', [])):
+            if (source.get('type') in {'mcp_http', 'mcp_stdio'} and source.get('enabled', True)
+                    and source.get('use_in_tool_runtime', True)):
+                sources.append((source, runtime_off, 'In Agent mode'))
+        if connector_source is not None and bool(globals_store.get(OPEN_CONNECTOR_ENABLED_KEY, False)):
+            sources.append((connector_source, runtime_off, 'In Agent mode'))
+    for source, off_elsewhere, when in sources:
+        try:
+            tools = list_mcp_source_tools(source)
+        except Exception as exc:
+            logging.info('The tools of %s could not be listed: %s', source.get('name'), exc)
+            continue
+        source_name = str(source.get('name', '') or source.get('endpoint', '') or source.get('command', '') or 'MCP').strip()
+        source_id = mcp_source_switch_id(source)
+        for tool in tools:
+            if not isinstance(tool, dict) or not str(tool.get('name', '') or '').strip():
+                continue
+            name = str(tool['name']).strip()
+            rows.append({'key': tool_switch_key(source_id, name), 'name': name, 'source': source_name,
+                         'source_id': source_id, 'builtin': False,
+                         'description': str(tool.get('description', '') or '').strip(),
+                         'parameters': tool.get('inputSchema') if isinstance(tool.get('inputSchema'), dict) else {},
+                         'kind': _sourced_tool_kind(source, tool), 'off_elsewhere': off_elsewhere, 'when': when})
+    return rows
+
+
+_TOOL_CATALOG = {'rows': None, 'at': 0.0, 'running': False, 'callbacks': []}
+_TOOL_CATALOG_LOCK = threading.Lock()
+
+
+def tool_catalog_cached():
+    """The last list of every tool (tool_catalog_rows), or None before the first one is ready."""
+    with _TOOL_CATALOG_LOCK:
+        return _TOOL_CATALOG['rows']
+
+
+def tool_catalog_age() -> float:
+    with _TOOL_CATALOG_LOCK:
+        return (time.time() - _TOOL_CATALOG['at']) if _TOOL_CATALOG['rows'] is not None else float('inf')
+
+
+def refresh_tool_catalog(on_done=None, *, connector_source=None) -> None:
+    """Lists every tool again on a thread of its own (the outside services are asked). on_done() is called on that
+    thread when the list is ready: hand it to the GUI thread with a signal."""
+    with _TOOL_CATALOG_LOCK:
+        if callable(on_done):
+            _TOOL_CATALOG['callbacks'].append(on_done)
+        if _TOOL_CATALOG['running']:
+            return
+        _TOOL_CATALOG['running'] = True
+
+    def work():
+        try:
+            rows = tool_catalog_rows(connector_source=connector_source)
+        except Exception:
+            logging.exception('Listing every tool failed.')
+            rows = None
+        with _TOOL_CATALOG_LOCK:
+            if rows is not None:
+                _TOOL_CATALOG.update({'rows': rows, 'at': time.time()})
+            _TOOL_CATALOG['running'] = False
+            callbacks, _TOOL_CATALOG['callbacks'] = _TOOL_CATALOG['callbacks'], []
+        for callback in callbacks:
+            try:
+                callback()
+            except Exception:
+                logging.exception('A caller of the tool list failed.')
+
+    threading.Thread(target=work, name='tool-catalog', daemon=True).start()
+
+
+def tool_slash_commands(rows, off=()) -> list:
+    """The tools of the "/" list: every one that is on (here and wherever else it can be off), as
+    {'command': "/<name>" — "/<Source>:<name>" when two sources have a tool of that name or a "/" command is
+    called so —, 'row'}."""
+    off = set(off or ())
+    usable = [row for row in rows or [] if row['key'] not in off and not row.get('off_elsewhere')]
+    taken = {str(command).lower() for command, _capability, _about in SPECIALIZED_SLASH_COMMANDS}
+    taken |= {REMEMBER_SLASH_COMMAND.lower(), FORGET_SLASH_COMMAND.lower()}
+    counts = {}
+    for row in usable:
+        counts[row['name'].lower()] = counts.get(row['name'].lower(), 0) + 1
+    out, seen = [], set()
+    for row in usable:
+        command = '/' + row['name']
+        if counts[row['name'].lower()] > 1 or command.lower() in taken:
+            command = '/%s:%s' % (re.sub(r'\s+', '', row['source']) or 'Tool', row['name'])
+        if command.lower() in seen:
+            continue
+        seen.add(command.lower())
+        out.append({'command': command, 'row': row})
+    return out
+
+
+def parse_tool_slash_segments(text: str, commands) -> list:
+    """The paragraphs that start with a tool's "/" command (tool_slash_commands): [{'command', 'row', 'task'}], in
+    order. A paragraph ends at an empty line — the rule of parse_specialized_slash_segments."""
+    ordered = sorted(commands or [], key=lambda item: len(item['command']), reverse=True)
+    if not ordered:
+        return []
+    segments, current = [], None
+    for raw_line in str(text or '').splitlines():
+        line = raw_line.strip()
+        if not line:
+            current = None
+            continue
+        matched = None
+        if line.startswith('/') and not line.startswith('//'):
+            lowered = line.lower()
+            for item in ordered:
+                command = item['command'].lower()
+                if lowered == command or lowered.startswith(command + ' '):
+                    matched = item
+                    break
+        if matched is not None:
+            current = {'command': matched['command'], 'row': matched['row'],
+                       'parts': [line[len(matched['command']):].strip()]}
+            segments.append(current)
+        elif current is not None:
+            current['parts'].append(line)
+    for segment in segments:
+        segment['task'] = '\n'.join(part for part in segment.pop('parts') if part).strip()
+    return segments
+
+
+def tool_request_note(question_text: str) -> str:
+    """The words for the models when paragraphs of the request start with a tool's "/" command (Settings › Prompts ›
+    Tools: "Show tools in the "/" list" on): each such paragraph is done with that tool. '' when there is none."""
+    text = str(question_text or '')
+    if '/' not in text:
+        return ''
+    off, slash_on = tool_switches_now()
+    if not slash_on:
+        return ''
+    segments = parse_tool_slash_segments(text, tool_slash_commands(tool_catalog_cached(), off))
+    if not segments:
+        return ''
+    lines = []
+    for index, segment in enumerate(segments, start=1):
+        row = segment['row']
+        where = '' if row.get('builtin') else ' (in your tool list: "%s" of [%s])' % (row['name'], row['source'])
+        task = segment['task'][:TOOL_REQUEST_TASK_CHARS] or '(nothing more: take what it needs from the request)'
+        lines.append('%d. %s = the tool %s%s. Its paragraph: %s' % (index, segment['command'], row['name'], where, task))
+    return ('TOOLS THE PERSON ASKED FOR: a paragraph of the request that starts with "/<tool>" is to be done with that '
+            'tool. Call it for that paragraph — fill in its arguments from the paragraph and the conversation — and do '
+            'not do that part another way or leave it out. When planning: give such a paragraph no step of its own '
+            '(the answer has every tool and calls it), unless a later step needs its result.\n' + '\n'.join(lines))
+
+
+def current_tool_slash_commands() -> list:
+    """The tools the "/" list shows now (tool_slash_commands of the last list of every tool): [] while Settings ›
+    Prompts › Tools does not show them there."""
+    off, slash_on = tool_switches_now()
+    return tool_slash_commands(tool_catalog_cached(), off) if slash_on else []
+
+
+def tool_slash_about(row: dict) -> str:
+    """The words after a tool in the "/" list: its app or service, and the start of its description."""
+    about = ' '.join(str(row.get('description', '') or '').split())
+    if about.startswith('[') and '] ' in about:
+        about = about.split('] ', 1)[1]
+    sentence = re.split(r'(?<=[.!?。])\s', about, maxsplit=1)[0]
+    if len(sentence) > TOOL_SLASH_ABOUT_CHARS:
+        sentence = sentence[:TOOL_SLASH_ABOUT_CHARS - 1].rstrip() + '…'
+    return sentence if row.get('builtin') else '%s · %s' % (row.get('source', ''), sentence)
+
+
+_FAMILY_TOOLS_OFF_LOCK = threading.Lock()
+
+
+def sync_family_tools_off_in_background() -> None:
+    """sync_family_tools_off() on a worker thread, from the settings as saved when it runs (one at a time, so the last
+    one writes the latest)."""
+    def work():
+        with _FAMILY_TOOLS_OFF_LOCK:
+            sync_family_tools_off()
+    threading.Thread(target=work, name='tools-off', daemon=True).start()
 
 
 @bind_model_roles_thread   # reads its run's model roles (2026-11-09)
@@ -54520,6 +56467,9 @@ class AsyncChatThread(threading.Thread):
     def _request_mcp_tool_permission(self, tool_meta: dict, arguments: dict) -> bool:
         permission_key = f"{tool_meta.get('source', {}).get('id', '')}:{tool_meta.get('tool_name', '')}"
         tool_label = tool_meta.get('tool_name', '')
+        override = self_tool_review_override(tool_meta, arguments)     # a quick command's script (2026-12-10)
+        if override:
+            permission_key += ':' + hashlib.sha1(str(override[1]).encode('utf-8')).hexdigest()[:16]
         if tool_meta.get('connector'):
             # Open Connector: finding apps and reading guides changes nothing; an action runs
             # without asking when it only reads (its own operationType), otherwise it asks, and
@@ -54546,8 +56496,11 @@ class AsyncChatThread(threading.Thread):
             json.dumps(arguments, ensure_ascii=False, default=str)[:6000])
         if tool_meta.get('review_action'):
             action = str(tool_meta['review_action'](arguments))
+        review_kind = str(tool_meta.get('review_kind', '') or tool_review_kind(tool_meta.get('source')))
+        if override:
+            review_kind, action = override
         try:
-            review = review_agent_action(str(tool_meta.get('review_kind', '') or tool_review_kind(tool_meta.get('source'))),
+            review = review_agent_action(review_kind,
                                          action,
                                          request_text=approval_request_text(self.config),
                                          stop_event=self._stop_event)
@@ -55048,6 +57001,8 @@ class AsyncChatThread(threading.Thread):
             tool_map[extra_name] = {'runtime': 'handler', 'handler': extra['handler'], 'tool_name': extra_name,
                                     'status': str(extra.get('status', '') or ''),
                                     'result_chars': int(extra.get('result_chars') or 0)}
+        # the tools the person switched off (Settings › Prompts › Tools, 2026-12-10): no place is given them
+        drop_switched_off_tools(tool_defs, tool_map, switched_off_tools(self.config))
         self._toolbox_closed = {}
         if self.config.get('tools_on_demand'):
             self._close_large_tool_groups(tool_defs, tool_map)
@@ -57460,10 +59415,11 @@ def task_capsule_error_code(exc: BaseException) -> str:
     if isinstance(exc, (openai.APITimeoutError, TimeoutError)):
         return 'timeout'
     # a raw transport timeout while streaming (openai 3 wraps it as APITimeoutError already; openai 2
-    # let httpx's own exception through — openai 3 uses httpx2)
+    # let httpx's own exception through — openai 3 uses httpx2). Only a loaded transport (see model_request_timed_out).
     for _transport in ('httpx2', 'httpx'):
         try:
-            if isinstance(exc, __import__(_transport).TimeoutException):
+            module = sys.modules.get(_transport)
+            if module is not None and isinstance(exc, module.TimeoutException):
                 return 'timeout'
         except Exception:
             pass
@@ -81174,6 +83130,14 @@ class AgentPlanPanel(QFrame):
             self._apply_theme()
 
 
+class ToolCatalogSignals(QObject):
+    """The list of every tool is ready (refresh_tool_catalog's worker thread → the GUI thread)."""
+    ready = pyqtSignal()
+
+
+SLASH_POPUP_MAX_ROWS = 12      # more rows than this (the tools of the "/" list) scroll inside the list
+
+
 class SlashCommandPopup(QFrame):
     selected = pyqtSignal(str)
 
@@ -81210,6 +83174,7 @@ class SlashCommandPopup(QFrame):
         self._last_query = None       # dedup: skip clear/rebuild/reposition when unchanged
         self._last_signature = None   # mention popup also keys on its live target set
         self._skill_commands = []     # [(name, description)] 已启用 skill，`//` 时列出
+        self._tool_commands = []      # [(command, name, about)] the tools (Settings › Prompts › Tools), after `/`
         self._apply_theme()
         self.refresh_items('')
         register_glass_occluder(self)   # it floats over other in-window glass
@@ -81245,6 +83210,13 @@ class SlashCommandPopup(QFrame):
             self._skill_commands = commands
             self._last_query = None
 
+    def set_tool_commands(self, commands):
+        """The tools of the "/" list ([(command, name, about)]; [] while it does not show tools)."""
+        commands = [tuple(item) for item in commands or []]
+        if commands != self._tool_commands:
+            self._tool_commands = commands
+            self._last_query = None
+
     def refresh_items(self, query: str):
         query = str(query or '').strip().lower()
         if query == self._last_query and self.list_widget.count() > 0:
@@ -81270,9 +83242,19 @@ class SlashCommandPopup(QFrame):
                 item = QListWidgetItem(f'{command}    {_tr(description)}')
                 item.setData(Qt.ItemDataRole.UserRole, command + ' ')
                 self.list_widget.addItem(item)
+            # the tools, when Settings › Prompts › Tools has them shown here (2026-12-10); "/name" also finds
+            # "/App:name"
+            for command, name, about in self._tool_commands:
+                if query and not (command.lower().startswith(query) or ('/' + name.lower()).startswith(query)):
+                    continue
+                item = QListWidgetItem(f'{command}    {about}')
+                item.setData(Qt.ItemDataRole.UserRole, command + ' ')
+                item.setToolTip(f'{command}\n{about}')
+                self.list_widget.addItem(item)
         if self.list_widget.count() > 0:
             self.list_widget.setCurrentRow(0)
-        self.setFixedHeight(GLASS_LIST_PAD * 2 + max(1, self.list_widget.count()) * GLASS_LIST_ROW_H)
+        rows = min(SLASH_POPUP_MAX_ROWS, max(1, self.list_widget.count()))
+        self.setFixedHeight(GLASS_LIST_PAD * 2 + rows * GLASS_LIST_ROW_H)
 
     def _emit_item(self, item: QListWidgetItem):
         if item is None:
@@ -82314,6 +84296,130 @@ def local_model_entry(model_id: str) -> dict | None:
         return local_speech_store().entry(model_id)
     except Exception:
         return None
+
+
+def local_model_delete(model_id: str, entry: dict, profiles) -> list:
+    """A downloaded model off this Mac — one way for Settings › Models › Local models › Delete and the
+    delete_local_model tool (2026-12-10). The process that may hold it lets go first, then its files go. Returns
+    the names of the profiles that pointed at it when it is not a preset: they must go too (a profile pointing at
+    nothing would stay behind); a preset's profile stays (Download brings the model back). (Its profiles are looked
+    up before the files go: afterwards nothing says what the model was.)"""
+    if (entry or {}).get('kind') == 'chat':
+        try:
+            local_chat_server().stop()      # it may hold this very model: its memory is given back
+        except Exception:
+            logging.exception('Stopping the chat process before a delete failed.')
+    else:
+        local_speech_engine().unload(model_id)
+    names = []
+    if local_hub.preset(model_id) is None:
+        state_now = local_models.load_state(LOCAL_MODELS_STATE_PATH)
+        names = [str(profile.get('name', '') or '') for profile in profiles or []
+                 if local_model_profile_id(profile, state_now) == model_id]
+    local_speech_store().delete(model_id)
+    return names
+
+
+def ensure_local_model_here(profile, *, stop_event=None, on_progress=None) -> str:
+    """2026-12-10 (a recording was turned into text by a Whisper that the answer fetched with uvx into ~/.cache, because
+    the model of the Speech to text row had not been downloaded; Ryan: "你甚至可以在我没有下载的情况下，你就帮我下载，然后
+    就在那个它对应的应该在的那个地方就行了"): a profile of a model that runs on this Mac whose files are not here is
+    downloaded into Broccoli's own models folder (Settings › Models › Local models) first; then the work goes on with
+    it. The one way for a planned step and for the tool. Returns the model's id when it was downloaded now ('' =
+    nothing to do: not a model of this Mac, Apple's own, or here already). LocalModelNotHereError when it cannot be had
+    (the next model of the row is tried); Stop ends the wait (RuntimeError), the download goes on in the background.
+    on_progress(line): what to show while it waits."""
+    model_id = local_model_profile_id(profile)
+    entry = local_model_entry(model_id) if model_id else None
+    if entry is None:
+        return ''
+    store = local_speech_store()
+    if store.is_installed(model_id):
+        return ''
+    name = str(entry.get('name') or model_id)
+    problem = local_mlx.runtime_problem()
+    if problem:
+        raise LocalModelNotHereError('%s is not on this Mac: %s' % (
+            name, BroccoliSelfTools._LOCAL_RUNTIME_WORDS.get(problem, problem)))
+    store.forget_failed(model_id)           # (a failed one is tried again, as the page's Download does)
+    if not start_local_speech_download(model_id, dict(entry)) and store.download_state(model_id)['state'] != 'downloading':
+        if store.is_installed(model_id):
+            return ''
+        raise LocalModelNotHereError('%s is not on this Mac and could not be downloaded into Broccoli.' % name)
+
+    def tell(line):
+        if callable(on_progress):
+            try:
+                on_progress(line)
+            except Exception:
+                pass
+    told = None
+    while not store.is_installed(model_id):
+        job = store.download_state(model_id)
+        if job['state'] == 'failed':
+            raise LocalModelNotHereError('Downloading %s into Broccoli failed: %s' % (
+                name, job.get('detail') or job.get('error') or 'failed'))
+        if job['state'] != 'downloading':
+            raise LocalModelNotHereError('The download of %s ended before the model was here.' % name)
+        if stop_event is not None and stop_event.is_set():
+            raise RuntimeError('Stopped while %s was being downloaded into Broccoli (the download goes on).' % name)
+        if job.get('checking'):
+            key, line = 'checking', _tr('Checking that {name} runs on this Mac…').format(name=name)
+        else:
+            percent = int(100 * job['done'] / job['total']) if job.get('total') else 0
+            key = percent // 10
+            line = _tr('Downloading {name} into Broccoli\'s models ({size}): {percent}%').format(
+                name=name, size=local_model_size_text(job.get('total') or entry.get('bytes')), percent=percent)
+        if key != told:
+            told = key
+            tell(line)
+        time.sleep(0.5)
+    tell(_tr('{name} is on this Mac now.').format(name=name))
+    return model_id
+
+
+def local_model_state_note(profile, state: dict | None = None) -> str:
+    """For the planner's list of candidates (2026-12-10: it chose a Whisper that was not downloaded, and nothing said
+    so): whether a profile's model runs on this Mac, and whether it is here. '' for any other profile."""
+    model_id = local_model_profile_id(profile, state)
+    entry = local_model_entry(model_id) if model_id else None
+    if entry is None:
+        return 'runs on this Mac' if model_id else ''
+    try:
+        if local_speech_store().is_installed(model_id):
+            return 'runs on this Mac, downloaded'
+    except Exception:
+        return ''
+    return ('runs on this Mac, NOT downloaded yet (%s): it is downloaded into Broccoli first, which takes a while'
+            % local_model_size_text(entry.get('bytes')))
+
+
+def conversation_latest_media_path(conversation_path, allowed_exts) -> str:
+    """The newest recording or video the person sent in this conversation that is still there ('' = none). 2026-12-10:
+    the step looked at the attachments of the one message only — "transcribe the recording" asked after the recording
+    found nothing, and the answer went off to do it in Terminal."""
+    conversation_path = str(conversation_path or '').strip()
+    if not conversation_path:
+        return ''
+    try:
+        record = load_conversation_record(conversation_path, include_retrieval=False) or {}
+    except Exception:
+        return ''
+    folder = os.path.dirname(str(record.get('path', '') or conversation_path))
+    for message in reversed(record.get('messages') or []):
+        if not isinstance(message, dict) or message.get('role') != 'user':
+            continue
+        for item in reversed(message.get('attachments') or []):
+            if not isinstance(item, dict):
+                continue
+            places = [str(item.get(key, '') or '').strip() for key in ('stored_path', 'source_path', 'original_path')]
+            relative = str(item.get('stored_rel_path', '') or '').strip()
+            if relative and folder:
+                places.insert(1, os.path.join(folder, relative))
+            for path in places:
+                if path and os.path.isfile(path) and Path(path).suffix.lower() in allowed_exts:
+                    return path
+    return ''
 
 
 def local_chat_server():
@@ -106785,14 +108891,17 @@ def conversation_group_siblings_note(conversation_path, *, with_tool=True) -> st
     return '\n'.join(lines)
 
 
-def group_conversations_tool_definition(conversation_path) -> dict | None:
-    """The tool, when the conversation's group holds other conversations (None otherwise)."""
-    try:
-        group, siblings = conversation_group_siblings(conversation_path)
-    except Exception:
-        return None
-    if group is None or not siblings:
-        return None
+def group_conversations_tool_definition(conversation_path, group_name=None) -> dict | None:
+    """The tool, when the conversation's group holds other conversations (None otherwise). group_name: the tool for
+    a group of that name, nothing looked up (the list of every tool, tool_catalog_rows)."""
+    if group_name is None:
+        try:
+            group, siblings = conversation_group_siblings(conversation_path)
+        except Exception:
+            return None
+        if group is None or not siblings:
+            return None
+        group_name = group.get('name', '')
     return {
         'type': 'function',
         'function': {
@@ -106801,7 +108910,7 @@ def group_conversations_tool_definition(conversation_path) -> dict | None:
                 'The other conversations in this conversation\'s project group “%s” (read only). They are about '
                 'the same project. Actions: "list" — all of them, newest first; "search" — find a word or phrase '
                 'in what was said in them; "read" — one conversation\'s messages in order (conversation = its id '
-                'or title; from_message to continue).' % group.get('name', '')),
+                'or title; from_message to continue).' % group_name),
             'parameters': {
                 'type': 'object',
                 'properties': {
@@ -109902,13 +112011,15 @@ def new_files_place_note(conversation_path) -> str:
             'you created.' % (where, folder))
 
 
-def agent_standing_notes(conversation_path, *, group_context=None, brief: bool = False, files: bool = True) -> str:
+def agent_standing_notes(conversation_path, *, group_context=None, brief: bool = False, files: bool = True,
+                         question_text: str = '') -> str:
     """The standing rules of a conversation, for every place a model works in it — written in ONE
     place (2026-12-05). They used to be added to the planner, to the answer and to the terminal steps
     one by one (the rule about new files: three places by hand on 2026-12-04), and a step that had
     just been given the file tools knew none of them. Now: the group's folders, where new files go.
     brief: without the overview of the group's other conversations (the planner, a step);
-    files: False where no file can be created (a question sent on to a web AI)."""
+    files: False where no file can be created (a question sent on to a web AI); question_text: the request — its
+    paragraphs that start with a tool's "/" command are to be done with that tool (tool_request_note)."""
     conversation_path = str(conversation_path or '')
     if group_context is None and conversation_path:
         try:
@@ -109925,6 +112036,10 @@ def agent_standing_notes(conversation_path, *, group_context=None, brief: bool =
         parts.append('Finish the work now: Broccoli keeps this work going until what was asked for is done. Never '
                      'stop to say the rest will be done later or in a next turn, and never ask the person to say '
                      '"continue".')
+        # 2026-12-10 (a Whisper pulled with uvx into ~/.cache while Broccoli had its own local models)
+        parts.append(BROCCOLI_OWN_ABILITIES_RULE)
+        # "/<tool>" paragraphs (Settings › Prompts › Tools, 2026-12-10): that paragraph is done with that tool
+        parts.append(tool_request_note(question_text))
     return '\n\n'.join(part for part in parts if part)
 
 
@@ -112508,7 +114623,63 @@ def decode_html_response_text(response, content: bytes | None = None) -> str:
         return content.decode('utf-8', errors='replace')
 
 
-def _link_page_title(response) -> str:
+def read_response_head(response, limit: int, seconds: float | None = None, stop=None) -> bytes:
+    """At most `limit` bytes from the start of a streamed response (requests.get(..., stream=True)),
+    never the rest of it: stops at `limit`, when the bytes pattern `stop` shows up, or after `seconds`
+    (plus at most one read's wait, the request's own read timeout). A read that fails ends it with what
+    came so far. The caller closes the response (2026-12-10: the 36 GB link, see LINK_TITLE_READ_MAX_BYTES).
+    Reads whatever has arrived (urllib3's read1) instead of waiting for full 16 KB pieces: a site that
+    sends a byte now and then would otherwise hold the time limit off for hours."""
+    data = bytearray()
+    started = time.monotonic()
+    read1 = getattr(getattr(response, 'raw', None), 'read1', None)
+    pieces = None if callable(read1) else response.iter_content(16384)
+    while True:
+        try:
+            if pieces is None:
+                chunk = read1(16384, decode_content=True)
+                if not chunk:
+                    break      # the end
+            else:
+                chunk = next(pieces, None)
+                if chunk is None:
+                    break
+        except Exception:
+            break
+        if chunk:
+            data.extend(chunk)
+        if len(data) >= limit:
+            break
+        if stop is not None and stop.search(data):
+            break
+        if seconds is not None and time.monotonic() - started > seconds:
+            break
+    return bytes(data[:limit])
+
+
+_LINK_TITLE_END = re.compile(rb'</title\s*>', re.IGNORECASE)
+
+
+def _link_title_target(content_type: str) -> str:
+    """What a link's Content-Type says about getting a name from it: 'page' (html/xhtml, and xml such
+    as a feed: the name is in <title>), 'pdf' (no <title>, but the built-in browser can still name it),
+    'sniff' (no type given: look at the first bytes), 'file' (anything else — model weights, zips,
+    pictures, JSON, plain text: never has a name)."""
+    kind = str(content_type or '').split(';')[0].strip().lower()
+    if not kind:
+        return 'sniff'
+    if 'html' in kind or 'xml' in kind:
+        return 'page'
+    if kind == 'application/pdf':
+        return 'pdf'
+    return 'file'
+
+
+def _bytes_look_like_html(head: bytes) -> bool:
+    return bool(re.search(rb'<(?:!doctype\s+html|html|head|title)[\s>]', bytes(head[:65536]), re.IGNORECASE))
+
+
+def _link_page_title(response, content: bytes | None = None) -> str:
     """Decode an HTML response and extract its <title>, honoring real charsets.
 
     requests defaults ``response.encoding`` to ISO-8859-1 whenever the
@@ -112517,8 +114688,13 @@ def _link_page_title(response) -> str:
     HTML <meta> (Japanese government sites are the canonical case). Trust the
     header only when it explicitly names a charset; otherwise read the <meta>
     declaration from the raw bytes; otherwise fall back to detection.
+
+    `content`: the start of the page already read (LinkTitleFetcher reads only that, 2026-12-10).
+    Either way at most LINK_TITLE_READ_MAX_BYTES are guessed and decoded: never a whole download.
     """
-    content = bytes(getattr(response, 'content', b'') or b'')
+    if content is None:
+        content = getattr(response, 'content', b'') or b''
+    content = bytes(content[:LINK_TITLE_READ_MAX_BYTES])
     if not content:
         return ''
     text = decode_html_response_text(response, content)
@@ -113068,7 +115244,7 @@ class WebPageRenderReader(QObject):
 class LinkTitleFetcher(QObject):
     """Fetches link titles a few at a time (2026-11-07): one thread per link started 458 threads at
     once for a conversation with that many links. A queue and at most WORKERS threads now."""
-    title_ready = pyqtSignal(str, str)
+    title_ready = pyqtSignal(str, str, bool)   # url, its name ('' = none), True = a file, not a web page
     WORKERS = 4
 
     def __init__(self, parent=None):
@@ -113099,23 +115275,43 @@ class LinkTitleFetcher(QObject):
     _browser_turn = threading.Lock()     # one page at a time in the built-in browser for names
 
     def _download(self, url: str, browser: bool = False):
-        title = ''
         try:
-            response = requests.get(
-                url,
-                timeout=6,
-                # says who asks, like reading a page does (2026-11-19: this used to say "Chrome";
-                # Ryan's rule is that Broccoli never passes itself off as another browser)
-                headers={'User-Agent': WEB_PAGE_READER_USER_AGENT,
-                         'Accept-Language': 'zh-CN,zh;q=0.9,ja;q=0.8,en;q=0.7'},
-            )
-            if response.ok:
-                title = _link_page_title(response)
+            title, not_a_page = self._title_by_download(url)
         except Exception:
-            title = ''
-        if not title and browser:
+            title, not_a_page = '', False
+        if not title and browser and not not_a_page:
             title = self._title_from_browser(url)
-        self.title_ready.emit(url, title)
+        self.title_ready.emit(url, title, not_a_page)
+
+    def _title_by_download(self, url: str) -> tuple[str, bool]:
+        """(its name, True when the link is a file rather than a web page). Only the start of a web
+        page is read — its name is in its <head> — and a file is not read at all.
+        2026-12-10: this used to download the whole link and turn all of it into text in one go; a
+        36 GB Ollama model file froze Broccoli for 10 minutes and took 164 GB of memory."""
+        response = requests.get(
+            url,
+            timeout=6,
+            # says who asks, like reading a page does (2026-11-19: this used to say "Chrome";
+            # Ryan's rule is that Broccoli never passes itself off as another browser)
+            headers={'User-Agent': WEB_PAGE_READER_USER_AGENT,
+                     'Accept-Language': 'zh-CN,zh;q=0.9,ja;q=0.8,en;q=0.7'},
+            stream=True,
+        )
+        try:
+            if not response.ok:
+                return '', False
+            target = _link_title_target(response.headers.get('Content-Type', ''))
+            if target == 'file':
+                return '', True
+            if target == 'pdf':
+                return '', False      # no <title> to read; the built-in browser may still name it
+            head = read_response_head(response, LINK_TITLE_READ_MAX_BYTES,
+                                      seconds=LINK_TITLE_READ_SECONDS, stop=_LINK_TITLE_END)
+        finally:
+            response.close()
+        if target == 'sniff' and not _bytes_look_like_html(head):
+            return '', not head.startswith(b'%PDF-')   # no type given and no page in it: a file
+        return _link_page_title(response, head), False
 
     def _title_from_browser(self, url: str) -> str:
         reader = WEB_PAGE_RENDER_READER
@@ -113615,7 +115811,8 @@ class LinksPanel(SmoothPanelWidget):
         groups.sort(key=lambda group: (group.get('message_index', -1) != first_message_index, -group.get('message_index', -1)))
         names = link_names_from_messages(self._messages)
         return [str(link.get('url', '')) for group in groups for link in group['links']
-                if not str(link.get('title', '')).strip() and str(link.get('url', '')) not in names]
+                if not str(link.get('title', '')).strip() and not link.get('not_a_page')
+                and str(link.get('url', '')) not in names]
 
     def show_question(self, message_index: int | None):
         """Open on the part of the question being read (2026-11-19, Ryan: "打开这个 links 浮窗的时候，
@@ -117519,6 +119716,8 @@ class MyWidget(QWidget):  # 主窗口
         broccoli_self_tools(self)
         app.aboutToQuit.connect(self._stop_app_mcp_service)
         QTimer.singleShot(2000, self.apply_app_mcp_service_settings)
+        # the tools the person switched off (Settings › Prompts › Tools, 2026-12-10): written for the other AI apps
+        QTimer.singleShot(2500, self._tools_startup)
         # Reap CLI subprocesses on EVERY catchable exit path, not just Qt's aboutToQuit:
         #  - atexit: any normal interpreter shutdown,
         #  - SIGTERM/SIGINT: `kill <pid>` / Ctrl-C (a QTimer keeps the interpreter awake so
@@ -118577,7 +120776,9 @@ class MyWidget(QWidget):  # 主窗口
         self._link_title_fetch_inflight = set()
         self._link_title_requested_for = {}   # url -> conversation paths that asked for its title
         self._link_title_failed_at = {}       # url -> when its title could not be read (retried later)
+        self._link_title_not_a_page = set()   # urls found to be files: never fetched again (2026-12-10)
         self._link_title_pending = {}         # conversation path -> {url: title}, written in one go
+        self._link_not_a_page_pending = {}    # conversation path -> {url}, marked in the same write
         self._link_title_flush_timer = QTimer(self)
         self._link_title_flush_timer.setSingleShot(True)
         self._link_title_flush_timer.setInterval(LINK_TITLE_FLUSH_MS)
@@ -119227,9 +121428,48 @@ class MyWidget(QWidget):  # 主窗口
         if query and focus_ok and self.stacked_widget.currentIndex() == TAB_API and not mention_visible:
             self._refresh_enabled_skills_cache_if_apps_changed()
             popup.set_skill_commands(getattr(self, '_enabled_skills_cache', []))
+            popup.set_tool_commands(self._slash_tool_commands())
             popup.show_for_anchor(self._active_prompt_editor(), query)
         else:
             popup.hide()
+
+    def _tool_catalog_connector_source(self):
+        connector = getattr(self, 'open_connector', None)
+        try:
+            return connector.tool_source() if connector is not None else None
+        except Exception:
+            return None
+
+    def _slash_tool_commands(self) -> list:
+        """The tools of the "/" list (Settings › Prompts › Tools), [(command, name, about)] — [] while it does not show
+        them. A list older than TOOL_CATALOG_MAX_AGE_SECONDS is made again on a worker thread; the list on screen
+        follows when it is ready."""
+        if not tool_switches_now()[1]:
+            return []
+        if tool_catalog_age() > TOOL_CATALOG_MAX_AGE_SECONDS:
+            if getattr(self, '_tool_catalog_signals', None) is None:
+                self._tool_catalog_signals = ToolCatalogSignals(self)
+                self._tool_catalog_signals.ready.connect(self._on_tool_catalog_ready)
+            refresh_tool_catalog(self._tool_catalog_signals.ready.emit,
+                                 connector_source=self._tool_catalog_connector_source())
+        return [(item['command'], item['row']['name'], tool_slash_about(item['row']))
+                for item in current_tool_slash_commands()]
+
+    def _on_tool_catalog_ready(self):
+        popup = getattr(self, '_slash_command_popup', None)
+        if popup is not None and popup.isVisible():
+            self._refresh_slash_command_popup()
+        try:
+            self._refresh_prompt_directive_highlight()
+        except Exception:
+            pass
+
+    def _tools_startup(self):
+        """At start: the switched-off tools written for the other AI apps; the list of every tool made ready when the
+        "/" list shows tools (both on worker threads)."""
+        sync_family_tools_off_in_background()
+        if tool_switches_now()[1]:
+            self._slash_tool_commands()
 
     def _insert_slash_command(self, command: str):
         command = str(command or '')
@@ -119407,7 +121647,9 @@ class MyWidget(QWidget):  # 主窗口
         skill_names = self._prompt_directive_skill_names()
         commands = sorted(
             [(cmd.lower(), cap) for cmd, cap, _desc in SPECIALIZED_SLASH_COMMANDS]
-            + [(REMEMBER_SLASH_COMMAND, 'remember'), (FORGET_SLASH_COMMAND, 'forget')],
+            + [(REMEMBER_SLASH_COMMAND, 'remember'), (FORGET_SLASH_COMMAND, 'forget')]
+            # the tools of the "/" list (Settings › Prompts › Tools): their paragraph is coloured the same way
+            + [(item['command'].lower(), 'tool') for item in current_tool_slash_commands()],
             key=lambda item: len(item[0]), reverse=True,
         )
 
@@ -128930,6 +131172,8 @@ class MyWidget(QWidget):  # 主窗口
                 # decode; treat them as missing so they self-heal via refetch.
                 if not url or (title and not _link_title_looks_mojibake(title)):
                     continue
+                if link.get('not_a_page') or url in self._link_title_not_a_page:
+                    continue   # a file (a 36 GB model, a zip...): it has no name, never fetch it again
                 failed_at = self._link_title_failed_at.get(url)
                 if failed_at is not None and now - failed_at < LINK_TITLE_RETRY_SECONDS:
                     continue   # could not be read a moment ago: not again on every switch
@@ -129689,7 +131933,10 @@ class MyWidget(QWidget):  # 主窗口
         return output, executions
 
     def _specialized_output_dir(self) -> str:
-        if self._active_conversation_path:
+        chosen = getattr(_SPECIALIZED_OUTPUTS_LOCAL, 'folder', '')      # the work's own conversation (2026-12-10)
+        if chosen:
+            out_dir = chosen
+        elif self._active_conversation_path:
             out_dir = conversation_attachment_dir(self._active_conversation_path)
         else:
             out_dir = os.path.join(BROCCOLI_USER_DATA_DIR, 'SpecializedOutputs')
@@ -130141,21 +132388,32 @@ class MyWidget(QWidget):  # 主窗口
                                 capability: str,
                                 profile: dict,
                                 goal: str,
-                                attachment_records: list[dict]) -> dict:
+                                attachment_records: list[dict],
+                                conversation_path: str = '',
+                                stop_event=None,
+                                on_progress=None) -> dict:
+        """2026-12-10: no recording with this message = the newest one sent in this conversation; a model of this Mac
+        that is not here yet is downloaded into Broccoli first (ensure_local_model_here)."""
         model_name = str(profile.get('model', '')).strip()
         try:
             timeout = int(profile.get('timeout', 60) or 60)
         except (TypeError, ValueError):
             timeout = 60
+        allowed_exts = ATTACHMENT_AUDIO_EXTS if capability == 'speech_to_text' else (ATTACHMENT_AUDIO_EXTS | ATTACHMENT_VIDEO_EXTS)
+        source_path = self._extract_media_source_path(attachment_records, allowed_exts)
+        from_conversation = False
+        if not source_path and conversation_path:
+            source_path = conversation_latest_media_path(conversation_path, allowed_exts)
+            from_conversation = bool(source_path)
+        if not source_path:
+            raise ValueError('No compatible media attachment was found for transcription: this message has none, '
+                             'and none was sent earlier in this conversation.')
+        downloaded = ensure_local_model_here(profile, stop_event=stop_event, on_progress=on_progress)
         client = create_openai_client(
             str(profile.get('api_key', '')).strip(),
             profile_runtime_base_url(profile),
             timeout,
         )
-        allowed_exts = ATTACHMENT_AUDIO_EXTS if capability == 'speech_to_text' else (ATTACHMENT_AUDIO_EXTS | ATTACHMENT_VIDEO_EXTS)
-        source_path = self._extract_media_source_path(attachment_records, allowed_exts)
-        if not source_path:
-            raise ValueError('No compatible media attachment was found for transcription.')
         with open(source_path, 'rb') as media_file:
             transcription = client.audio.transcriptions.create(
                 model=model_name,
@@ -130163,13 +132421,19 @@ class MyWidget(QWidget):  # 主窗口
                 response_format='text',
             )
         text_output = str(transcription or '').strip() or 'Transcription completed.'
+        if from_conversation:
+            text_output = ('[The text of %s — the newest %s sent in this conversation; this message had none.]\n\n'
+                           % (os.path.basename(source_path), 'recording' if capability == 'speech_to_text'
+                              else 'video or recording')) + text_output
         return {
             'capability': capability,
             'capability_label': specialized_capability_label(capability),
             'model_name': model_name,
             'text_output': text_output,
             'artifacts': [],
-            'metadata': {'goal': goal, 'source_path': source_path},
+            'metadata': {'goal': goal, 'source_path': source_path,
+                         **({'source_from_conversation': True} if from_conversation else {}),
+                         **({'downloaded_model': downloaded} if downloaded else {})},
         }
 
     def _plan_specialized_request(self,
@@ -131072,6 +133336,7 @@ class MyWidget(QWidget):  # 主窗口
             sources = [source for source in load_app_connector_sources(globals_store)
                        if not source['app_connector'].get('in_process')]    # Broccoli's own: not an app's data
             _defs, tool_map = build_mcp_tool_runtime_bundle(sources)
+            drop_switched_off_tools(_defs, tool_map, switched_off_tools(globals_store))   # Prompts › Tools
         except Exception:
             logging.exception('The apps\' tools could not be listed for a skill step.')
             return None, ''
@@ -131105,11 +133370,17 @@ class MyWidget(QWidget):  # 主窗口
             if meta.get('read_only') and not meta.get('mutating'):
                 return ''
             key = '%s:%s' % ((meta.get('source') or {}).get('id', ''), meta['tool_name'])
+            override = self_tool_review_override(meta, arguments)      # a quick command's script (2026-12-10)
+            if override:
+                key += ':' + hashlib.sha1(str(override[1]).encode('utf-8')).hexdigest()[:16]
             if key in state['allowed']:
                 return ''
             action = '%s · %s\nArguments: %s' % (meta.get('source_name', 'App'), meta['tool_name'],
                                                  json.dumps(arguments, ensure_ascii=False, default=str)[:6000])
-            review = review_agent_action(tool_review_kind(meta.get('source'), 'app_connector'), action,
+            review_kind = tool_review_kind(meta.get('source'), 'app_connector')
+            if override:
+                review_kind, action = override
+            review = review_agent_action(review_kind, action,
                                          request_text=str(question_text or '')[:2000],
                                          purpose=str(goal or ''), stop_event=stop_event)
             escalated = False
@@ -132429,10 +134700,11 @@ class MyWidget(QWidget):  # 主窗口
                 }
         if capability == 'image_generation':
             try:
-                return self._run_image_generation_step(
-                    profile, goal, question_text, shared_context, step_context, previous_results,
-                    archive_context=archive_context,
-                )
+                with specialized_outputs_into(conversation_attachment_dir(conversation_path) if conversation_path else ''):
+                    return self._run_image_generation_step(
+                        profile, goal, question_text, shared_context, step_context, previous_results,
+                        archive_context=archive_context,
+                    )
             except Exception as exc:
                 failover = run_model_failover(exc, profile)
                 if failover is not None:
@@ -132447,10 +134719,11 @@ class MyWidget(QWidget):  # 主窗口
                 }
         if capability == 'video_generation':
             try:
-                return self._run_video_generation_step(
-                    profile, goal, question_text, shared_context, step_context, previous_results,
-                    archive_context=archive_context,
-                )
+                with specialized_outputs_into(conversation_attachment_dir(conversation_path) if conversation_path else ''):
+                    return self._run_video_generation_step(
+                        profile, goal, question_text, shared_context, step_context, previous_results,
+                        archive_context=archive_context,
+                    )
             except Exception as exc:
                 failover = run_model_failover(exc, profile)
                 if failover is not None:
@@ -132465,10 +134738,11 @@ class MyWidget(QWidget):  # 主窗口
                 }
         if capability == 'text_to_speech':
             try:
-                return self._run_text_to_speech_step(
-                    profile, goal, question_text, step_context, previous_results,
-                    archive_context=archive_context,
-                )
+                with specialized_outputs_into(conversation_attachment_dir(conversation_path) if conversation_path else ''):
+                    return self._run_text_to_speech_step(
+                        profile, goal, question_text, step_context, previous_results,
+                        archive_context=archive_context,
+                    )
             except Exception as exc:
                 failover = run_model_failover(exc, profile)
                 if failover is not None:
@@ -132483,7 +134757,11 @@ class MyWidget(QWidget):  # 主窗口
                 }
         if capability in {'speech_to_text', 'video_to_text'}:
             try:
-                return self._run_transcription_step(capability, profile, goal, attachment_records)
+                return self._run_transcription_step(
+                    capability, profile, goal, attachment_records, conversation_path=str(conversation_path or ''),
+                    stop_event=stop_event,
+                    on_progress=(lambda line: step_stream_callback(str(line or '') + '\n'))
+                    if callable(step_stream_callback) else None)
             except Exception as exc:
                 failover = run_model_failover(exc, profile)
                 if failover is not None:
@@ -134575,7 +136853,7 @@ class MyWidget(QWidget):  # 主窗口
             except Exception:
                 pass
 
-    def _on_link_title_fetched(self, url: str, title: str):
+    def _on_link_title_fetched(self, url: str, title: str, not_a_page: bool = False):
         # 2026-11-07: titles are collected and each conversation is written ONCE per batch.
         # Every title used to rewrite the whole conversation file and refresh the history list and
         # the links panel on the GUI thread: opening a conversation with 458 links froze the window
@@ -134588,6 +136866,15 @@ class MyWidget(QWidget):  # 主窗口
             return
         if not title:
             self._link_title_failed_at[url] = time.monotonic()
+            if not_a_page:
+                # 2026-12-10: a file has no name; the mark goes into the conversation so the link is
+                # not fetched again after a restart either (it used to be retried every hour)
+                self._link_title_not_a_page.update({url, cleaned})
+                for path in paths or {str(self._active_conversation_path or '')}:
+                    if path:
+                        self._link_not_a_page_pending.setdefault(path, set()).add(cleaned)
+                if not self._link_title_flush_timer.isActive():
+                    self._link_title_flush_timer.start()
             return
         self._link_title_failed_at.pop(url, None)
         for path in paths or {str(self._active_conversation_path or '')}:
@@ -134598,22 +136885,28 @@ class MyWidget(QWidget):  # 主窗口
 
     def _flush_link_titles(self):
         pending, self._link_title_pending = self._link_title_pending, {}
+        files, self._link_not_a_page_pending = self._link_not_a_page_pending, {}
         written = False
-        for path, titles in pending.items():
+        for path in list(pending) + [p for p in files if p not in pending]:
+            titles = pending.get(path, {})
+            not_pages = files.get(path, set())
             record = load_conversation_record(path, include_retrieval=False)
             if record is None:
                 continue
-            updated = False
+            updated = titled = False
             for link in record.get('links', []):
                 url = str(link.get('url', '')).strip()
                 existing = str(link.get('title', '')).strip()
                 if url in titles and (not existing or _link_title_looks_mojibake(existing)):
                     link['title'] = titles[url]
+                    updated = titled = True
+                elif url in not_pages and not existing and not link.get('not_a_page'):
+                    link['not_a_page'] = True
                     updated = True
             if not updated:
                 continue
             saved = write_conversation_record(record['path'], record)
-            written = True
+            written = written or titled
             if str(self._active_conversation_path or '') == path:
                 self._active_conversation_path = saved['path']
                 self._refresh_links_panel()
@@ -137718,7 +140011,7 @@ class MyWidget(QWidget):  # 主窗口
         for url in self.links_panel.links_without_name(first_message_index):
             if asked >= LINK_TITLE_BROWSER_PER_OPEN:
                 break
-            if not url or url in tried or url in self._link_title_fetch_inflight:
+            if not url or url in tried or url in self._link_title_fetch_inflight or url in self._link_title_not_a_page:
                 continue
             tried.add(url)             # once per run of Broccoli: a page that gives no name is not opened again
             asked += 1
@@ -143823,7 +146116,8 @@ end run'''"""
         # on the Desktop" on its own either (not for a question sent on to a web AI: none is created)
         standing = agent_standing_notes(
             str(config.get('conversation_path', '') or ''), group_context=group_context or False, brief=True,
-            files=(int(config.get('mode_index', 0) or 0) == 0 and not bool(config.get('external_target_mode', False))))
+            files=(int(config.get('mode_index', 0) or 0) == 0 and not bool(config.get('external_target_mode', False))),
+            question_text=str(config.get('question_text', '') or ''))
         if standing:
             config['editor_planner_note'] = '\n\n'.join(
                 part for part in (str(config.get('editor_planner_note', '') or ''), standing) if part)
@@ -149910,6 +152204,8 @@ end run'''"""
                 load_skill_records_from_store(store, enabled_only=True), loaded_skill)))
         return {
             'tool_place': str(place or ''),
+            # the tools the person switched off (Settings › Prompts › Tools): taken out of the toolbox
+            TOOLS_OFF_KEY: normalize_tools_off(globals_store.get(TOOLS_OFF_KEY)),
             # large groups of tools by name, opened when wanted — not for the final answer (agent_work_places())
             'tools_on_demand': str((agent_work_places().get(str(place or '')) or {}).get('shows', '') or '') == 'on_demand',
             'tools_open_hint': '\n'.join(part for part in open_hint if part),
@@ -150027,7 +152323,92 @@ end run'''"""
 
             tools.append({'definition': agent_ask_user_tool_definition(), 'handler': ask,
                           'status': _tr('Asking you a question')})
+
+        # the capabilities a step can be planned for, as tools (2026-12-10): the step's own code runs them
+        for capability, capability_tool_name in CAPABILITY_TOOLS.items():
+            if not agent_place_has_tool(place, capability_tool_name) or not capability_tool_ready(store, capability):
+                continue
+
+            def use_capability(arguments, loop, capability=capability):
+                return self._run_capability_tool(capability, arguments, loop, conversation_path=conversation_path,
+                                                 run_id=run_id)
+
+            tools.append({'definition': capability_tool_definition(capability), 'handler': use_capability,
+                          'status': _tr('Using {capability}').format(
+                              capability=_tr(specialized_capability_label(capability))),
+                          'result_chars': CAPABILITY_TOOL_RESULT_CHARS + 2000})
         return tools
+
+    def _run_capability_tool(self, capability: str, arguments, loop, *, conversation_path: str = '',
+                             run_id: str = '') -> str:
+        """One of CAPABILITY_TOOLS, called by a model that works with the toolbox: the planned step's own code
+        (_execute_specialized_step — model choice, custom services, the next of the row, a model of this Mac downloaded
+        first). What it makes goes into the conversation's work folder and is shown with the answer."""
+        arguments = arguments if isinstance(arguments, dict) else {}
+        tool_name = CAPABILITY_TOOLS[capability]
+        goal, step_context, records, archive_context = str(arguments.get('goal', '') or '').strip(), '', [], {}
+        if capability in ('speech_to_text', 'video_to_text'):
+            allowed = ATTACHMENT_AUDIO_EXTS if capability == 'speech_to_text' else ATTACHMENT_AUDIO_EXTS | ATTACHMENT_VIDEO_EXTS
+            file = os.path.expanduser(str(arguments.get('file', '') or '').strip())
+            if file:
+                if not os.path.isfile(file):
+                    raise ValueError('there is no file %r' % file)
+                if Path(file).suffix.lower() not in allowed:
+                    raise ValueError('%r is not a kind of file it reads (%s)' % (file, ' '.join(sorted(allowed))))
+                records = [{'stored_path': file}]
+            goal = goal or 'Write down what is said.'
+        elif capability == 'text_to_speech':
+            step_context = str(arguments.get('text', '') or '').strip()
+            if not step_context:
+                raise ValueError('"text" is needed')
+            goal = 'Read this text aloud.'
+        elif capability in ('image_generation', 'video_generation'):
+            goal = str(arguments.get('prompt', '') or '').strip()
+            if not goal:
+                raise ValueError('"prompt" is needed')
+        else:
+            queries = normalize_search_queries(arguments.get('queries'))
+            query = str(arguments.get('query', '') or '').strip()
+            if not query and not queries:
+                raise ValueError('"query" or "queries" is needed')
+            goal = query or '; '.join(queries)
+            if queries:
+                archive_context['search_queries'] = ([query] if query and query not in queries else []) + queries
+
+        def progress(text):
+            line = str(text or '').strip().splitlines()
+            if line and getattr(loop, 'signals', None) is not None:
+                try:
+                    loop.signals.status.emit(line[-1][:200])
+                except Exception:
+                    pass
+        folder = conversation_work_dir(conversation_path, create=True) if conversation_path else ''
+        with specialized_outputs_into(folder):
+            result = self._execute_specialized_step(
+                capability=capability, goal=goal, question_text='', shared_context='', step_context=step_context,
+                previous_results=[], attachment_records=records, conversation_path=conversation_path or None,
+                stop_event=getattr(loop, '_stop_event', None), step_stream_callback=progress,
+                archive_context=archive_context, parent_run_id=run_id)
+        result = result if isinstance(result, dict) else {}
+        text = str(result.get('text_output', '') or '').strip()
+        made = [os.path.abspath(str(path)) for path in result.get('artifacts') or [] if path and os.path.isfile(str(path))]
+        for path in made:
+            note_task_created_file(path, conversation_path, run_id, '%s: %s' % (tool_name, goal[:200]))
+        lines = []
+        if len(text) > CAPABILITY_TOOL_RESULT_CHARS and folder:
+            whole = os.path.join(folder, '%s_%s.txt' % (datetime.datetime.now().strftime('%Y%m%d-%H%M%S'), tool_name))
+            with open(whole, 'w', encoding='utf-8') as handle:
+                handle.write(text)
+            note_task_created_file(whole, conversation_path, run_id, tool_name + ': the whole text')
+            lines.append('The whole text (%d characters) is in %s; its start:' % (len(text), whole))
+            text = text[:CAPABILITY_TOOL_RESULT_CHARS]
+        lines.append(text or '(no text came back)')
+        if made:
+            lines.append('Files made (give their paths in the answer):\n' + '\n'.join('- ' + path for path in made))
+        model = str(result.get('model_name', '') or '')
+        if model:
+            lines.append('(%s: %s)' % (specialized_capability_label(capability), model))
+        return '\n\n'.join(lines)
 
     _STEP_TERMINAL_TURNS_LOCK = threading.Lock()
 
@@ -150359,7 +152740,8 @@ end run'''"""
             # group, and where the files it creates go (never to a web AI: it creates none here)
             standing = agent_standing_notes(
                 str(conversation_path or self._active_conversation_path or ''),
-                group_context=group_context or False, files=not external_target_enabled)
+                group_context=group_context or False, files=not external_target_enabled,
+                question_text=str(raw_question or ''))
             if standing:
                 editor_runtime_context_text = '\n\n'.join(
                     part for part in (editor_runtime_context_text, standing) if part)
@@ -154182,8 +156564,10 @@ end run'''"""
         return ed
 
     def editor_window_if_open(self):
+        # open = shown by the system too: an Editor Qt has up but the Mac shows nowhere is not open — nothing of
+        # it goes to the model, and opening it opens it for real (2026-12-10)
         ed = getattr(self, '_editor_window', None)
-        if ed is not None and ed.isVisible():
+        if ed is not None and companion_window_up_for_system(ed):
             return ed
         return None
 
@@ -154275,7 +156659,7 @@ end run'''"""
 
     def reader_window_if_open(self):
         reader = getattr(self, '_reader_window', None)
-        if reader is not None and reader.isVisible():
+        if reader is not None and companion_window_up_for_system(reader):     # the Mac shows it too (2026-12-10)
             return reader
         return None
 
@@ -166066,6 +168450,8 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                 getattr(self, 'ai_tasks_table', None),
                 getattr(self, 'cli_proxy_table', None),
                 getattr(self, 'local_models_table', None),
+                getattr(self, 'profiles_table', None),
+                getattr(self, 'tools_table', None),      # (Prompts › Tools, 646: it had no table look at all)
                 getattr(self, 'wiki_table', None),
                 getattr(self, 'wiki_sources_table', None),
                 getattr(self, 'report_template_table', None),
@@ -166142,6 +168528,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                 getattr(self, 'wiki_name_input', None),
                 getattr(self, 'wiki_aliases_input', None),
                 getattr(self, 'wiki_note_input', None),
+                *((getattr(self, '_profiles_line_edits', {}) or {}).values()),
             ):
                 if line_edit is None:
                     continue
@@ -167070,10 +169457,12 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             return
         index = max(0, min(self.models_pages.count() - 1, int(index)))
         self.models_pages.setCurrentIndex(index)
-        if index == 2 and hasattr(self, 'model_location_tree'):
+        # the pages by what is on them, not by number (2026-12-10: Profiles came in first)
+        shown = self.models_pages.widget(index)
+        if hasattr(self, 'model_location_tree') and shown is not None and shown.isAncestorOf(self.model_location_tree):
             self._model_location_refresh_tree()
             self._model_location_refresh(force=False)
-        if index == 1:
+        if hasattr(self, 'model_quality_table') and shown is not None and shown.isAncestorOf(self.model_quality_table):
             self._populate_model_quality_table()
             # 停留在本页期间轮询刷新自动评价列（agent 复核会随时落档案）。
             timer = getattr(self, '_model_quality_refresh_timer', None)
@@ -167096,7 +169485,8 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         table = getattr(self, 'model_quality_table', None)
         if table is None:
             return
-        if not self.isVisible() or self.models_pages.currentIndex() != 1:
+        shown = self.models_pages.currentWidget()
+        if not self.isVisible() or shown is None or not shown.isAncestorOf(table):
             timer = getattr(self, '_model_quality_refresh_timer', None)
             if timer is not None:
                 timer.stop()
@@ -169027,6 +171417,836 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         QDesktopServices.openUrl(QUrl(url))
 
     # ── Models › Local models (2026-11-16) ───────────────────────────────────────────────────
+    # ── Settings › Models › Profiles (2026-12-10) ─────────────────────────────────────────────────────────────────
+    # Ryan: "在 model 在第一页前面加一页，管理所有 profile，并且有 test 测试这个 profile 还通不通的功能". The first page of
+    # Models: every profile in a table (Finder-style rows, style book 5.3) with its last test; the picked one's fields
+    # under it, each saved the moment it changes (5.7.14: one change, one save) — on disk, in Settings' own copy and in
+    # the form of General › Add & manage profiles when that shows the same profile; one row of grey buttons (5.7.15).
+    # A rename here is a real rename: the settings, conversations and groups that pick the profile follow it.
+    # ── Prompts › Tools (2026-12-10, style book 5.7.21): every tool a model of Broccoli can be given, a switch each ──
+    def _build_tools_page(self) -> QWidget:
+        page = SettingsShownPage()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+        caption = ('font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; '
+                   'font-size: 11px; color: #8E8E93;')
+        self._tools_page_loading = False
+        self._tools_page_by_key = {}
+        self._tools_page_signals = ToolCatalogSignals(self)
+        self._tools_page_signals.ready.connect(self._tools_page_fill)
+
+        self.tools_slash_checkbox = QCheckBox(_tr('Show tools in the "/" list'), self)
+        self.tools_slash_checkbox.toggled.connect(self._tools_page_slash_toggled)
+        slash_note = QLabel(_tr('Pick a tool there and the paragraph you write after it is done with that tool; the '
+                                'model fills in what the tool needs.'), self)
+        slash_note.setWordWrap(True)
+        slash_note.setStyleSheet(caption)
+
+        self.tools_search_input = add_search_glyph(QLineEdit(self))
+        self.tools_search_input.setPlaceholderText(_tr('Search tools'))
+        self.tools_search_input.setClearButtonEnabled(True)
+        self.tools_search_input.setFixedHeight(22)
+        self.tools_search_input.textChanged.connect(self._tools_page_filter)
+
+        self.tools_table = QTableWidget(0, 4, self)
+        table = self.tools_table
+        table.setShowGrid(False)
+        table.setHorizontalHeaderLabels([_tr('Tool'), _tr('Provided by'), _tr('What it does'), _tr('Kind')])
+        header = table.horizontalHeader()
+        for column in (0, 1, 3):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.Interactive)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        table.setTextElideMode(Qt.TextElideMode.ElideRight)
+        table.setMinimumHeight(160)                              # as the Profiles page's table
+        table.setItemDelegate(CheckBoxItemDelegate(table))       # the tick at the row's start (5.3.2)
+        table.itemChanged.connect(self._tools_page_item_changed)
+        table.itemSelectionChanged.connect(self._tools_page_show_detail)
+
+        self.tools_count_label = QLabel('', self)
+        self.tools_count_label.setStyleSheet(caption)
+        self.tools_detail_label = QLabel('', self)
+        self.tools_detail_label.setWordWrap(True)
+        self.tools_detail_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.tools_detail_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.tools_detail_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.tools_detail_scroll = SettingsDetailScroll(self.tools_detail_label, max_lines=6, parent=self)
+        keep_scroll_bar_knob(self.tools_detail_scroll,       # the system scroll bar's knob (style book 5.9)
+                             getattr(self, '_force_dark', False) or is_dark_theme(app))
+        self.tools_detail_scroll.hide()
+        note = QLabel(_tr(
+            'A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request '
+            'from your iPhone or a scheduled task — and the tools of the apps and Broccoli\'s own are hidden from '
+            'other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. '
+            'Each change is saved at once.'), self)
+        note.setWordWrap(True)
+        note.setStyleSheet(caption)
+        layout.addWidget(self.tools_slash_checkbox)
+        layout.addWidget(slash_note)
+        layout.addWidget(self.tools_search_input)
+        layout.addWidget(table, 1)
+        layout.addWidget(self.tools_count_label)
+        layout.addWidget(self.tools_detail_scroll)
+        layout.addWidget(note)
+        page.shown.connect(self._tools_page_on_shown)
+        self._tools_page_load_switch()
+        return page
+
+    def _tools_page_load_switch(self):
+        self._tools_page_loading = True
+        try:
+            self.tools_slash_checkbox.setChecked(
+                bool((self.settings_store.get('globals') or {}).get(TOOLS_IN_SLASH_MENU_KEY, False)))
+        finally:
+            self._tools_page_loading = False
+
+    def _tools_page_connector_source(self):
+        window = self.window()
+        finder = getattr(window, '_tool_catalog_connector_source', None)
+        return finder() if callable(finder) else None
+
+    def _tools_page_on_shown(self):
+        """Shows what is known at once, and lists every tool again on a worker thread (outside services are asked)."""
+        self._tools_page_take_from_disk(load_settings_store().get('globals') or {})
+        self._tools_page_load_switch()
+        self._tools_page_fill()
+        refresh_tool_catalog(self._tools_page_signals.ready.emit, connector_source=self._tools_page_connector_source())
+        self._tools_page_update_count(updating=True)
+
+    def _tools_page_take_from_disk(self, saved_globals: dict):
+        """The page's two settings are saved at once (no Save): the panel's copy and its merge baseline take them
+        from the file, so a later Save neither undoes them nor takes them for a change of its own."""
+        for key in (TOOLS_OFF_KEY, TOOLS_IN_SLASH_MENU_KEY):
+            if key not in saved_globals:
+                continue
+            self.settings_store.setdefault('globals', {})[key] = copy.deepcopy(saved_globals[key])
+            if isinstance(getattr(self, '_settings_globals_baseline', None), dict):
+                self._settings_globals_baseline[key] = copy.deepcopy(saved_globals[key])
+
+    def _tools_page_save(self, updates: dict):
+        self._tools_page_take_from_disk(update_settings_globals(updates).get('globals') or {})
+
+    def _tools_page_switch(self, key: str, on: bool):
+        """One tool on / off, in the settings as they are on disk now."""
+        def change(store):
+            off = [k for k in normalize_tools_off(store['globals'].get(TOOLS_OFF_KEY)) if k != key]
+            store['globals'][TOOLS_OFF_KEY] = off + ([] if on else [key])
+        self._tools_page_take_from_disk(update_settings_store(change).get('globals') or {})
+
+    def _tools_page_off(self) -> list:
+        return normalize_tools_off((self.settings_store.get('globals') or {}).get(TOOLS_OFF_KEY))
+
+    def _tools_page_selected_key(self) -> str:
+        table = getattr(self, 'tools_table', None)
+        rows = table.selectionModel().selectedRows() if table is not None and table.selectionModel() else []
+        item = table.item(rows[0].row(), 0) if rows else None
+        return str(item.data(Qt.ItemDataRole.UserRole) or '') if item is not None else ''
+
+    def _tools_page_fill(self, *_args):
+        table = getattr(self, 'tools_table', None)
+        if table is None:
+            return
+        rows = tool_catalog_cached()
+        keep = self._tools_page_selected_key()
+        off = set(self._tools_page_off())
+        grey = QColor('#8E8E93')
+        self._tools_page_loading = True
+        try:
+            table.setRowCount(0)
+            self._tools_page_by_key = {}
+            own_id = BROCCOLI_SELF_SOURCE_ID
+            for row in sorted(rows or [], key=lambda r: (0 if r.get('builtin') else 1 if r['source_id'] == own_id else 2,
+                                                          r['source'].lower(), r['name'].lower())):
+                self._tools_page_by_key[row['key']] = row
+                index = table.rowCount()
+                table.insertRow(index)
+                name_item = QTableWidgetItem(row['name'])
+                name_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+                                   | Qt.ItemFlag.ItemIsUserCheckable)
+                name_item.setCheckState(Qt.CheckState.Unchecked if row['key'] in off else Qt.CheckState.Checked)
+                name_item.setData(Qt.ItemDataRole.UserRole, row['key'])
+                name_item.setToolTip(row['name'])
+                about = tool_slash_about(dict(row, builtin=True))
+                if row.get('off_elsewhere'):
+                    about = '%s — %s' % (_tr(row['off_elsewhere']), about)
+                cells = [name_item, QTableWidgetItem(row['source']), QTableWidgetItem(about),
+                         QTableWidgetItem(_tr(TOOL_KIND_WORDS.get(row['kind'], 'Changes')))]
+                cells[1].setToolTip(row['source'])
+                cells[2].setToolTip(about)
+                for column, item in enumerate(cells):
+                    if column:
+                        item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+                    if row.get('off_elsewhere'):
+                        item.setForeground(grey)
+                    table.setItem(index, column, item)
+        finally:
+            self._tools_page_loading = False
+        # by their content, measured with the settings table's own cell padding: Tool at most 160, Provided by at
+        # most 90, Kind never cut (one short word: "Reads" / "Changes" / "Deletes" in every language); "What it
+        # does" takes the rest (the whole text is in the hover text and below the table). 2026-12-11: caps of
+        # 150 / 84 / 70 were set before the table had its style, and with its padding Kind read "Cha…".
+        for column, most in ((0, 160), (1, 90), (3, None)):
+            table.resizeColumnToContents(column)
+            if most is not None:
+                table.setColumnWidth(column, min(most, table.columnWidth(column)))
+        self._tools_page_filter()
+        for index in range(table.rowCount()):
+            if keep and str(table.item(index, 0).data(Qt.ItemDataRole.UserRole) or '') == keep:
+                table.selectRow(index)
+                break
+        self._tools_page_update_count()
+        self._tools_page_show_detail()
+
+    def _tools_page_update_count(self, updating: bool = False):
+        label = getattr(self, 'tools_count_label', None)
+        if label is None:
+            return
+        rows = tool_catalog_cached()
+        if rows is None:
+            label.setText(_tr('Listing the tools…'))
+            return
+        off = set(self._tools_page_off())
+        text = _tr('{count} tools · {off} switched off here').format(
+            count=len(rows), off=sum(1 for row in rows if row['key'] in off))
+        label.setText(text + ((' · ' + _tr('Asking the outside services…')) if updating else ''))
+
+    def _tools_page_filter(self, *_args):
+        table = getattr(self, 'tools_table', None)
+        if table is None:
+            return
+        words = self.tools_search_input.text().strip().casefold()
+        for index in range(table.rowCount()):
+            row = self._tools_page_by_key.get(str(table.item(index, 0).data(Qt.ItemDataRole.UserRole) or '')) or {}
+            text = ' '.join(str(row.get(part, '') or '') for part in ('name', 'source', 'description')).casefold()
+            table.setRowHidden(index, bool(words) and words not in text)
+
+    def _tools_page_item_changed(self, item):
+        if self._tools_page_loading or item is None or item.column() != 0:
+            return
+        key = str(item.data(Qt.ItemDataRole.UserRole) or '')
+        if not key:
+            return
+        self._tools_page_switch(key, item.checkState() == Qt.CheckState.Checked)
+        sync_family_tools_off_in_background()        # the other AI apps (MCP) stop / start seeing it
+        self._tools_page_update_count()
+        self._tools_page_show_detail()
+
+    def _tools_page_slash_toggled(self, checked: bool):
+        if self._tools_page_loading:
+            return
+        self._tools_page_save({TOOLS_IN_SLASH_MENU_KEY: bool(checked)})
+
+    def _tools_page_show_detail(self):
+        label = getattr(self, 'tools_detail_label', None)
+        scroller = getattr(self, 'tools_detail_scroll', None)
+        if label is None or scroller is None:
+            return
+        row = self._tools_page_by_key.get(self._tools_page_selected_key())
+        if not row:
+            scroller.hide()
+            label.setText('')
+            return
+        lines = ['%s — %s · %s' % (row['name'], row['source'], _tr(TOOL_KIND_WORDS.get(row['kind'], 'Changes')))]
+        if row.get('off_elsewhere'):
+            lines.append(_tr(row['off_elsewhere']))
+        elif row['key'] in set(self._tools_page_off()):
+            lines.append(_tr('Switched off here'))
+        if row.get('when'):
+            lines.append(_tr(row['when']))
+        lines.append('')
+        lines.append(' '.join(str(row.get('description', '') or '').split()) or '—')
+        properties = (row.get('parameters') or {}).get('properties') or {}
+        required = set((row.get('parameters') or {}).get('required') or [])
+        if isinstance(properties, dict) and properties:
+            lines.append('')
+            lines.append(_tr('What it takes:'))
+            for name, spec in properties.items():
+                spec = spec if isinstance(spec, dict) else {}
+                kind = str(spec.get('type', '') or '')
+                kind = kind if isinstance(spec.get('type'), str) else '/'.join(map(str, spec.get('type') or []))
+                head = '• %s%s%s' % (name, (' (%s)' % kind) if kind else '', ' *' if name in required else '')
+                about = ' '.join(str(spec.get('description', '') or '').split())
+                lines.append(head + ((' — ' + about) if about else ''))
+            if required:
+                lines.append(_tr('* needed'))
+        label.setText('\n'.join(lines))
+        scroller.show()
+        scroller.verticalScrollBar().setValue(0)
+        scroller.fit()
+
+    def _build_profiles_page(self) -> QWidget:
+        page = SettingsShownPage()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+        caption = ('font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; '
+                   'font-size: 11px; color: #8E8E93;')
+        self._profiles_testing = set()
+        self._profiles_form_name = ''
+        self._profiles_page_loading = False
+        self._profiles_test_signals = ProfileTestSignals(self)
+        self._profiles_test_signals.tested.connect(self._profiles_page_on_tested)
+        self._profiles_test_signals.finished.connect(self._profiles_page_on_round_done)
+        self._profiles_age_timer = QTimer(self)
+        self._profiles_age_timer.setInterval(30000)     # "3 min ago" keeps up while the page is open
+        self._profiles_age_timer.timeout.connect(self._profiles_page_tick)
+
+        self.profiles_table = QTableWidget(0, 3, self)
+        self.profiles_table.setShowGrid(False)
+        self.profiles_table.setHorizontalHeaderLabels([_tr('Profile'), _tr('Model'), _tr('Status')])
+        header = self.profiles_table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self.profiles_table.setColumnWidth(0, 140)
+        self.profiles_table.setColumnWidth(1, 120)
+        self.profiles_table.verticalHeader().setVisible(False)
+        self.profiles_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.profiles_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.profiles_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.profiles_table.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.profiles_table.setMinimumHeight(160)
+        self.profiles_table.itemSelectionChanged.connect(self._profiles_page_selection_changed)
+
+        # the picked profile: the fields of General › Add & manage profiles
+        self.profiles_name_input = QLineEdit(self)
+        self.profiles_name_input.setPlaceholderText(_tr('Profile name'))
+        self.profiles_endpoint_input = QLineEdit(self)
+        self.profiles_endpoint_input.setPlaceholderText('https://api.openai.com')
+        self.profiles_v1_checkbox = QCheckBox(_tr('Append /v1'), self)
+        self.profiles_key_input = QLineEdit(self)
+        self.profiles_key_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self.profiles_key_input.setPlaceholderText(_tr('API Key'))
+        self.profiles_model_input = QLineEdit(self)
+        self.profiles_model_input.setPlaceholderText(_tr('Model'))
+        self.profiles_timeout_input = QLineEdit(self)
+        self.profiles_timeout_input.setPlaceholderText(str(MODEL_TIMEOUT_DEFAULT_SECONDS))
+        self._profiles_line_edits = {'name': self.profiles_name_input, 'endpoint': self.profiles_endpoint_input,
+                                     'api_key': self.profiles_key_input, 'model': self.profiles_model_input,
+                                     'timeout': self.profiles_timeout_input}
+        for field, line_edit in self._profiles_line_edits.items():
+            line_edit.setFixedHeight(22)
+            line_edit.editingFinished.connect(lambda field=field: self._profiles_page_field_done(field))
+        self.profiles_v1_checkbox.toggled.connect(lambda _checked=False: self._profiles_page_field_done('append_v1'))
+        endpoint_row = QWidget()
+        endpoint_row_layout = QHBoxLayout(endpoint_row)
+        endpoint_row_layout.setContentsMargins(0, 0, 0, 0)
+        endpoint_row_layout.setSpacing(6)
+        endpoint_row_layout.addWidget(self.profiles_endpoint_input, 1)
+        endpoint_row_layout.addWidget(self.profiles_v1_checkbox)
+        form = QFormLayout()
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form.addRow(_tr('Profile name'), self.profiles_name_input)
+        form.addRow(_tr('Endpoint'), endpoint_row)
+        form.addRow(_tr('API Key'), self.profiles_key_input)
+        form.addRow(_tr('Model'), self.profiles_model_input)
+        form.addRow(_tr('Timeout (sec)'), self.profiles_timeout_input)
+
+        self.profiles_test_button = MacNormalButton(_tr('Test'), self)
+        self.profiles_test_all_button = MacNormalButton(_tr('Test all'), self)
+        self.profiles_new_button = MacNormalButton(_tr('New'), self)
+        self.profiles_duplicate_button = MacNormalButton(_tr('Duplicate'), self)
+        self.profiles_delete_button = MacNormalButton(_tr('Delete'), self)
+        self.profiles_test_button.clicked.connect(lambda _checked=False: self._profiles_page_test(all_of_them=False))
+        self.profiles_test_all_button.clicked.connect(lambda _checked=False: self._profiles_page_test(all_of_them=True))
+        self.profiles_new_button.clicked.connect(lambda _checked=False: self._profiles_page_new())
+        self.profiles_duplicate_button.clicked.connect(lambda _checked=False: self._profiles_page_duplicate())
+        self.profiles_delete_button.clicked.connect(lambda _checked=False: self._profiles_page_delete())
+        actions = QWidget()
+        actions_layout = QHBoxLayout(actions)
+        actions_layout.setContentsMargins(0, 0, 0, 0)
+        actions_layout.setSpacing(4)
+        for button in (self.profiles_test_button, self.profiles_test_all_button, self.profiles_new_button,
+                       self.profiles_duplicate_button, self.profiles_delete_button):
+            actions_layout.addWidget(button)
+        actions_layout.addStretch(1)
+        note = QLabel(_tr(
+            'Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or '
+            'sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at '
+            'once, and a new name follows the profile wherever it is picked.'), self)
+        note.setWordWrap(True)
+        note.setStyleSheet(caption)
+        layout.addWidget(self.profiles_table, 1)
+        layout.addLayout(form)
+        layout.addWidget(actions)
+        layout.addWidget(note)
+        page.shown.connect(self._profiles_page_on_shown)
+        self._profiles_page_refresh()
+        return page
+
+    def _profiles_page_on_shown(self):
+        self._profiles_page_refresh()
+        self._profiles_age_timer.start()
+
+    def _profiles_page_tick(self):
+        table = getattr(self, 'profiles_table', None)
+        if table is None or not table.isVisible():
+            self._profiles_age_timer.stop()
+            return
+        self._profiles_page_show_tests()
+
+    def _profiles_page_row_name(self, row: int) -> str:
+        item = self.profiles_table.item(row, 0)
+        return str(item.data(Qt.ItemDataRole.UserRole) or '') if item is not None else ''
+
+    def _profiles_page_selected_names(self) -> list:
+        table = getattr(self, 'profiles_table', None)
+        if table is None or table.selectionModel() is None:
+            return []
+        rows = sorted({index.row() for index in table.selectionModel().selectedRows()})
+        return [name for name in (self._profiles_page_row_name(row) for row in rows) if name]
+
+    def _profiles_page_refresh(self, *_args, keep=None):
+        """The table from Settings' copy of the profiles (what is saved), the picked rows kept (or `keep`)."""
+        table = getattr(self, 'profiles_table', None)
+        if table is None:
+            return
+        keep = list(self._profiles_page_selected_names() if keep is None else keep)
+        if not keep and table.rowCount() == 0:
+            keep = [str(self.settings_store.get('active_profile', '') or '')]   # the first time: the one in use
+        tests = load_profile_tests()
+        flags = PyQt6.QtCore.QItemSelectionModel.SelectionFlag
+        self._profiles_page_loading = True
+        try:
+            table.setRowCount(0)
+            for profile in self._profiles_sorted_by_name():
+                row = table.rowCount()
+                table.insertRow(row)
+                name = str(profile.get('name', '') or '')
+                model = str(profile.get('model', '') or '')
+                name_item = QTableWidgetItem(name)
+                name_item.setData(Qt.ItemDataRole.UserRole, name)
+                name_item.setToolTip(f'{name}\n{normalize_endpoint_value(str(profile.get("endpoint", "") or ""))}')
+                model_item = QTableWidgetItem(model)
+                model_item.setToolTip(model)
+                table.setItem(row, 0, name_item)
+                table.setItem(row, 1, model_item)
+                table.setItem(row, 2, QTableWidgetItem(''))
+                self._profiles_page_show_status(row, profile, tests)
+            self._profiles_page_fit_columns()
+            current = None
+            for row in range(table.rowCount()):
+                if self._profiles_page_row_name(row) in keep:
+                    index = table.model().index(row, 0)
+                    table.selectionModel().select(index, flags.Select | flags.Rows)
+                    if current is None:
+                        current = index
+            if current is not None:
+                table.selectionModel().setCurrentIndex(current, flags.NoUpdate)
+                table.scrollTo(current)
+        finally:
+            self._profiles_page_loading = False
+        self._profiles_page_selection_changed()
+
+    def _profiles_page_fit_columns(self):
+        """Profile and Model only as wide as their longest entry (at most 140 / 90): Status, the point of this page,
+        gets the rest. What does not fit ends in …; the whole text is in the hover. (The table's own measure: it
+        knows the stylesheet's font and the cells' padding; the widget's font() does not.)"""
+        table = self.profiles_table
+        table.ensurePolished()
+        header = table.horizontalHeader()
+        for column, widest in ((0, 140), (1, 90)):
+            need = max(table.sizeHintForColumn(column), header.sectionSizeHint(column))
+            table.setColumnWidth(column, max(72, min(widest, need + 2)))
+
+    def _profiles_page_show_status(self, row: int, profile: dict, tests: dict):
+        item = self.profiles_table.item(row, 2)
+        if item is None:
+            return
+        if str(profile.get('name', '') or '') in self._profiles_testing:
+            item.setText(_tr('Testing…'))
+            item.setToolTip('')
+            return
+        record = profile_test_for(profile, tests)
+        item.setText(profile_test_status_text(record))
+        item.setToolTip(profile_test_hover_text(record))
+
+    def _profiles_page_show_tests(self):
+        """Only the Status column again (a test ended, a tool tested, time passed)."""
+        table = getattr(self, 'profiles_table', None)
+        if table is None:
+            return
+        tests = load_profile_tests()
+        for row in range(table.rowCount()):
+            profile = self.get_profile_by_name(self._profiles_page_row_name(row))
+            if profile is not None:
+                self._profiles_page_show_status(row, profile, tests)
+
+    def _profiles_page_selection_changed(self):
+        if self._profiles_page_loading:
+            return
+        names = self._profiles_page_selected_names()
+        self._profiles_page_load_form(self.get_profile_by_name(names[0]) if len(names) == 1 else None)
+        self._profiles_page_sync_buttons()
+
+    def _profiles_page_load_form(self, profile):
+        """The picked profile's fields (empty and greyed when none or several are picked)."""
+        self._profiles_page_loading = True
+        try:
+            self._profiles_form_name = str((profile or {}).get('name', '') or '')
+            values = {'name': self._profiles_form_name,
+                      'endpoint': str((profile or {}).get('endpoint', '') or ''),
+                      'api_key': str((profile or {}).get('api_key', '') or ''),
+                      'model': str((profile or {}).get('model', '') or ''),
+                      'timeout': str((profile or {}).get('timeout', '') or '')}
+            for field, line_edit in self._profiles_line_edits.items():
+                line_edit.setText(values[field])
+                line_edit.setCursorPosition(0)
+                line_edit.setEnabled(profile is not None)
+            self.profiles_v1_checkbox.setChecked(bool((profile or {}).get('append_v1', True)))
+            self.profiles_v1_checkbox.setEnabled(profile is not None)
+        finally:
+            self._profiles_page_loading = False
+
+    def _profiles_page_sync_buttons(self):
+        names = self._profiles_page_selected_names()
+        testing = bool(self._profiles_testing)
+        total = len(self.settings_store.get('profiles') or [])
+        self.profiles_test_button.setEnabled(bool(names) and not testing)
+        self.profiles_test_all_button.setEnabled(total > 0 and not testing)
+        self.profiles_duplicate_button.setEnabled(len(names) == 1)
+        self.profiles_delete_button.setEnabled(bool(names) and len(names) < total)
+
+    def _profiles_page_commit_form(self):
+        """What is typed into a field that still has the cursor counts before a button acts."""
+        for field in self._profiles_line_edits:
+            self._profiles_page_field_done(field)
+
+    def _profiles_page_field_done(self, field: str):
+        if self._profiles_page_loading or not self._profiles_form_name:
+            return
+        name = self._profiles_form_name
+        profile = self.get_profile_by_name(name)
+        if profile is None:
+            return
+        title = _tr('Invalid settings')
+        if field == 'name':
+            new_name = ' '.join(self.profiles_name_input.text().split())
+            if new_name == name:
+                return
+            problem = (_tr('A profile needs a name.') if not new_name else
+                       _tr('Another profile already has this name.') if self.get_profile_by_name(new_name) else '')
+            if problem:
+                self._profiles_page_load_form(profile)
+                show_broccoli_message(self, title, problem)
+                return
+            self._profiles_page_rename(name, new_name)
+            return
+        if field == 'append_v1':
+            value = bool(self.profiles_v1_checkbox.isChecked())
+        else:
+            text = self._profiles_line_edits[field].text().strip()
+            problem = ''
+            if field == 'endpoint':
+                value = normalize_endpoint_value(text)
+                problem = '' if value else _tr('Endpoint is required.')
+            elif field == 'model':
+                value = text
+                problem = '' if value else _tr('Model is required.')
+            elif field == 'timeout':
+                value = text or str(MODEL_TIMEOUT_DEFAULT_SECONDS)
+                try:
+                    problem = '' if int(value) > 0 else _tr('Timeout must be positive.')
+                    value = str(int(value))
+                except ValueError:
+                    problem = _tr('Timeout must be an integer.')
+            else:
+                value = text
+            if problem:
+                self._profiles_page_load_form(profile)
+                show_broccoli_message(self, title, problem)
+                return
+        if value == profile.get(field):
+            return
+        self._profiles_page_save_fields(name, {field: value})
+
+    def _profiles_page_save_fields(self, name: str, fields: dict):
+        """One profile's fields changed: on disk (only these fields, on the file as it is now), in Settings' copy,
+        in the General form when it shows this profile, and in its row."""
+        found = {}
+
+        def change(store):
+            for index, profile in enumerate(store['profiles']):
+                if profile.get('name') == name:
+                    store['profiles'][index] = found['profile'] = normalize_profile_entry(dict(profile, **fields), name)
+                    break
+            else:
+                mine = self.get_profile_by_name(name)      # gone from the file meanwhile: Settings' copy, changed
+                if mine is None:
+                    return
+                store['profiles'].append(normalize_profile_entry(dict(mine, **fields), name))
+                found['profile'] = store['profiles'][-1]
+            found['active'] = store.get('active_profile') == name
+            found['globals'] = copy.deepcopy(store.get('globals') or {})
+        update_settings_store(change)
+        for index, profile in enumerate(self.settings_store['profiles']):
+            if profile.get('name') == name:
+                self.settings_store['profiles'][index] = normalize_profile_entry(dict(profile, **fields), name)
+        if found.get('active'):
+            sync_profile_to_legacy_files(found['profile'], found['globals'])
+        if found.get('profile') and {'endpoint', 'model', 'append_v1'} & set(fields):
+            ensure_reasoning_probe_async(found['profile'])
+        self._profiles_page_follow_form(name, fields)
+        self._profiles_page_refresh()
+
+    def _profiles_page_follow_form(self, name: str, fields: dict):
+        """The General form shows this profile: the changed fields there too, and in what Save compares against
+        (so they neither turn Save red nor get written back over by an old value)."""
+        if str(self.profile_selector.currentData() or '') != name:
+            return
+        widgets = {'endpoint': self.endpoint_input, 'api_key': self.api_key_input, 'model': self.model_input,
+                   'timeout': self.timeout_input}
+        baseline = self._baseline_snapshot.get('profile') if isinstance(self._baseline_snapshot, dict) else None
+        was = self._updating_form
+        self._updating_form = True
+        try:
+            for field, value in fields.items():
+                if field == 'append_v1':
+                    self.endpoint_v1_checkbox.setChecked(bool(value))
+                    if isinstance(baseline, dict):
+                        baseline['append_v1'] = self.endpoint_v1_checkbox.isChecked()
+                elif field in widgets:
+                    widgets[field].setText(str(value))
+                    if isinstance(baseline, dict):
+                        baseline[field] = widgets[field].text().strip()
+            if {'endpoint', 'model', 'append_v1'} & set(fields):
+                self._refresh_reasoning_probe_controls()
+        finally:
+            self._updating_form = was
+        self._mark_dirty_if_needed()
+
+    def _profiles_page_relist(self, follow):
+        """Profiles were added, renamed (follow: old → new) or deleted (→ ''): every other dropdown of Settings
+        lists them as they are now and keeps what is picked in it — unsaved picks too; the General form follows."""
+        was_dirty = bool(getattr(self, '_dirty', False))
+        snapshot = self._snapshot_form_state()
+        shown = follow_profile_names_in_globals(copy.deepcopy(snapshot.get('globals') or {}), follow)
+        view = copy.deepcopy(self.settings_store.get('globals') or {})
+        for key in ('embedding_profile', 'specialized_profiles', 'specialized_profile_candidates', 'browser_use_profile',
+                    'background_vision_profile_names', 'guest_model_profile'):
+            if key in shown:
+                view[key] = shown[key]
+        form_name = str(self.profile_selector.currentData() or '')
+        followed = str(follow(form_name) or '') if form_name else ''
+        stored = self.settings_store.get('globals')
+        self.settings_store['globals'] = view
+        try:
+            self.refresh_profile_selector(followed or None)
+            combo = getattr(self, 'guest_profile_combo', None)
+            if combo is not None:
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItem(_tr('The active profile'), '')
+                for profile in self.settings_store.get('profiles') or []:
+                    if str(profile.get('name', '') or ''):
+                        combo.addItem(profile['name'], profile['name'])
+                index = combo.findData(str(view.get('guest_model_profile', '') or ''))
+                combo.setCurrentIndex(index if index >= 0 else 0)
+                combo.blockSignals(False)
+        finally:
+            self.settings_store['globals'] = stored
+        if isinstance(getattr(self, '_model_location_rules', None), dict):
+            follow_profile_names_in_globals({'model_location_rules': self._model_location_rules}, follow)
+            if getattr(self, 'model_location_tree', None) is not None:
+                self._model_location_refresh_tree()
+        if form_name and followed != form_name:
+            if followed:                              # renamed: the form keeps its edits, under the new name
+                was = self._updating_form
+                self._updating_form = True
+                try:
+                    if self.profile_name_input.text().strip() == form_name:
+                        self.profile_name_input.setText(followed)
+                finally:
+                    self._updating_form = was
+            else:                                     # deleted: the form shows the profile in use now
+                self.load_profile_into_form(str(self.profile_selector.currentData() or ''))
+        if was_dirty and isinstance(self._baseline_snapshot, dict):
+            follow_profile_names_in_globals(self._baseline_snapshot.get('globals'), follow)
+            baseline_profile = self._baseline_snapshot.get('profile')
+            if isinstance(baseline_profile, dict) and followed and form_name and followed != form_name:
+                for key in ('selected_profile', 'profile_name'):
+                    if baseline_profile.get(key) == form_name:
+                        baseline_profile[key] = followed
+            self._mark_dirty_if_needed()
+        else:
+            self._capture_baseline()
+
+    def _profiles_page_add(self, profile: dict, focus_name: bool = False):
+        clash = {}
+
+        def change(store):
+            if any(item.get('name') == profile['name'] for item in store['profiles']):
+                clash['yes'] = True
+                return
+            store['profiles'].append(copy.deepcopy(profile))
+        update_settings_store(change)
+        if clash:
+            show_broccoli_message(self, _tr('Invalid settings'), _tr('Another profile already has this name.'))
+            return
+        self.settings_store['profiles'].append(copy.deepcopy(profile))
+        self._profiles_page_relist(lambda name: name)
+        self._profiles_page_refresh(keep=[profile['name']])
+        if focus_name:
+            self.profiles_name_input.setFocus(Qt.FocusReason.OtherFocusReason)
+            self.profiles_name_input.selectAll()
+
+    def _profiles_page_new(self):
+        self._profiles_page_commit_form()
+        names = {str(profile.get('name', '') or '') for profile in self.settings_store['profiles']}
+        number = len(names) + 1
+        while f'Profile {number}' in names:
+            number += 1
+        name = f'Profile {number}'      # (data, like the General form's new profile: not translated)
+        self._profiles_page_add(normalize_profile_entry({'name': name}, name), focus_name=True)
+
+    def _profiles_page_duplicate(self):
+        self._profiles_page_commit_form()
+        picked = self._profiles_page_selected_names()
+        source = self.get_profile_by_name(picked[0]) if len(picked) == 1 else None
+        if source is None:
+            return
+        names = {str(profile.get('name', '') or '') for profile in self.settings_store['profiles']}
+        number = 2
+        while f'{source["name"]} {number}' in names:
+            number += 1
+        name = f'{source["name"]} {number}'
+        self._profiles_page_add(normalize_profile_entry(dict(source, name=name), name), focus_name=True)
+
+    def _profiles_page_rename(self, old: str, new: str):
+        def follow(name):
+            return new if name == old else name
+        result = {}
+
+        def change(store):
+            if any(profile.get('name') == new for profile in store['profiles']):
+                result['clash'] = True
+                return
+            for profile in store['profiles']:
+                if profile.get('name') == old:
+                    profile['name'] = new
+            if store.get('active_profile') == old:
+                store['active_profile'] = new
+                result['active'] = next((p for p in store['profiles'] if p.get('name') == new), None)
+            follow_profile_names_in_globals(store.setdefault('globals', {}), follow)
+            result['globals'] = copy.deepcopy(store['globals'])
+        update_settings_store(change)
+        if result.get('clash'):
+            self._profiles_page_load_form(self.get_profile_by_name(old))
+            show_broccoli_message(self, _tr('Invalid settings'), _tr('Another profile already has this name.'))
+            return
+        for profile in self.settings_store['profiles']:
+            if profile.get('name') == old:
+                profile['name'] = new
+        if self.settings_store.get('active_profile') == old:
+            self.settings_store['active_profile'] = new
+        follow_profile_names_in_globals(self.settings_store.setdefault('globals', {}), follow)
+        follow_profile_names_in_globals(getattr(self, '_settings_globals_baseline', None), follow)
+        # conversations read the old name through the table; groups change now (as a rename in Save did)
+        record_profile_rename(old, new)
+        rename_profile_in_group_model_roles(old, new)
+
+        def move_test(kept):
+            if old in kept:
+                kept[new] = dict(kept.pop(old), name=new)
+        change_profile_tests(move_test)
+        if result.get('active'):
+            sync_profile_to_legacy_files(result['active'], result['globals'])
+        self._profiles_form_name = new
+        self._profiles_page_relist(follow)
+        self._profiles_page_refresh(keep=[new])
+        window = self.window()
+        if hasattr(window, 'apply_background_vision_settings'):
+            window.apply_background_vision_settings()
+
+    def _profiles_page_delete(self):
+        self._profiles_page_commit_form()
+        names = self._profiles_page_selected_names()
+        if not names or len(names) >= len(self.settings_store['profiles']):
+            return
+        listed = ', '.join(f'“{name}”' for name in names[:6]) + (' …' if len(names) > 6 else '')
+        if ask_broccoli_message(self, _tr('Delete profiles'), _tr(
+                'Delete {names}? Where a setting picks them, its next choice is used instead.').format(names=listed),
+                [_tr('Delete'), _tr('Cancel')], default_button_text=_tr('Cancel')) != _tr('Delete'):
+            return
+        gone = set(names)
+
+        def follow(name):
+            return '' if name in gone else name
+        result = {}
+
+        def change(store):
+            kept = [profile for profile in store['profiles'] if profile.get('name') not in gone]
+            if not kept:
+                result['last'] = True
+                return
+            store['profiles'] = kept
+            if store.get('active_profile') in gone:
+                store['active_profile'] = kept[0]['name']
+                result['active'] = kept[0]
+            follow_profile_names_in_globals(store.setdefault('globals', {}), follow)
+            result['globals'] = copy.deepcopy(store['globals'])
+        update_settings_store(change)
+        if result.get('last'):
+            show_broccoli_message(self, _tr('Delete profiles'), _tr('At least one profile has to stay.'))
+            return
+        self.settings_store['profiles'] = [p for p in self.settings_store['profiles'] if p.get('name') not in gone]
+        if self.settings_store.get('active_profile') in gone:
+            self.settings_store['active_profile'] = self.settings_store['profiles'][0]['name']
+        follow_profile_names_in_globals(self.settings_store.setdefault('globals', {}), follow)
+        follow_profile_names_in_globals(getattr(self, '_settings_globals_baseline', None), follow)
+        change_profile_tests(lambda kept: [kept.pop(name, None) for name in gone])
+        if result.get('active'):
+            sync_profile_to_legacy_files(result['active'], result['globals'])
+        self._profiles_page_relist(follow)
+        self._profiles_page_refresh(keep=[])
+        window = self.window()
+        if hasattr(window, 'apply_background_vision_settings'):
+            window.apply_background_vision_settings()
+
+    def _profiles_page_test(self, all_of_them: bool):
+        if self._profiles_testing:
+            return
+        self._profiles_page_commit_form()
+        if all_of_them:
+            names = [self._profiles_page_row_name(row) for row in range(self.profiles_table.rowCount())]
+        else:
+            names = self._profiles_page_selected_names()
+        profiles = [copy.deepcopy(profile) for profile in (self.get_profile_by_name(name) for name in names) if profile]
+        if not profiles:
+            return
+        self._profiles_testing = {profile['name'] for profile in profiles}
+        self._profiles_page_show_tests()
+        self._profiles_page_sync_buttons()
+        store = copy.deepcopy(self.settings_store)
+        signals = self._profiles_test_signals
+
+        def run():
+            try:
+                test_model_profiles(profiles, store, on_done=signals.tested.emit)
+            except Exception:
+                logging.exception('Testing the profiles failed.')
+            finally:
+                signals.finished.emit()
+        threading.Thread(target=run, daemon=True, name='profile-tests').start()
+
+    def _profiles_page_on_tested(self, record):
+        if not isinstance(record, dict):
+            return
+        name = str(record.get('name', '') or '')
+        self._profiles_testing.discard(name)
+        if self.get_profile_by_name(name) is not None:     # (renamed or deleted meanwhile: nothing to keep)
+            save_profile_tests([record])
+        self._profiles_page_show_tests()
+
+    def _profiles_page_on_round_done(self):
+        self._profiles_testing.clear()
+        self._profiles_page_show_tests()
+        self._profiles_page_sync_buttons()
+
     def _build_local_models_page(self) -> QWidget:
         page = SettingsShownPage()
         layout = QVBoxLayout(page)
@@ -169271,22 +172491,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                 self, _tr('Local models'), question.format(name=str(entry.get('name') or model_id)),
                 [cancel, delete], default_button_text=cancel, escape_button_text=cancel) != delete:
             return
-        if entry.get('kind') == 'chat':
-            try:
-                local_chat_server().stop()      # it may hold this very model: its memory is given back
-            except Exception:
-                logging.exception('Stopping the chat process before a delete failed.')
-        else:
-            local_speech_engine().unload(model_id)
-        # a model that is not a preset leaves the table with its files: a profile pointing at nothing
-        # would stay behind — it goes too (a preset's stays: Download brings the model back).
-        # (Its profiles are looked up before the files go: afterwards nothing says what the model was.)
-        names = []
-        if not preset:
-            state_now = local_models.load_state(LOCAL_MODELS_STATE_PATH)
-            names = [str(profile.get('name', '') or '') for profile in self.settings_store.get('profiles') or []
-                     if local_model_profile_id(profile, state_now) == model_id]
-        store.delete(model_id)
+        names = local_model_delete(model_id, entry, self.settings_store.get('profiles'))
         if names:
             self._remove_profiles_named(set(names))
         self._fill_local_models_table()
@@ -171240,11 +174445,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         if not action:
             return
         if action == 'delete' and rule.get('provenance') != cu_experience.PROVENANCE_BUILTIN:
-            store['rules'] = [
-                item for item in store.get('rules') or []
-                if str(item.get('id')) != rule_id
-            ]
-            cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
+            cu_experience_delete_rule(store, rule_id)
             self._experience_rules_refresh()
             return
         if action == 'restore':
@@ -171252,50 +174453,14 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                 cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
             self._experience_rules_refresh()
             return
-        fields = dialog.edited_fields()
-        rule['name'] = fields['name']
-        rule['applies_to'] = {
-            'app': fields['app'],
-            'task_shape': str((rule.get('applies_to') or {}).get('task_shape', 'any') or 'any'),
-        }
-        rule['steps_nl'] = fields['steps_nl']
-        rule['rule_nl'] = fields['rule_nl']
-        rule['enabled'] = fields['enabled']
-        rule['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
-        compiled = rule.setdefault('compiled', {})
-        new_hash = cu_experience.nl_hash(rule)
-        if str(compiled.get('nl_hash', '') or '') != new_hash:
-            # Natural language changed: the operational form must be regenerated
-            # by the background compiler before the rule becomes active again.
-            compiled['status'] = cu_experience.STATUS_COMPILING
-            compiled['error'] = ''
-            cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
-            self._experience_rules_refresh()
+        again = cu_experience_edit_rule(store, rule, dialog.edited_fields())
+        self._experience_rules_refresh()
+        if again:
             self._experience_compile_rule(rule_id)
-        else:
-            cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
-            self._experience_rules_refresh()
 
     def _experience_add_rule(self):
         store = cu_experience.load_store(BROCCOLI_APP_DATA_DIR)
-        rule_id = f'user-{int(time.time() * 1000)}'
-        rule = {
-            'id': rule_id,
-            'name': 'New experience rule',
-            'provenance': cu_experience.PROVENANCE_USER,
-            'enabled': True,
-            'applies_to': {'app': 'any', 'task_shape': 'any'},
-            'steps_nl': '',
-            'rule_nl': '',
-            'compiled': {
-                'kind': '', 'payload': {}, 'nl_hash': '', 'compiled_at': '',
-                'status': cu_experience.STATUS_PENDING, 'error': '',
-            },
-            'evidence': 'Created manually',
-            'created_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-            'updated_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-        }
-        store.setdefault('rules', []).append(rule)
+        store.setdefault('rules', []).append(cu_experience_new_rule())
         cu_experience.save_store(BROCCOLI_APP_DATA_DIR, store)
         self._experience_rules_refresh()
         try:
@@ -173549,6 +176714,10 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         models_page_3 = self._build_model_location_page()
         self.models_pages = QStackedWidget(self)
         for page, title, hint in (
+            # 2026-12-10: every profile in one table, each one tested on request (before the old first page)
+            (self._build_profiles_page(), _tr('Profiles'),
+             _tr('Every model profile in one place: test whether each still works from this Mac, and change, copy '
+                 'or delete them.')),
             (models_page_1, _tr('Model roles'),
              _tr('Which profile handles chat, planning, embeddings and each specialized step.')),
             (models_page_2, _tr('Model quality profile'),
@@ -173840,6 +177009,9 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
              _tr('Reusable prompts you can insert; {text} stands for what you type.')),
             (skills_page, _tr('Skills'),
              _tr('Reusable instructions the agent can run as a step; each needs a name and a description.')),
+            # every tool, a switch each (2026-12-10, style book 5.7.21)
+            (self._build_tools_page(), _tr('Tools'),
+             _tr('Every tool the models can use: switch one off, or show them in the "/" list.')),
         ):
             self.prompt_pages.addWidget(self._register_settings_page(4, page, title, hint))
         self.prompt_prev_button = glass_button(MacNormalButton('‹', self))   # page turns: glass (the rest stay grey)
@@ -173848,7 +177020,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.prompt_next_button.setFixedWidth(44)
         self.prompt_prev_button.clicked.connect(lambda: self._turn_settings_page(4, -1))
         self.prompt_next_button.clicked.connect(lambda: self._turn_settings_page(4, 1))
-        self.prompt_page_label = SettingsPageJumpLabel('1 / 2 ▾', self)
+        self.prompt_page_label = SettingsPageJumpLabel('1 / 3 ▾', self)
         self.prompt_page_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.prompt_page_label.clicked.connect(
             lambda: self._show_settings_page_menu(4, self.prompt_page_label)
@@ -185195,6 +188367,109 @@ def broccoli_companion_dock_rect(window, main_window, avoid_rect=None):
     return QRect(int(x), int(y), int(w), int(h)), main_target
 
 
+def companion_window_up_for_system(widget) -> bool:
+    """Is this window (the Editor, the Reader) really up — for the Mac, not only for Qt?
+    2026-12-10, Ryan's meeting-minutes conversation: 「它打不开编辑器啊」. Qt had the Editor up (every question
+    told the model it was OPEN) while the system had its window on no Space and drew nothing; each "Open in
+    Editor" only brought it "to the front", which does nothing for a window the system does not show — it never
+    came back. False = Qt says up and the system shows it nowhere (close_lost_companion_window, then open as
+    always). In the Dock (minimised) or the whole app hidden (⌘H) counts as up: the system shows it the moment
+    it is brought back. Where the system cannot be asked (not a Mac screen), Qt's answer stands."""
+    if widget is None or not widget.isVisible():
+        return False
+    if NSApp is None or QGuiApplication.platformName().lower() != 'cocoa':
+        return True
+    try:
+        if bool(NSApp.isHidden()):
+            return True
+        ns_window = _broccoli_own_ns_window(widget)
+        if ns_window is None or bool(ns_window.isMiniaturized()):
+            return True
+        if not bool(ns_window.isVisible()):
+            return False
+        return not app_desktop.on_no_space(ns_window)
+    except Exception:
+        return True
+
+
+def close_lost_companion_window(widget, label='window'):
+    """A companion window up for Qt and shown nowhere by the system (companion_window_up_for_system): closed for
+    real — its slides stopped first, so a slide-out ending later cannot hide it again — so that the usual opening
+    that follows docks it beside the main window and shows it where you are. Written to the log."""
+    logging.warning('%s: open for Broccoli, but the system did not show its window anywhere — closed and opened again', label)
+    for name in ('_open_anim', '_close_anim', '_dock_anim'):
+        anim = getattr(widget, name, None)
+        if anim is not None:
+            try:
+                anim.stop()
+            except Exception:
+                pass
+            setattr(widget, name, None)
+    widget.hide()
+    widget.setWindowOpacity(1.0)
+    QTimer.singleShot(400, lambda: _put_lost_companion_on_space_looked_at(widget, label))
+
+
+_COMPANION_SPACES_API = {}
+
+
+def _companion_spaces_api():
+    """The system's Space functions the last resort below needs (as Raspberry's raspberry_ui._spaces_api)."""
+    if not _COMPANION_SPACES_API:
+        _COMPANION_SPACES_API['ok'] = False
+        try:
+            from Foundation import NSBundle
+            objc.loadBundleFunctions(NSBundle.bundleWithPath_('/System/Library/Frameworks/CoreGraphics.framework'),
+                                     _COMPANION_SPACES_API, [('CGSMainConnectionID', b'i'), ('CGSCopyManagedDisplaySpaces', b'@i')])
+            objc.loadBundleFunctions(NSBundle.bundleWithPath_('/System/Library/Frameworks/ColorSync.framework'),
+                                     _COMPANION_SPACES_API, [('CGDisplayCreateUUIDFromDisplayID', b'@I')])
+            _COMPANION_SPACES_API['ok'] = True
+        except Exception:
+            logging.exception('The Spaces functions could not be loaded')
+    return _COMPANION_SPACES_API if _COMPANION_SPACES_API.get('ok') else None
+
+
+def _space_looked_at_for(ns_window):
+    """The Space being looked at on the screen this window is on; None when not known."""
+    api = _companion_spaces_api()
+    if api is None or ns_window is None:
+        return None
+    try:
+        displays = list(api['CGSCopyManagedDisplaySpaces'](api['CGSMainConnectionID']()) or [])
+        entry = displays[0] if len(displays) == 1 else None      # one entry: "Displays have separate Spaces" off
+        if entry is None:
+            import CoreFoundation
+            screen = ns_window.screen() or AppKit.NSScreen.mainScreen()
+            uuid = api['CGDisplayCreateUUIDFromDisplayID'](int(screen.deviceDescription()['NSScreenNumber']))
+            name = str(CoreFoundation.CFUUIDCreateString(None, uuid)) if uuid is not None else ''
+            entry = next((d for d in displays if str(d.get('Display Identifier')) == name), None)
+        return int(entry['Current Space']['ManagedSpaceID']) if entry is not None else None
+    except Exception:
+        return None
+
+
+def _put_lost_companion_on_space_looked_at(widget, label):
+    """After close_lost_companion_window's reopening: a window the system had taken off every Space can stay on
+    none when it is simply shown again — up for every program and drawn nowhere (Raspberry's launcher, 2026-12-03;
+    the same here on the real Editor). The last resort, only then: the system's own call puts it on the Space being
+    looked at (app_desktop.put_on_spaces). Written to the log either way."""
+    try:
+        if widget is None or not widget.isVisible():
+            return
+        ns_window = _broccoli_own_ns_window(widget)
+        if ns_window is None or not bool(ns_window.isVisible()) or not app_desktop.on_no_space(ns_window):
+            return
+        space = _space_looked_at_for(ns_window)
+        if space is not None and app_desktop.put_on_spaces(ns_window, [space]) \
+                and space in (app_desktop.window_spaces(ns_window) or []):
+            logging.warning('%s: still on no Space after opening again — put on the Space being looked at (%s)', label, space)
+        else:
+            logging.error('%s: still on no Space after opening again, and it could not be put on the Space being looked at (%s)',
+                          label, space)
+    except Exception:
+        logging.exception('%s: putting it on the Space being looked at failed', label)
+
+
 class EditorWindow(QWidget):
     """Companion editor window docked left of the main window. Top-level (parent=None)."""
 
@@ -186396,6 +189671,8 @@ class EditorWindow(QWidget):
         target = first_new or first_valid
         if target:
             self.session.select_file(target)
+        if self.isVisible() and not companion_window_up_for_system(self):
+            close_lost_companion_window(self, 'Editor')     # "open" for Qt only: open it for real below
         if self.isVisible():
             self.bring_to_front()
         else:
@@ -188659,6 +191936,8 @@ class ReaderWindow(QWidget):
         worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
         _reader_register_worker(worker)
         worker.start()
+        if self.isVisible() and not companion_window_up_for_system(self):
+            close_lost_companion_window(self, 'Reader')     # "open" for Qt only: open it for real below
         if not self.isVisible():
             self.position_beside_main()   # same dock as the editor
             self.show()

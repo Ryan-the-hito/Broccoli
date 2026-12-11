@@ -144,6 +144,10 @@ It will not use the AI model open in this web page.</source>
         <translation>(나머지 결과 {n}개는 단계 아카이브에만 있습니다.)</translation>
     </message>
     <message>
+        <source>* needed</source>
+        <translation>* 필수</translation>
+    </message>
+    <message>
         <source>+{n} more in the step archive</source>
         <translation>+{n}개는 단계 아카이브에 있음</translation>
     </message>
@@ -300,6 +304,10 @@ It will not use the AI model open in this web page.</source>
         <translation>이 보고서의 이미지 — 선택한 텍스트가 있으면 그 부분만</translation>
     </message>
     <message>
+        <source>A profile needs a name.</source>
+        <translation>프로필에는 이름이 필요합니다.</translation>
+    </message>
+    <message>
         <source>A provider has the same color here as on the usage bars. Green, grey, orange and red are kept for a task’s state and for a nearly used-up bar.</source>
         <translation>제공업체는 여기에서 사용량 막대와 같은 색상으로 표시됩니다. 초록색, 회색, 주황색, 빨간색은 작업 상태와 거의 다 쓴 막대에만 사용합니다.</translation>
     </message>
@@ -334,6 +342,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A tie: they vote once more.</source>
         <translation>동률: 한 번 더 투표합니다.</translation>
+    </message>
+    <message>
+        <source>A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request from your iPhone or a scheduled task — and the tools of the apps and Broccoli's own are hidden from other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. Each change is saved at once.</source>
+        <translation>여기서 끈 도구는 Broccoli의 어떤 모델에도 주어지지 않습니다 — 답변, 각 단계, iPhone에서 온 요청, 예약된 작업 모두 마찬가지입니다. 또한 앱들의 도구와 Broccoli 자체 도구는 MCP로 사용하는 다른 AI 앱에서도 보이지 않습니다. 회색 행은 다른 곳에서 꺼져 있으며, 선택하면 어디인지 알려 줍니다. 모든 변경은 바로 저장됩니다.</translation>
     </message>
     <message>
         <source>A translation is already running</source>
@@ -610,6 +622,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>각 라운드 완료 후</translation>
     </message>
     <message>
+        <source>After steps have run in the conversation</source>
+        <translation>대화에서 단계가 실행된 뒤</translation>
+    </message>
+    <message>
         <source>Again</source>
         <translation>다시 하기</translation>
     </message>
@@ -752,6 +768,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Another move of this conversation is already in progress.</source>
         <translation>이 대화의 다른 이동이 이미 진행 중입니다.</translation>
+    </message>
+    <message>
+        <source>Another profile already has this name.</source>
+        <translation>다른 프로필이 이미 이 이름을 사용합니다.</translation>
     </message>
     <message>
         <source>Another report is being written. Try again in a moment.</source>
@@ -966,8 +986,16 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>모델에 도구 선택 요청 중({n}라운드)</translation>
     </message>
     <message>
+        <source>Asking the outside services…</source>
+        <translation>외부 서비스에 묻는 중…</translation>
+    </message>
+    <message>
         <source>Asking you a question</source>
         <translation>사용자에게 질문하는 중</translation>
+    </message>
+    <message>
+        <source>At least one profile has to stay.</source>
+        <translation>프로필은 최소 하나는 남아 있어야 합니다.</translation>
     </message>
     <message>
         <source>At the start of each answer every role names a lead; the one named most leads (a tie: the one higher on this page). The lead breaks ties and can end the closing round, but cannot overrule a majority.</source>
@@ -1610,6 +1638,14 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>취소되었습니다.</translation>
     </message>
     <message>
+        <source>Cannot check without using it</source>
+        <translation>실제 사용 없이 확인 불가</translation>
+    </message>
+    <message>
+        <source>Cannot connect</source>
+        <translation>연결할 수 없음</translation>
+    </message>
+    <message>
         <source>Cannot run here</source>
         <translation>여기서 실행할 수 없음</translation>
     </message>
@@ -1670,6 +1706,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>{time}에 {who}이(가) 변경함</translation>
     </message>
     <message>
+        <source>Changes</source>
+        <translation>변경</translation>
+    </message>
+    <message>
         <source>Changes apply immediately. A BROCCOLI_* environment variable overrides its switch.</source>
         <translation>변경 사항은 즉시 적용됩니다. BROCCOLI_* 환경 변수가 있으면 해당 스위치보다 우선합니다.</translation>
     </message>
@@ -1724,6 +1764,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Checking that what was asked for is done</source>
         <translation>요청한 내용이 완료되었는지 확인 중</translation>
+    </message>
+    <message>
+        <source>Checking that {name} runs on this Mac…</source>
+        <translation>{name}이(가) 이 Mac에서 실행되는지 확인하는 중…</translation>
     </message>
     <message>
         <source>Checking the developer signature…</source>
@@ -2622,6 +2666,10 @@ Reason: {reason}</source>
         <translation>프로필 삭제</translation>
     </message>
     <message>
+        <source>Delete profiles</source>
+        <translation>프로필 삭제</translation>
+    </message>
+    <message>
         <source>Delete session permanently?</source>
         <translation>세션을 영구 삭제하시겠습니까?</translation>
     </message>
@@ -2654,6 +2702,10 @@ Reason: {reason}</source>
         <translation>이 항목을 삭제하시겠습니까?</translation>
     </message>
     <message>
+        <source>Delete {names}? Where a setting picks them, its next choice is used instead.</source>
+        <translation>{names}을(를) 삭제할까요? 이를 선택한 설정에서는 다음 선택지가 대신 사용됩니다.</translation>
+    </message>
+    <message>
         <source>Delete {n} conversations permanently?</source>
         <translation>대화 {n}개를 영구 삭제하시겠습니까?</translation>
     </message>
@@ -2684,6 +2736,10 @@ Reason: {reason}</source>
     <message>
         <source>Deleted {n} · freed {size}</source>
         <translation>{n}개 삭제됨 · {size} 확보</translation>
+    </message>
+    <message>
+        <source>Deletes</source>
+        <translation>삭제 가능</translation>
     </message>
     <message>
         <source>Delete…</source>
@@ -2870,6 +2926,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Downloading the speech model for this language… {percent}%</source>
         <translation>이 언어의 음성 모델 다운로드 중… {percent}%</translation>
+    </message>
+    <message>
+        <source>Downloading {name} into Broccoli's models ({size}): {percent}%</source>
+        <translation>{name}을(를) Broccoli 모델로 다운로드하는 중({size}): {percent}%</translation>
     </message>
     <message>
         <source>Downloading… {done} / {total} MB</source>
@@ -3116,12 +3176,20 @@ Endpoint URL is empty.</source>
         <translation>로그인한 구독의 모든 모델이 이미 프로필로 추가되어 있습니다.</translation>
     </message>
     <message>
+        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
+        <translation>모든 모델 프로필을 한곳에서: 이 Mac에서 아직 작동하는지 테스트하고, 변경·복사·삭제할 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
         <translation>내장 CodexBar가 읽을 수 있는 모든 제공업체입니다. 따로 설치할 것은 없습니다. 사용하는 제공업체를 켜세요. 이 Mac의 명령줄 도구(Codex, Claude Code, Gemini CLI…)로 로그인한 제공업체는 추가 작업이 필요 없고, API 제공업체는 키를 저장하고, 브라우저에서 사용하는 제공업체는 로그인 정보를 가져오세요.</translation>
     </message>
     <message>
         <source>Every time</source>
         <translation>매번</translation>
+    </message>
+    <message>
+        <source>Every tool the models can use: switch one off, or show them in the "/" list.</source>
+        <translation>모델이 쓸 수 있는 모든 도구: 하나씩 끄거나 “/” 목록에 표시할 수 있습니다.</translation>
     </message>
     <message>
         <source>Evidence: {evidence}</source>
@@ -3250,6 +3318,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Facts about you that every request can use, and how long dynamic memory is kept.</source>
         <translation>모든 요청에서 사용할 수 있는 사용자에 관한 사실과 동적 메모리 보관 기간.</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>실패</translation>
     </message>
     <message>
         <source>Failed to append selection: {msg}</source>
@@ -3962,6 +4034,18 @@ Endpoint URL is empty.</source>
         <translation>{name}의 로그인 정보를 가져오는 중… macOS에서 CodexBar가 브라우저에 저장된 데이터를 사용해도 되는지 물으면 ‘항상 허용’을 클릭하세요.</translation>
     </message>
     <message>
+        <source>In Agent mode</source>
+        <translation>Agent 모드에서</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has folders</source>
+        <translation>폴더가 있는 그룹의 대화에서</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has other conversations</source>
+        <translation>다른 대화가 있는 그룹의 대화에서</translation>
+    </message>
+    <message>
         <source>In a group: follow the group; otherwise follow Settings.</source>
         <translation>그룹에 있으면 그룹을 따르고, 아니면 설정을 따릅니다.</translation>
     </message>
@@ -4128,6 +4212,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Key</source>
         <translation>키</translation>
+    </message>
+    <message>
+        <source>Key not accepted</source>
+        <translation>키가 거부됨</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4352,6 +4440,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Listening…</source>
         <translation>듣는 중…</translation>
+    </message>
+    <message>
+        <source>Listing the tools…</source>
+        <translation>도구 목록을 만드는 중…</translation>
     </message>
     <message>
         <source>Load earlier messages</source>
@@ -4750,6 +4842,10 @@ Endpoint URL is empty.</source>
         <translation>모델은 필수입니다.</translation>
     </message>
     <message>
+        <source>Model not found</source>
+        <translation>모델을 찾을 수 없음</translation>
+    </message>
+    <message>
         <source>Model quality profile</source>
         <translation>모델 품질 프로필</translation>
     </message>
@@ -4788,6 +4884,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Models by location</source>
         <translation>위치별 모델</translation>
+    </message>
+    <message>
+        <source>Models by location keeps it from being used here, so nothing was sent.</source>
+        <translation>‘위치별 모델’ 설정이 여기서 사용을 막고 있어 아무것도 보내지 않았습니다.</translation>
     </message>
     <message>
         <source>Models from Hugging Face that can run on this Mac: chat models and speech-to-text models in MLX form. Type words, or paste a model’s address.</source>
@@ -5096,6 +5196,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>No answer in time — the recommended answer was used: {answer}</source>
         <translation>제때 답변이 없어 권장 답변을 사용했습니다: {answer}</translation>
+    </message>
+    <message>
+        <source>No answer in {n} s</source>
+        <translation>{n}초 안에 응답 없음</translation>
     </message>
     <message>
         <source>No answer with steps yet.</source>
@@ -5468,6 +5572,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>아직 읽지 않았습니다.</translation>
     </message>
     <message>
+        <source>Not ready on this Mac</source>
+        <translation>이 Mac에서 준비 안 됨</translation>
+    </message>
+    <message>
         <source>Not restored</source>
         <translation>복원되지 않음</translation>
     </message>
@@ -5496,8 +5604,16 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>로그인 안 됨</translation>
     </message>
     <message>
+        <source>Not tested</source>
+        <translation>테스트 안 함</translation>
+    </message>
+    <message>
         <source>Not undone</source>
         <translation>실행 취소 안 됨</translation>
+    </message>
+    <message>
+        <source>Not used at this location</source>
+        <translation>이 위치에서 사용 안 함</translation>
     </message>
     <message>
         <source>Not written: “{name}” is being changed by another conversation right now.</source>
@@ -5600,8 +5716,20 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>기본적으로 꺼져 있습니다. 켜면 각 병렬 단계를 라운드마다 검토하고 최대 3라운드까지 실행합니다. 라운드 사이에 단계들은 서로의 결과 시트를 볼 수 있으며, 한 단계가 다른 단계의 항목에 해당하는 값을 찾으면 그 단계의 시트에 기록됩니다. 병렬 그룹당 모델 호출이 약 2-3배 늘어납니다.</translation>
     </message>
     <message>
+        <source>Off in General › Code execution</source>
+        <translation>일반 › 코드 실행에서 꺼짐</translation>
+    </message>
+    <message>
+        <source>Off in General › External context &amp; MCP</source>
+        <translation>일반 › 외부 컨텍스트 및 MCP에서 꺼짐</translation>
+    </message>
+    <message>
         <source>Off.</source>
         <translation>꺼짐.</translation>
+    </message>
+    <message>
+        <source>Off: no model is set for it in Models › Model roles</source>
+        <translation>꺼짐: 모델 › 모델 역할에 모델이 지정되지 않음</translation>
     </message>
     <message>
         <source>Off: parallel browser steps work in the same Browser Use Chrome, each in its own window, so you sign in once. On: each step starts a separate Chrome with its own profile folder.</source>
@@ -5610,6 +5738,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off: the middle of the grid stays empty while the main window is open. With the main window in the collapsed button, the middle always shows Broccoli.</source>
         <translation>끔: 메인 윈도우가 열려 있는 동안 격자 가운데가 비어 있습니다. 메인 윈도우가 접힌 버튼으로 들어가 있을 때는 가운데에 항상 Broccoli가 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Off: the terminal cannot be used</source>
+        <translation>꺼짐: 터미널을 쓸 수 없음</translation>
     </message>
     <message>
         <source>Old</source>
@@ -6000,6 +6132,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>다른 이름(쉼표로 구분)</translation>
     </message>
     <message>
+        <source>Out of credit or usage</source>
+        <translation>잔액 또는 사용량 소진</translation>
+    </message>
+    <message>
         <source>Outlook.com, Hotmail and Live mailboxes no longer take such passwords from other programs, so they cannot send from here. They can still receive: put the address under “Send to” and send from another mailbox.</source>
         <translation>Outlook.com, Hotmail, Live 메일 계정은 더 이상 다른 프로그램에서 이런 암호를 받지 않으므로 여기에서 보낼 수 없습니다. 받는 것은 가능합니다. 주소를 “받는 주소”에 넣고 다른 메일 계정에서 보내세요.</translation>
     </message>
@@ -6130,6 +6266,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Photo</source>
         <translation>사진</translation>
+    </message>
+    <message>
+        <source>Pick a tool there and the paragraph you write after it is done with that tool; the model fills in what the tool needs.</source>
+        <translation>거기서 도구를 고르면 그 뒤에 쓴 단락은 그 도구로 처리됩니다. 도구에 필요한 값은 모델이 채웁니다.</translation>
     </message>
     <message>
         <source>Pin window position</source>
@@ -6298,6 +6438,10 @@ Goal: {goal}</source>
         <translation>프로덕트 매니저</translation>
     </message>
     <message>
+        <source>Profile</source>
+        <translation>프로필</translation>
+    </message>
+    <message>
         <source>Profile name</source>
         <translation>프로필 이름</translation>
     </message>
@@ -6318,6 +6462,10 @@ Goal: {goal}</source>
     <message>
         <source>Profile: {name}</source>
         <translation>프로필: {name}</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>프로필</translation>
     </message>
     <message>
         <source>Profiles that go through a VibeProxy installed on this Mac (localhost:8317) are pointed at this proxy instead. Sign in to the same subscriptions here first.</source>
@@ -6358,6 +6506,10 @@ Goal: {goal}</source>
     <message>
         <source>Proton Mail gives a sending token only on paid plans, for an address of your own domain. Without one the address can still receive: put it under “Send to” and send from another mailbox.</source>
         <translation>Proton Mail은 유료 요금제에서 자체 도메인 주소에 한해서만 전송 토큰을 제공합니다. 토큰이 없어도 해당 주소로 받는 것은 가능합니다. 주소를 “받는 주소”에 넣고 다른 메일 계정에서 보내세요.</translation>
+    </message>
+    <message>
+        <source>Provided by</source>
+        <translation>제공</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -6618,6 +6770,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading…</source>
         <translation>읽는 중…</translation>
+    </message>
+    <message>
+        <source>Reads</source>
+        <translation>읽기만</translation>
     </message>
     <message>
         <source>Ready</source>
@@ -7588,6 +7744,10 @@ Query: {query}</source>
         <translation>Wiki 검색</translation>
     </message>
     <message>
+        <source>Search tools</source>
+        <translation>도구 검색</translation>
+    </message>
+    <message>
         <source>Searched {n} queries, {pages} pages each: {queries}</source>
         <translation>검색어 {n}개로 검색, 각 {pages}페이지: {queries}</translation>
     </message>
@@ -7788,6 +7948,10 @@ Query: {query}</source>
         <translation>서버 및 포트</translation>
     </message>
     <message>
+        <source>Server error</source>
+        <translation>서버 오류</translation>
+    </message>
+    <message>
         <source>Server: {name}</source>
         <translation>서버: {name}</translation>
     </message>
@@ -7970,6 +8134,10 @@ Query: {query}</source>
     <message>
         <source>Show this Mac’s conversations on the iPhone</source>
         <translation>이 Mac의 대화를 iPhone에 표시</translation>
+    </message>
+    <message>
+        <source>Show tools in the "/" list</source>
+        <translation>“/” 목록에 도구 표시</translation>
     </message>
     <message>
         <source>Show usage bars above the window</source>
@@ -8438,6 +8606,10 @@ Goal: {goal}</source>
         <translation>사용자 전환</translation>
     </message>
     <message>
+        <source>Switched off here</source>
+        <translation>여기서 꺼짐</translation>
+    </message>
+    <message>
         <source>Switched off, this Mac shows as offline to that sender, and what it sends waits in iCloud until you switch it on again.</source>
         <translation>끄면 해당 발신자에게 이 Mac이 오프라인으로 표시되고, 발신자가 보낸 내용은 다시 켤 때까지 iCloud에서 기다립니다.</translation>
     </message>
@@ -8652,12 +8824,28 @@ Goal: {goal}</source>
         <translation>테스트</translation>
     </message>
     <message>
+        <source>Test all</source>
+        <translation>모두 테스트</translation>
+    </message>
+    <message>
         <source>Test capability</source>
         <translation>지원 여부 테스트</translation>
     </message>
     <message>
+        <source>Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at once, and a new name follows the profile wherever it is picked.</source>
+        <translation>테스트는 채팅 모델에 짧은 질문 하나(몇 토큰)를, 임베딩 모델에 단어 하나를 보냅니다. 이미지나 소리 모델은 서버에 있는지만 확인합니다. 결과는 Mac마다 따로 저장됩니다. 여기서 바꾼 내용은 바로 저장되며, 이름을 바꾸면 이 프로필을 고른 모든 곳에 새 이름이 적용됩니다.</translation>
+    </message>
+    <message>
+        <source>Test sends one short request to see whether this profile still works here.</source>
+        <translation>짧은 요청 하나를 보내 이 프로필이 여기서 아직 작동하는지 확인합니다.</translation>
+    </message>
+    <message>
         <source>Tested again the next time the model is used</source>
         <translation>다음에 이 모델을 쓸 때 다시 테스트</translation>
+    </message>
+    <message>
+        <source>Tested {when}.</source>
+        <translation>테스트 시각: {when}.</translation>
     </message>
     <message>
         <source>Tested: the model accepts it</source>
@@ -9330,6 +9518,10 @@ With headphones this does not happen.</source>
         <translation>Broccoli가 전체를 한 번 더 요청했지만, 이 답변에는 이 작업 결과의 {total}개 절 중 {have}개만 있습니다.</translation>
     </message>
     <message>
+        <source>This app is off in General › External context &amp; MCP</source>
+        <translation>이 앱은 일반 › 외부 컨텍스트 및 MCP에서 꺼져 있음</translation>
+    </message>
+    <message>
         <source>This app is open-sourced.</source>
         <translation>이 앱은 오픈 소스입니다.</translation>
     </message>
@@ -9490,6 +9682,10 @@ With headphones this does not happen.</source>
         <translation>사용량이 소진되어 이 실행이 중지되었습니다.</translation>
     </message>
     <message>
+        <source>This server does not list its models, and a real test would make a picture or a sound.</source>
+        <translation>이 서버는 모델 목록을 제공하지 않으며, 실제로 테스트하면 이미지나 소리가 만들어집니다.</translation>
+    </message>
+    <message>
         <source>This source is already syncing.</source>
         <translation>이 소스는 이미 동기화 중입니다.</translation>
     </message>
@@ -9590,6 +9786,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
         <translation>너무 커서 자동으로 백업할 수 없습니다({size} 초과). 승인하면 백업 없이 실행합니다.</translation>
+    </message>
+    <message>
+        <source>Too many requests</source>
+        <translation>요청이 너무 많음</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -9996,6 +10196,10 @@ With headphones this does not happen.</source>
         <translation>동시 자동화를 위해 격리된 Browser Use Chrome 프로필 슬롯 {slot} 사용 중</translation>
     </message>
     <message>
+        <source>Using {capability}</source>
+        <translation>{capability} 사용 중</translation>
+    </message>
+    <message>
         <source>Usual step {id}: {name}</source>
         <translation>평소 단계 {id}: {name}</translation>
     </message>
@@ -10236,8 +10440,16 @@ With headphones this does not happen.</source>
         <translation>보낼 내용</translation>
     </message>
     <message>
+        <source>What it does</source>
+        <translation>하는 일</translation>
+    </message>
+    <message>
         <source>What it finds goes into the same result sheet.</source>
         <translation>찾은 내용은 같은 결과 시트에 들어갑니다.</translation>
+    </message>
+    <message>
+        <source>What it takes:</source>
+        <translation>받는 값:</translation>
     </message>
     <message>
         <source>What this role looks after</source>
@@ -10280,6 +10492,14 @@ With headphones this does not happen.</source>
         <translation>이 Mac의 Claude Code, Codex 또는 다른 AI 도구(VS Code, 터미널, Broccoli에서 실행)나 Broccoli 자체 에이전트가 한 턴을 마치면 포인터 옆에 점이 세로로 나타납니다. 회색 = 아직 실행 중, 초록색 = 완료, 주황색 = 사용자를 기다리는 중, 빨간색 = 오류로 종료. 포인터를 올리면 작업이 표시되고, 하나를 클릭하면 그곳으로 이동합니다. 사운드는 완료 알림에서 설정한 것을 사용합니다. 내장 agentsview가 세션을 읽으며, 이 Mac 밖으로 나가는 것은 없습니다.</translation>
     </message>
     <message>
+        <source>When a skill is on in Prompts › Skills</source>
+        <translation>프롬프트 › 스킬에서 스킬이 켜져 있을 때</translation>
+    </message>
+    <message>
+        <source>When a task can ask you</source>
+        <translation>작업이 사용자에게 물어볼 수 있을 때</translation>
+    </message>
+    <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>감시 중인 파일이 변경되면 모델이 변경 내용을 읽고(지침을 작성했다면 함께) 작업으로 나눕니다. 각 작업은 이 그룹의 개별 대화입니다. 작업들은 동시에 실행되지만, 같은 파일을 변경하거나 한 작업이 다른 작업의 결과를 필요로 하면 서로를 기다립니다. 작업이 쓴 내용은 새 변경으로 취급하지 않으며, 작업 실행 중에 사용자가 변경한 내용은 작업이 끝난 후 처리합니다. 자동 승인이 켜져 있지 않으면 작업은 승인이 필요할 때 멈춥니다.</translation>
     </message>
@@ -10314,6 +10534,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias}에서 어느 {name} 대화를 이어 갈까요?</translation>
+    </message>
+    <message>
+        <source>While a file is open in the Editor</source>
+        <translation>편집기에 파일이 열려 있을 때</translation>
+    </message>
+    <message>
+        <source>While an Office file is open in the Editor</source>
+        <translation>편집기에 Office 파일이 열려 있을 때</translation>
     </message>
     <message>
         <source>While the steps run</source>
@@ -11596,6 +11824,10 @@ With headphones this does not happen.</source>
         <translation>도구 {count}개</translation>
     </message>
     <message>
+        <source>{count} tools · {off} switched off here</source>
+        <translation>도구 {count}개 · 여기서 끈 도구 {off}개</translation>
+    </message>
+    <message>
         <source>{days} d {hours} h left</source>
         <translation>{days}일 {hours}시간 남음</translation>
     </message>
@@ -11752,6 +11984,10 @@ With headphones this does not happen.</source>
         <translation>{name} 기록</translation>
     </message>
     <message>
+        <source>{name} is on this Mac now.</source>
+        <translation>이제 {name}이(가) 이 Mac에 있습니다.</translation>
+    </message>
+    <message>
         <source>{name} — {count} questions in the last 7 days</source>
         <translation>{name} — 최근 7일간 질문 {count}개</translation>
     </message>
@@ -11782,6 +12018,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} chars</source>
         <translation>{n}자</translation>
+    </message>
+    <message>
+        <source>{n} d ago</source>
+        <translation>{n}일 전</translation>
     </message>
     <message>
         <source>{n} entries</source>
@@ -12218,6 +12458,22 @@ With headphones this does not happen.</source>
     <message>
         <source>✅ The new answer is ready · click here to see it</source>
         <translation>✅ 새 답변이 준비됨 · 여기를 클릭해 보기</translation>
+    </message>
+    <message>
+        <source>✓ Answers</source>
+        <translation>✓ 응답함</translation>
+    </message>
+    <message>
+        <source>✓ Gives vectors</source>
+        <translation>✓ 벡터 반환</translation>
+    </message>
+    <message>
+        <source>✓ Model found</source>
+        <translation>✓ 모델 있음</translation>
+    </message>
+    <message>
+        <source>✓ Ready</source>
+        <translation>✓ 준비됨</translation>
     </message>
     <message>
         <source>✓ Service reachable — {n} result{s} for "test".</source>

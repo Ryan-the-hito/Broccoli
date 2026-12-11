@@ -144,6 +144,10 @@ It will not use the AI model open in this web page.</source>
         <translation>(Ещё находок только в архиве шагов: {n}.)</translation>
     </message>
     <message>
+        <source>* needed</source>
+        <translation>* обязательно</translation>
+    </message>
+    <message>
         <source>+{n} more in the step archive</source>
         <translation>+{n} в архиве шагов</translation>
     </message>
@@ -300,6 +304,10 @@ It will not use the AI model open in this web page.</source>
         <translation>Изображение этого отчёта — или выделенного текста, если он выделен</translation>
     </message>
     <message>
+        <source>A profile needs a name.</source>
+        <translation>У профиля должно быть имя.</translation>
+    </message>
+    <message>
         <source>A provider has the same color here as on the usage bars. Green, grey, orange and red are kept for a task’s state and for a nearly used-up bar.</source>
         <translation>У провайдера здесь тот же цвет, что и на индикаторах использования. Зелёный, серый, оранжевый и красный оставлены для состояния задачи и для почти израсходованного индикатора.</translation>
     </message>
@@ -334,6 +342,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A tie: they vote once more.</source>
         <translation>Ничья: голосуют ещё раз.</translation>
+    </message>
+    <message>
+        <source>A tool switched off here is given to no model of Broccoli — not the answer, not a step, not a request from your iPhone or a scheduled task — and the tools of the apps and Broccoli's own are hidden from other AI apps that use them through MCP. A grey row is off somewhere else; picked, it says where. Each change is saved at once.</source>
+        <translation>Отключённый здесь инструмент не получает ни одна модель Broccoli — ни ответ, ни шаг, ни запрос с вашего iPhone, ни задача по расписанию, — а инструменты приложений и самого Broccoli скрыты от других ИИ-приложений, использующих их через MCP. Серая строка отключена в другом месте; если её выбрать, будет написано где. Каждое изменение сохраняется сразу.</translation>
     </message>
     <message>
         <source>A translation is already running</source>
@@ -610,6 +622,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>После каждого раунда</translation>
     </message>
     <message>
+        <source>After steps have run in the conversation</source>
+        <translation>После того как в беседе выполнялись шаги</translation>
+    </message>
+    <message>
         <source>Again</source>
         <translation>Ещё раз</translation>
     </message>
@@ -752,6 +768,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Another move of this conversation is already in progress.</source>
         <translation>Этот чат уже перемещается.</translation>
+    </message>
+    <message>
+        <source>Another profile already has this name.</source>
+        <translation>Профиль с таким именем уже есть.</translation>
     </message>
     <message>
         <source>Another report is being written. Try again in a moment.</source>
@@ -966,8 +986,16 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Модель выбирает инструменты, раунд {n}</translation>
     </message>
     <message>
+        <source>Asking the outside services…</source>
+        <translation>Опрашиваются внешние сервисы…</translation>
+    </message>
+    <message>
         <source>Asking you a question</source>
         <translation>Задаёт вам вопрос</translation>
+    </message>
+    <message>
+        <source>At least one profile has to stay.</source>
+        <translation>Должен остаться хотя бы один профиль.</translation>
     </message>
     <message>
         <source>At the start of each answer every role names a lead; the one named most leads (a tie: the one higher on this page). The lead breaks ties and can end the closing round, but cannot overrule a majority.</source>
@@ -1610,6 +1638,14 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Отменено.</translation>
     </message>
     <message>
+        <source>Cannot check without using it</source>
+        <translation>Без использования не проверить</translation>
+    </message>
+    <message>
+        <source>Cannot connect</source>
+        <translation>Нет соединения</translation>
+    </message>
+    <message>
         <source>Cannot run here</source>
         <translation>Здесь не выполнить</translation>
     </message>
@@ -1670,6 +1706,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Изменено {time}, автор: {who}</translation>
     </message>
     <message>
+        <source>Changes</source>
+        <translation>Изменяет</translation>
+    </message>
+    <message>
         <source>Changes apply immediately. A BROCCOLI_* environment variable overrides its switch.</source>
         <translation>Изменения применяются сразу. Переменная окружения BROCCOLI_* имеет приоритет над своим переключателем.</translation>
     </message>
@@ -1724,6 +1764,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Checking that what was asked for is done</source>
         <translation>Проверка, выполнено ли всё запрошенное</translation>
+    </message>
+    <message>
+        <source>Checking that {name} runs on this Mac…</source>
+        <translation>Проверка, работает ли {name} на этом Mac…</translation>
     </message>
     <message>
         <source>Checking the developer signature…</source>
@@ -2622,6 +2666,10 @@ Reason: {reason}</source>
         <translation>Удалить профиль</translation>
     </message>
     <message>
+        <source>Delete profiles</source>
+        <translation>Удалить профили</translation>
+    </message>
+    <message>
         <source>Delete session permanently?</source>
         <translation>Удалить сеанс навсегда?</translation>
     </message>
@@ -2654,6 +2702,10 @@ Reason: {reason}</source>
         <translation>Удалить эту запись?</translation>
     </message>
     <message>
+        <source>Delete {names}? Where a setting picks them, its next choice is used instead.</source>
+        <translation>Удалить {names}? Там, где настройка выбирает их, будет использован следующий вариант.</translation>
+    </message>
+    <message>
         <source>Delete {n} conversations permanently?</source>
         <translation>Удалить навсегда чаты ({n})?</translation>
     </message>
@@ -2684,6 +2736,10 @@ Reason: {reason}</source>
     <message>
         <source>Deleted {n} · freed {size}</source>
         <translation>Удалено: {n} · освобождено {size}</translation>
+    </message>
+    <message>
+        <source>Deletes</source>
+        <translation>Удаляет</translation>
     </message>
     <message>
         <source>Delete…</source>
@@ -2870,6 +2926,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Downloading the speech model for this language… {percent}%</source>
         <translation>Загрузка модели речи для этого языка… {percent}%</translation>
+    </message>
+    <message>
+        <source>Downloading {name} into Broccoli's models ({size}): {percent}%</source>
+        <translation>Загрузка {name} в модели Broccoli ({size}): {percent}%</translation>
     </message>
     <message>
         <source>Downloading… {done} / {total} MB</source>
@@ -3116,12 +3176,20 @@ URL эндпоинта пуст.</translation>
         <translation>Все модели ваших подписок уже добавлены как профили.</translation>
     </message>
     <message>
+        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
+        <translation>Все профили моделей в одном месте: проверьте, работает ли каждый с этого Mac, и изменяйте, копируйте или удаляйте их.</translation>
+    </message>
+    <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
         <translation>Все провайдеры, которых умеет читать встроенный CodexBar; больше ничего устанавливать не нужно. Включите те, которыми пользуетесь: тем, в которые выполнен вход через инструмент командной строки на этом Mac (Codex, Claude Code, Gemini CLI…), больше ничего не требуется; для провайдера API сохраните его ключ; для того, которым вы пользуетесь в браузере, импортируйте вход.</translation>
     </message>
     <message>
         <source>Every time</source>
         <translation>Каждый раз</translation>
+    </message>
+    <message>
+        <source>Every tool the models can use: switch one off, or show them in the "/" list.</source>
+        <translation>Все инструменты, которые могут использовать модели: отключите любой или покажите их в списке «/».</translation>
     </message>
     <message>
         <source>Evidence: {evidence}</source>
@@ -3250,6 +3318,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Facts about you that every request can use, and how long dynamic memory is kept.</source>
         <translation>Факты о вас, доступные каждому запросу, и срок хранения динамической памяти.</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Ошибка</translation>
     </message>
     <message>
         <source>Failed to append selection: {msg}</source>
@@ -3962,6 +4034,18 @@ URL эндпоинта пуст.</translation>
         <translation>Импорт входа для {name}… Если macOS спросит, можно ли CodexBar использовать сохранённые данные браузера, нажмите «Всегда разрешать».</translation>
     </message>
     <message>
+        <source>In Agent mode</source>
+        <translation>В режиме Agent</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has folders</source>
+        <translation>В беседе группы с папками</translation>
+    </message>
+    <message>
+        <source>In a conversation of a group that has other conversations</source>
+        <translation>В беседе группы, где есть другие беседы</translation>
+    </message>
+    <message>
         <source>In a group: follow the group; otherwise follow Settings.</source>
         <translation>В группе — как в группе; иначе — как в Настройках.</translation>
     </message>
@@ -4128,6 +4212,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Key</source>
         <translation>Ключ</translation>
+    </message>
+    <message>
+        <source>Key not accepted</source>
+        <translation>Ключ не принят</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4352,6 +4440,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Listening…</source>
         <translation>Слушаю…</translation>
+    </message>
+    <message>
+        <source>Listing the tools…</source>
+        <translation>Составляется список инструментов…</translation>
     </message>
     <message>
         <source>Load earlier messages</source>
@@ -4750,6 +4842,10 @@ URL эндпоинта пуст.</translation>
         <translation>Укажите модель.</translation>
     </message>
     <message>
+        <source>Model not found</source>
+        <translation>Модель не найдена</translation>
+    </message>
+    <message>
         <source>Model quality profile</source>
         <translation>Профиль качества моделей</translation>
     </message>
@@ -4788,6 +4884,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Models by location</source>
         <translation>Модели по местоположению</translation>
+    </message>
+    <message>
+        <source>Models by location keeps it from being used here, so nothing was sent.</source>
+        <translation>«Модели по местоположению» запрещают использовать его здесь, поэтому ничего не отправлено.</translation>
     </message>
     <message>
         <source>Models from Hugging Face that can run on this Mac: chat models and speech-to-text models in MLX form. Type words, or paste a model’s address.</source>
@@ -5096,6 +5196,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>No answer in time — the recommended answer was used: {answer}</source>
         <translation>Ответ не получен вовремя — использован рекомендованный ответ: {answer}</translation>
+    </message>
+    <message>
+        <source>No answer in {n} s</source>
+        <translation>Нет ответа за {n} с</translation>
     </message>
     <message>
         <source>No answer with steps yet.</source>
@@ -5468,6 +5572,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>Ещё не прочитано.</translation>
     </message>
     <message>
+        <source>Not ready on this Mac</source>
+        <translation>Не готов на этом Mac</translation>
+    </message>
+    <message>
         <source>Not restored</source>
         <translation>Не восстановлено</translation>
     </message>
@@ -5496,8 +5604,16 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>Вход не выполнен</translation>
     </message>
     <message>
+        <source>Not tested</source>
+        <translation>Не проверен</translation>
+    </message>
+    <message>
         <source>Not undone</source>
         <translation>Не отменено</translation>
+    </message>
+    <message>
+        <source>Not used at this location</source>
+        <translation>Здесь не используется</translation>
     </message>
     <message>
         <source>Not written: “{name}” is being changed by another conversation right now.</source>
@@ -5600,8 +5716,20 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>По умолчанию выключено. Когда включено, каждый параллельный шаг проверяется после каждого раунда и выполняется до 3 раундов; между раундами шаги видят таблицы результатов друг друга, а значение, которое один шаг нашёл для пункта другого шага, попадает в таблицу того шага. Требует примерно в 2–3 раза больше вызовов модели на параллельную группу.</translation>
     </message>
     <message>
+        <source>Off in General › Code execution</source>
+        <translation>Отключён в разделе Основные › Выполнение кода</translation>
+    </message>
+    <message>
+        <source>Off in General › External context &amp; MCP</source>
+        <translation>Отключён в разделе Основные › Внешний контекст и MCP</translation>
+    </message>
+    <message>
         <source>Off.</source>
         <translation>Выключено.</translation>
+    </message>
+    <message>
+        <source>Off: no model is set for it in Models › Model roles</source>
+        <translation>Отключён: в Модели › Роли моделей для него не задана модель</translation>
     </message>
     <message>
         <source>Off: parallel browser steps work in the same Browser Use Chrome, each in its own window, so you sign in once. On: each step starts a separate Chrome with its own profile folder.</source>
@@ -5610,6 +5738,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off: the middle of the grid stays empty while the main window is open. With the main window in the collapsed button, the middle always shows Broccoli.</source>
         <translation>Выкл.: центр сетки остаётся пустым, пока главное окно открыто. Когда главное окно свёрнуто в кнопку, в центре всегда показан Broccoli.</translation>
+    </message>
+    <message>
+        <source>Off: the terminal cannot be used</source>
+        <translation>Отключён: терминал недоступен</translation>
     </message>
     <message>
         <source>Old</source>
@@ -6000,6 +6132,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>Другие названия через запятую</translation>
     </message>
     <message>
+        <source>Out of credit or usage</source>
+        <translation>Баланс или лимит исчерпан</translation>
+    </message>
+    <message>
         <source>Outlook.com, Hotmail and Live mailboxes no longer take such passwords from other programs, so they cannot send from here. They can still receive: put the address under “Send to” and send from another mailbox.</source>
         <translation>Почтовые ящики Outlook.com, Hotmail и Live больше не принимают такие пароли от других программ, поэтому отправлять отсюда с них нельзя. Получать они по-прежнему могут: добавьте адрес в раздел «Получатели» и отправляйте с другого ящика.</translation>
     </message>
@@ -6130,6 +6266,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Photo</source>
         <translation>Фото</translation>
+    </message>
+    <message>
+        <source>Pick a tool there and the paragraph you write after it is done with that tool; the model fills in what the tool needs.</source>
+        <translation>Выберите там инструмент — абзац, который вы напишете после него, будет выполнен этим инструментом; нужные ему данные заполнит модель.</translation>
     </message>
     <message>
         <source>Pin window position</source>
@@ -6298,6 +6438,10 @@ Goal: {goal}</source>
         <translation>Продакт-менеджер</translation>
     </message>
     <message>
+        <source>Profile</source>
+        <translation>Профиль</translation>
+    </message>
+    <message>
         <source>Profile name</source>
         <translation>Название профиля</translation>
     </message>
@@ -6318,6 +6462,10 @@ Goal: {goal}</source>
     <message>
         <source>Profile: {name}</source>
         <translation>Профиль: {name}</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Профили</translation>
     </message>
     <message>
         <source>Profiles that go through a VibeProxy installed on this Mac (localhost:8317) are pointed at this proxy instead. Sign in to the same subscriptions here first.</source>
@@ -6358,6 +6506,10 @@ Goal: {goal}</source>
     <message>
         <source>Proton Mail gives a sending token only on paid plans, for an address of your own domain. Without one the address can still receive: put it under “Send to” and send from another mailbox.</source>
         <translation>Proton Mail выдаёт токен для отправки только на платных тарифах, для адреса на вашем собственном домене. Без него адрес всё равно может получать: добавьте его в раздел «Получатели» и отправляйте с другого ящика.</translation>
+    </message>
+    <message>
+        <source>Provided by</source>
+        <translation>Предоставляет</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -6618,6 +6770,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading…</source>
         <translation>Чтение…</translation>
+    </message>
+    <message>
+        <source>Reads</source>
+        <translation>Читает</translation>
     </message>
     <message>
         <source>Ready</source>
@@ -7588,6 +7744,10 @@ Query: {query}</source>
         <translation>Поиск в Wiki</translation>
     </message>
     <message>
+        <source>Search tools</source>
+        <translation>Поиск инструментов</translation>
+    </message>
+    <message>
         <source>Searched {n} queries, {pages} pages each: {queries}</source>
         <translation>Поиск по {n} запросам, по {pages} страницы на каждый: {queries}</translation>
     </message>
@@ -7788,6 +7948,10 @@ Query: {query}</source>
         <translation>Сервер и порт</translation>
     </message>
     <message>
+        <source>Server error</source>
+        <translation>Ошибка сервера</translation>
+    </message>
+    <message>
         <source>Server: {name}</source>
         <translation>Сервер: {name}</translation>
     </message>
@@ -7970,6 +8134,10 @@ Query: {query}</source>
     <message>
         <source>Show this Mac’s conversations on the iPhone</source>
         <translation>Показывать чаты этого Mac на iPhone</translation>
+    </message>
+    <message>
+        <source>Show tools in the "/" list</source>
+        <translation>Показывать инструменты в списке «/»</translation>
     </message>
     <message>
         <source>Show usage bars above the window</source>
@@ -8438,6 +8606,10 @@ Goal: {goal}</source>
         <translation>Сменить пользователя</translation>
     </message>
     <message>
+        <source>Switched off here</source>
+        <translation>Отключён здесь</translation>
+    </message>
+    <message>
         <source>Switched off, this Mac shows as offline to that sender, and what it sends waits in iCloud until you switch it on again.</source>
         <translation>Если выключено, для этого отправителя этот Mac отображается как не в сети, а отправленное им ждёт в iCloud, пока вы снова не включите.</translation>
     </message>
@@ -8652,12 +8824,28 @@ Goal: {goal}</source>
         <translation>Тест</translation>
     </message>
     <message>
+        <source>Test all</source>
+        <translation>Проверить все</translation>
+    </message>
+    <message>
         <source>Test capability</source>
         <translation>Тест поддержки</translation>
     </message>
     <message>
+        <source>Test sends a chat model one short question (a few tokens) and an embedding model one word; a picture or sound model is only looked up on its server. Each Mac keeps its own results. A change here is saved at once, and a new name follows the profile wherever it is picked.</source>
+        <translation>Проверка отправляет чат-модели один короткий вопрос (несколько токенов), а модели эмбеддингов — одно слово; модель изображений или звука только ищется на её сервере. Каждый Mac хранит свои результаты. Изменение здесь сохраняется сразу, а новое имя следует за профилем везде, где он выбран.</translation>
+    </message>
+    <message>
+        <source>Test sends one short request to see whether this profile still works here.</source>
+        <translation>Проверка отправляет один короткий запрос, чтобы узнать, работает ли здесь этот профиль.</translation>
+    </message>
+    <message>
         <source>Tested again the next time the model is used</source>
         <translation>Будет проверено снова при следующем использовании модели</translation>
+    </message>
+    <message>
+        <source>Tested {when}.</source>
+        <translation>Проверено: {when}.</translation>
     </message>
     <message>
         <source>Tested: the model accepts it</source>
@@ -9330,6 +9518,10 @@ With headphones this does not happen.</source>
         <translation>В этом ответе только {have} из {total} разделов результата задачи, хотя Broccoli ещё раз попросил написать всё целиком.</translation>
     </message>
     <message>
+        <source>This app is off in General › External context &amp; MCP</source>
+        <translation>Это приложение отключено в разделе Основные › Внешний контекст и MCP</translation>
+    </message>
+    <message>
         <source>This app is open-sourced.</source>
         <translation>Это приложение с открытым исходным кодом.</translation>
     </message>
@@ -9490,6 +9682,10 @@ With headphones this does not happen.</source>
         <translation>Этот запуск остановлен: лимит использования исчерпан.</translation>
     </message>
     <message>
+        <source>This server does not list its models, and a real test would make a picture or a sound.</source>
+        <translation>Этот сервер не показывает список моделей, а настоящая проверка создала бы изображение или звук.</translation>
+    </message>
+    <message>
         <source>This source is already syncing.</source>
         <translation>Этот источник уже синхронизируется.</translation>
     </message>
@@ -9590,6 +9786,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
         <translation>Слишком большой объём для автоматического резервного копирования (больше {size}). Одобрите, чтобы выполнить без резервной копии.</translation>
+    </message>
+    <message>
+        <source>Too many requests</source>
+        <translation>Слишком много запросов</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -9996,6 +10196,10 @@ With headphones this does not happen.</source>
         <translation>Используется изолированный слот {slot} профиля Chrome для Browser Use — для параллельной автоматизации</translation>
     </message>
     <message>
+        <source>Using {capability}</source>
+        <translation>Используется: {capability}</translation>
+    </message>
+    <message>
         <source>Usual step {id}: {name}</source>
         <translation>Обычный шаг {id}: {name}</translation>
     </message>
@@ -10236,8 +10440,16 @@ With headphones this does not happen.</source>
         <translation>Что отправляется</translation>
     </message>
     <message>
+        <source>What it does</source>
+        <translation>Что делает</translation>
+    </message>
+    <message>
         <source>What it finds goes into the same result sheet.</source>
         <translation>Найденное попадает в ту же таблицу результатов.</translation>
+    </message>
+    <message>
+        <source>What it takes:</source>
+        <translation>Что принимает:</translation>
     </message>
     <message>
         <source>What this role looks after</source>
@@ -10280,6 +10492,14 @@ With headphones this does not happen.</source>
         <translation>Когда Claude Code, Codex или другой ИИ-инструмент на этом Mac (в VS Code, терминале или Broccoli) либо собственный агент Broccoli завершает ход, рядом с указателем появляется столбик точек: серая = ещё выполняется, зелёная = готово, оранжевая = ждёт вас, красная = завершилось ошибкой. Наведите на него указатель, чтобы увидеть задачи; нажмите задачу, чтобы перейти к ней. Звук — тот, что задан в разделе «Оповещения о завершении». Встроенный agentsview читает сеансы; ничто не покидает этот Mac.</translation>
     </message>
     <message>
+        <source>When a skill is on in Prompts › Skills</source>
+        <translation>Когда в Промпты › Навыки включён навык</translation>
+    </message>
+    <message>
+        <source>When a task can ask you</source>
+        <translation>Когда задача может задать вам вопрос</translation>
+    </message>
+    <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>Когда отслеживаемый файл меняется, модель читает изменение (вместе с инструкцией, если вы её написали) и делит его на задачи: каждая задача — отдельный чат в этой группе. Они выполняются одновременно, если не меняют одни и те же файлы и одной не нужен результат другой — иначе они ждут друг друга. То, что записывают задачи, не считается новым изменением; изменение, которое вы внесёте во время их работы, будет учтено, когда они закончат. Задачи останавливаются на одобрениях, если не включено автоматическое одобрение.</translation>
     </message>
@@ -10314,6 +10534,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>Какой разговор {name} должен продолжить @{alias}?</translation>
+    </message>
+    <message>
+        <source>While a file is open in the Editor</source>
+        <translation>Пока в редакторе открыт файл</translation>
+    </message>
+    <message>
+        <source>While an Office file is open in the Editor</source>
+        <translation>Пока в редакторе открыт файл Office</translation>
     </message>
     <message>
         <source>While the steps run</source>
@@ -11596,6 +11824,10 @@ With headphones this does not happen.</source>
         <translation>Инструментов: {count}</translation>
     </message>
     <message>
+        <source>{count} tools · {off} switched off here</source>
+        <translation>Инструментов: {count} · отключено здесь: {off}</translation>
+    </message>
+    <message>
         <source>{days} d {hours} h left</source>
         <translation>осталось {days} д {hours} ч</translation>
     </message>
@@ -11752,6 +11984,10 @@ With headphones this does not happen.</source>
         <translation>История {name}</translation>
     </message>
     <message>
+        <source>{name} is on this Mac now.</source>
+        <translation>{name} теперь на этом Mac.</translation>
+    </message>
+    <message>
         <source>{name} — {count} questions in the last 7 days</source>
         <translation>{name} — вопросов за последние 7 дней: {count}</translation>
     </message>
@@ -11782,6 +12018,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} chars</source>
         <translation>{n} симв.</translation>
+    </message>
+    <message>
+        <source>{n} d ago</source>
+        <translation>{n} дн. назад</translation>
     </message>
     <message>
         <source>{n} entries</source>
@@ -12218,6 +12458,22 @@ With headphones this does not happen.</source>
     <message>
         <source>✅ The new answer is ready · click here to see it</source>
         <translation>✅ Новый ответ готов · нажмите здесь, чтобы посмотреть</translation>
+    </message>
+    <message>
+        <source>✓ Answers</source>
+        <translation>✓ Отвечает</translation>
+    </message>
+    <message>
+        <source>✓ Gives vectors</source>
+        <translation>✓ Даёт векторы</translation>
+    </message>
+    <message>
+        <source>✓ Model found</source>
+        <translation>✓ Модель есть</translation>
+    </message>
+    <message>
+        <source>✓ Ready</source>
+        <translation>✓ Готов</translation>
     </message>
     <message>
         <source>✓ Service reachable — {n} result{s} for "test".</source>
