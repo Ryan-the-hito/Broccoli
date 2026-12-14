@@ -221,6 +221,17 @@ NEEDS_USER_RULE = (
     'keep retrying: use the done action with success=false and start its text with '
     '"' + NEEDS_USER_MARK + '" followed by one sentence saying exactly what the user must do in the browser.'
 )
+# 2026-12-14 — Ryan's trip run of that morning: the task said "use the dedicated Chrome that is signed in to the
+# booking site"; the model saw the blank page every task starts on, "could not confirm it was connected to that
+# browser", and ended at its first step asking the user to open the page and make it the active tab. It IS that
+# Chrome, always (Broccoli gives Browser Use no other): say so, as a fact about where it is.
+WHERE_YOU_ARE_RULE = (
+    'Where you are: you already control the user\'s own dedicated Browser Use Chrome — the one browser profile that '
+    'keeps their sign-ins, so a site they signed in to there is signed in for you too. A task starts on a blank '
+    'page (about:blank) or on a page left from earlier work: both are normal, neither means a wrong browser. Go to '
+    'the address the task needs yourself, from the page you are on. Never ask the user to open a page or to make '
+    'a tab active for you, and never stop because the first page is blank.'
+)
 WINDOW_PARK_SLACK = 2
 WINDOW_CASCADE = 24
 
@@ -653,30 +664,76 @@ def _thinking_turned_down(error_text):
     return 'reasoning_extraction' in low or ('refusal' in low and 'reasoning' in low)
 
 
+# 2026-12-14 — the third way a model does not keep to the forced format: the service takes the request and
+# silently does not enforce it. Seen with deepseek-v4.1-flash on Ollama's cloud (Ryan's trip run of 12-13): of 64
+# failed steps 46 came back with NOTHING as the answer, the rest as prose ("I'll start by switching …") or as
+# JSON with fields of its own. A service that enforces the format cannot answer any of these, so the answer
+# itself tells: the format was not enforced, and the model never saw it. Each one counted as a failure; three in
+# a row and the library ended the task — 8 of 10 Browser Use steps of that run, each retried the same way.
+#   · the first such answer → the same recovery as a turned-down format: the format goes into the prompt as
+#     text and the step is asked again at once (not counted as a failure);
+#   · still unreadable after that → counted as before; when the task ends because the model's answers could
+#     not be read several times in a row, the result says so (model_answers_unusable) and the main program moves
+#     on to the next Browser Use model, as it does for a model that cannot be reached.
+def _answer_not_in_format(exc):
+    """The model answered, but not in the format asked for (nothing, prose, other fields): the format's own
+    validation error, which the library wraps in its provider error."""
+    seen = exc
+    for _ in range(5):
+        if seen is None:
+            break
+        if seen.__class__.__name__ == 'ValidationError':
+            return True
+        seen = seen.__cause__ or seen.__context__
+    low = str(exc or '').lower()
+    return 'validation error' in low and 'for ' in low
+
+
 def _install_model_fallbacks(llm, state):
-    """Wrap llm.ainvoke. `state`: format_as_text / thinking_refused (set here), step (set by the caller)."""
+    """Wrap llm.ainvoke. `state`: format_as_text / thinking_refused / bad_answers / bad_answers_most /
+    last_bad_answer (set here), step (set by the caller)."""
     original = llm.ainvoke
+
+    def answered():
+        state['bad_answers'] = 0
+
+    def unreadable(exc):
+        state['bad_answers'] = int(state.get('bad_answers') or 0) + 1
+        state['bad_answers_most'] = max(int(state.get('bad_answers_most') or 0), state['bad_answers'])
+        state['last_bad_answer'] = ' '.join(str(exc).split())[:300]
 
     async def ainvoke(messages, output_format=None, **kwargs):
         try:
-            return await original(messages, output_format=output_format, **kwargs)
+            result = await original(messages, output_format=output_format, **kwargs)
+            answered()
+            return result
         except Exception as exc:
             text = str(exc)
-            if (output_format is not None and not state.get('format_as_text') and _format_turned_down(text)
+            turned_down = _format_turned_down(text)
+            not_in_format = output_format is not None and not turned_down and _answer_not_in_format(exc)
+            if (output_format is not None and not state.get('format_as_text') and (turned_down or not_in_format)
                     and hasattr(llm, 'dont_force_structured_output')):
                 llm.dont_force_structured_output = True
                 llm.add_schema_to_system_prompt = True
                 state['format_as_text'] = True
-                _emit_progress({'step': int(state.get('step') or 0), 'url': '',
-                                'actions': ['the model did not accept the forced answer format; sending it as text']})
+                _emit_progress({'step': int(state.get('step') or 0), 'url': '', 'actions': [
+                    'the model did not accept the forced answer format; sending it as text' if turned_down else
+                    'the model\'s answer was not in the format asked for; the format goes into the prompt as text'
+                    ' and it is asked again']})
                 try:
-                    return await original(messages, output_format=output_format, **kwargs)
+                    result = await original(messages, output_format=output_format, **kwargs)
+                    answered()
+                    return result
                 except Exception as again:
                     if _thinking_turned_down(str(again)):
                         state['thinking_refused'] = True
+                    if _answer_not_in_format(again):
+                        unreadable(again)
                     raise
             if _thinking_turned_down(text):
                 state['thinking_refused'] = True
+            if not_in_format:
+                unreadable(exc)
             raise
 
     try:
@@ -864,12 +921,512 @@ def _result_metadata(cfg, collected, partial=False, error_text=''):
         metadata['partial'] = True
     if error_text:
         metadata['error'] = error_text
+    if cfg.get('_model_answers_unusable'):
+        # the task ended because this model's answers could not be read: the main program tries the next model
+        metadata['partial'] = True
+        metadata['model_answers_unusable'] = True
+        metadata.setdefault('error', str(cfg['_model_answers_unusable']))
     if cfg.get('_needs_user'):
         metadata['needs_user'] = str(cfg['_needs_user'])
     return metadata
 
 
+# ── Pages of the Browser Use Chrome, one call at a time (2026-12-14) ─────────────────────────────────
+# Broccoli's tool broccoli_browser_page (the models that answer and work on steps): open / read / click / type in a
+# page, without an agent of its own. Before it, a model that had to press one "book" button of a signed-in site
+# wrote itself a script for every try (click_fare.py, click2.py, click3.py, click4.py: 14 scripts in one run).
+#   python browser_use_worker.py --pages      one line of JSON in = one line out (RESULT_PREFIX + JSON)
+# The first line is the configuration {"cdp_url", "window_mode_path"}. The process belongs to one run of Broccoli:
+# it ends with its stdin, or after PAGES_IDLE_SECONDS without a call. Windows: the rule above — its new tabs go
+# into an agent window nobody uses (else a new one), locked while the process lives; a tab another running
+# task works in can be read, not touched.
+# The page's own scripts see nothing of this: what is read is read in an isolated world.
+PAGES_IDLE_SECONDS = 900
+PAGES_SETTLE_SECONDS = 8
+PAGES_LOAD_SECONDS = 25
+PAGES_NEW_TEXT_CHARS = 8000
+PAGES_JS = r"""
+(() => {
+  if (globalThis.__bp) return;
+  const bp = globalThis.__bp = {seq: 0, byEl: new WeakMap(), els: new Map()};
+  const INTERACTIVE = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],' +
+    '[role=tab],[role=checkbox],[role=radio],[role=menuitem],[role=option],[role=switch],[role=combobox],' +
+    '[contenteditable=""],[contenteditable=true],[onclick]';
+  const squeeze = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const number = el => {
+    let n = bp.byEl.get(el);
+    if (!n) { n = ++bp.seq; bp.byEl.set(el, n); }
+    bp.els.set(n, new WeakRef(el));
+    return n;
+  };
+  const styleOf = el => el.ownerDocument.defaultView.getComputedStyle(el);
+  const shown = (el, st) => {
+    if (st.display === 'none') return false;
+    if (st.display === 'contents') return true;
+    return st.visibility !== 'hidden' && st.visibility !== 'collapse';
+  };
+  const clickable = (el, st) => {
+    if (el.matches(INTERACTIVE)) return true;
+    if (st.cursor !== 'pointer') return false;
+    const up = el.parentElement;
+    return !(up && styleOf(up).cursor === 'pointer');
+  };
+  bp.label = el => squeeze(el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText)
+    || el.placeholder || el.innerText || el.value || el.title || el.alt || el.name || '').slice(0, 160);
+  bp.role = el => {
+    const tag = el.tagName.toLowerCase(), role = el.getAttribute('role');
+    if (role) return role;
+    if (tag === 'a') return 'link';
+    if (tag === 'input') return ['button', 'submit', 'reset', 'image'].includes(el.type) ? 'button' :
+      (['checkbox', 'radio'].includes(el.type) ? el.type : 'field');
+    if (tag === 'textarea' || el.isContentEditable) return 'field';
+    if (tag === 'select') return 'list';
+    return 'button';
+  };
+  bp.text = () => {
+    const out = []; let size = 0;
+    const put = t => { out.push(t); size += t.length; };
+    const walk = node => {
+      if (size > 400000) return;
+      if (node.nodeType === 3) { const t = node.data.replace(/\s+/g, ' '); if (t) put(t); return; }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      if (['script', 'style', 'noscript', 'template', 'head', 'svg', 'canvas', 'video', 'audio'].includes(tag)) {
+        if (tag !== 'svg') return;
+      }
+      const st = styleOf(node);
+      if (!shown(node, st)) return;
+      const block = !(st.display.startsWith('inline') || st.display === 'contents' || st.display === 'table-cell');
+      if (block) put('\n');
+      if (st.display === 'table-cell') put(' | ');
+      const box = node.getBoundingClientRect();
+      const acts = box.width > 0 && box.height > 0 && clickable(node, st);
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (acts) {
+          const value = tag === 'select' ? squeeze(node.selectedOptions[0] && node.selectedOptions[0].text)
+            : (node.type === 'password' ? (node.value ? '(filled in)' : '')
+              : (['checkbox', 'radio'].includes(node.type) ? (node.checked ? 'on' : 'off') : squeeze(node.value).slice(0, 200)));
+          put('[' + number(node) + ' ' + bp.role(node) + ': ' + bp.label(node).replace(value, '').trim() +
+              (value ? ' = ' + value : '') + (node.disabled ? ' (off)' : '') + ']');
+        }
+      } else if (tag === 'iframe') {
+        let inner = null;
+        try { inner = node.contentDocument && node.contentDocument.body; } catch (e) {}
+        if (inner) walk(inner); else if (node.src && box.width > 40 && box.height > 40) put('[a frame of another site: ' + node.src.slice(0, 120) + ']');
+      } else {
+        if (acts) put('[' + number(node) + ' ' + bp.role(node) + (node.disabled || node.getAttribute('aria-disabled') === 'true' ? ' (off)' : '') + '] ');
+        if (tag === 'svg') return;
+        if (tag === 'img') { if (node.alt) put(' (' + squeeze(node.alt).slice(0, 80) + ') '); }
+        else if (tag === 'br') put('\n');
+        else if (tag === 'slot' && node.assignedNodes().length) node.assignedNodes().forEach(walk);
+        else (node.shadowRoot || node).childNodes.forEach(walk);
+        if (acts && !squeeze(node.innerText)) { const l = bp.label(node); if (l) put(l); }
+      }
+      if (block) put('\n'); else if (acts) put(' ');
+    };
+    if (document.body) walk(document.body);
+    const lines = out.join('').split('\n').map(squeeze).filter(l => l && l !== '|');
+    return lines.filter((l, i) => l !== lines[i - 1]).join('\n');
+  };
+  const element = n => { const r = bp.els.get(Number(n)), el = r && r.deref(); return el && el.isConnected ? el : null; };
+  bp.find = (n, text) => {
+    if (n) {
+      const el = element(n);
+      return el ? {el} : {error: 'element ' + n + ' is not on the page any more: read the page again'};
+    }
+    const want = squeeze(text).toLowerCase(), all = [];
+    bp.text();
+    for (const k of [...bp.els.keys()]) {
+      const el = element(k);
+      if (!el) { bp.els.delete(k); continue; }
+      const box = el.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0) all.push([k, el, bp.label(el).toLowerCase()]);
+    }
+    let hits = all.filter(h => h[2] === want);
+    if (!hits.length) hits = all.filter(h => h[2].includes(want));
+    if (!hits.length) return {error: 'nothing to click says "' + text + '"'};
+    if (hits.length > 1) return {error: hits.length + ' things say that; give the number of one: ' +
+      hits.slice(0, 12).map(h => h[0] + ' (' + around(h[1]).slice(0, 90) + ')').join('; ')};
+    return {el: hits[0][1]};
+  };
+  const around = el => {
+    // the smallest part of the page that says more than the thing itself: its row, its card
+    const own = squeeze(el.innerText || '').length;
+    let up = el, t = squeeze(el.innerText || '');
+    while (up.parentElement && t.length < own + 8) { up = up.parentElement; t = squeeze(up.innerText || ''); }
+    return t.slice(0, 300);
+  };
+  bp.describe = (n, text) => {
+    const f = bp.find(n, text);
+    if (f.error) return f;
+    const el = f.el, form = el.closest && el.closest('form');
+    return {element: number(el), role: bp.role(el), label: bp.label(el), href: el.href ? String(el.href).slice(0, 300) : '',
+      type: String(el.type || ''), around: around(el), form: form ? String(form.action || '').slice(0, 200) : '',
+      off: !!el.disabled, url: location.href, title: document.title};
+  };
+  bp.place = n => {
+    const el = element(n);
+    if (!el) return {error: 'element ' + n + ' is not on the page any more: read the page again'};
+    el.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
+    let box = [...el.getClientRects()].find(b => b.width > 1 && b.height > 1) || el.getBoundingClientRect();
+    let x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const root = el.getRootNode(), hit = (root.elementFromPoint ? root : el.ownerDocument).elementFromPoint(x, y);
+    const free = !!hit && (hit === el || el.contains(hit) || hit.contains(el));
+    let view = el.ownerDocument.defaultView;
+    while (view && view.frameElement) { const b = view.frameElement.getBoundingClientRect(); x += b.left; y += b.top; view = view.parent; }
+    return {x, y, free};
+  };
+  bp.press = n => { const el = element(n); if (!el) return false; el.click(); return true; };
+  bp.focus = n => {
+    const el = element(n);
+    if (!el) return {error: 'element ' + n + ' is not on the page any more: read the page again'};
+    if (el.type === 'password') return {error: 'a password is typed by the user only'};
+    if (el.tagName === 'SELECT') return {list: [...el.options].map(o => squeeze(o.text))};
+    el.focus();
+    if (el.select) el.select();
+    else if (el.isContentEditable) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    else return {error: 'nothing can be typed there'};
+    return {ok: true};
+  };
+  bp.choose = (n, text) => {
+    const el = element(n), want = squeeze(text).toLowerCase();
+    const pick = [...el.options].find(o => squeeze(o.text).toLowerCase() === want) || [...el.options].find(o => squeeze(o.text).toLowerCase().includes(want));
+    if (!pick) return {error: 'the list has no "' + text + '"; it has: ' + [...el.options].map(o => squeeze(o.text)).slice(0, 60).join(', ')};
+    el.value = pick.value;
+    el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true}));
+    return {ok: true};
+  };
+  bp.settle = (quiet, most) => new Promise(done => {
+    const start = Date.now(); let last = start;
+    const seen = new MutationObserver(() => { last = Date.now(); });
+    seen.observe(document, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-expanded']});
+    const t = setInterval(() => {
+      if ((document.readyState === 'complete' && Date.now() - last >= quiet) || Date.now() - start >= most) { clearInterval(t); seen.disconnect(); done(true); }
+    }, 100);
+  });
+  const scroller = () => {
+    const page = document.scrollingElement || document.documentElement;
+    if (page.scrollHeight > innerHeight + 40) return page;
+    let best = page, size = 0;
+    for (const el of document.querySelectorAll('*')) {
+      const area = el.clientWidth * el.clientHeight;
+      if (el.scrollHeight > el.clientHeight + 40 && area > size && /auto|scroll/.test(getComputedStyle(el).overflowY)) { best = el; size = area; }
+    }
+    return best;
+  };
+  bp.scroll = to => {
+    const el = scroller(), page = Math.max(200, (el === document.scrollingElement ? innerHeight : el.clientHeight) * 0.9);
+    el.scrollTo({top: to === 'top' ? 0 : el.scrollTop + (to === 'up' ? -page : page), behavior: 'instant'});
+    return {at: el.scrollTop, end: el.scrollTop + (el === document.scrollingElement ? innerHeight : el.clientHeight) >= el.scrollHeight - 4, height: el.scrollHeight};
+  };
+})()
+"""
+
+
+class _PageError(Exception):
+    """What went wrong, in words for the model."""
+
+
+class _Pages:
+    def __init__(self, cfg, client, base):
+        self.cfg, self.client, self.send, self.base = cfg, client, client.send, base
+        self.key = _window_key(base)
+        self.sessions, self.dialogs, self.windows, self.seen = {}, [], set(), {}
+        self.loading = set()         # tabs on their way to another address (a page's frame id = its tab's id)
+        client.register.Page.javascriptDialogOpening(self._on_dialog)
+        client.register.Page.frameRequestedNavigation(lambda event, _s=None: self.loading.add(event.get('frameId')))
+        client.register.Page.frameStartedLoading(lambda event, _s=None: self.loading.add(event.get('frameId')))
+        client.register.Page.frameStoppedLoading(lambda event, _s=None: self.loading.discard(event.get('frameId')))
+
+    def _on_dialog(self, event, session_id=None):
+        # a box of the page ("Are you sure?") stops the page until it is answered: a message is closed, a question
+        # is answered with no — and the model is told
+        kind = str(event.get('type') or '')
+        self.dialogs.append('%s: %s' % (kind, _one_line(event.get('message'), 300)))
+        asyncio.ensure_future(self.send.Page.handleJavaScriptDialog(
+            params={'accept': kind in ('alert', 'beforeunload')}, session_id=session_id))
+
+    async def tabs(self):
+        return [target for target in (await self.send.Target.getTargets()).get('targetInfos') or []
+                if target.get('type') == 'page' and not str(target.get('url') or '').startswith('devtools:')]
+
+    async def target(self, tab):
+        tab = str(tab or '').strip().lstrip('#').upper()
+        found = [item for item in await self.tabs() if item['targetId'].upper().startswith(tab)] if tab else []
+        if len(found) != 1:
+            raise _PageError('there is no tab %r: use action "tabs" to see them' % tab)
+        return found[0]
+
+    async def busy_windows(self):
+        """The windows another running task works in."""
+        async with _WindowTable(self.cfg) as table:
+            return {window for window, users in table.windows(self.key).items()
+                    if any(pid != os.getpid() and _pid_alive(pid) for pid in users)}
+
+    async def mine(self, target_id):
+        if await _window_of_target(self.send, target_id) in await self.busy_windows():
+            raise _PageError('another running task works in that tab: it can be read, not used. Open the address in a '
+                             'tab of your own (action "open" without tab).')
+
+    async def session(self, target_id):
+        if target_id not in self.sessions:
+            got = await self.send.Target.attachToTarget(params={'targetId': target_id, 'flatten': True})
+            session = self.sessions[target_id] = got['sessionId']
+            await self.send.Page.enable(session_id=session)
+            try:      # a covered or parked tab takes clicks and typing like the one in front
+                await self.send.Emulation.setFocusEmulationEnabled(params={'enabled': True}, session_id=session)
+            except Exception:
+                pass
+        return self.sessions[target_id]
+
+    async def js(self, target_id, code, wait=30.0):
+        """`code` in this tab, in a world of its own. The page may be moving on to another address meanwhile."""
+        error = None
+        for _ in range(6):
+            try:
+                session = await self.session(target_id)
+                frame = (await self.send.Page.getFrameTree(session_id=session))['frameTree']['frame']['id']
+                world = (await self.send.Page.createIsolatedWorld(
+                    params={'frameId': frame, 'worldName': 'broccoli'}, session_id=session))['executionContextId']
+                got = await asyncio.wait_for(self.send.Runtime.evaluate(params={
+                    'expression': PAGES_JS + ';\n' + code, 'contextId': world, 'returnByValue': True,
+                    'awaitPromise': True}, session_id=session), timeout=wait)
+                if got.get('exceptionDetails'):
+                    detail = got['exceptionDetails']
+                    raise _PageError('the page could not be read: ' + _one_line(
+                        (detail.get('exception') or {}).get('description') or detail.get('text'), 300))
+                return (got.get('result') or {}).get('value')
+            except _PageError:
+                raise
+            except asyncio.TimeoutError:
+                raise _PageError('the page does not answer (it is busy, or waits for something)')
+            except Exception as exc:
+                error = exc
+                if 'session' in str(exc).lower():
+                    self.sessions.pop(target_id, None)
+                await asyncio.sleep(0.4)
+        raise _PageError('the page could not be reached: ' + _one_line(error, 200))
+
+    async def settle(self, target_id, seconds=PAGES_SETTLE_SECONDS):
+        until = asyncio.get_running_loop().time() + seconds
+        await asyncio.sleep(0.15)
+        while True:
+            await self.js(target_id, '__bp.settle(500, %d)' % int(seconds * 1000), wait=seconds + 10)
+            if target_id not in self.loading or asyncio.get_running_loop().time() >= until:
+                return
+            while target_id in self.loading and asyncio.get_running_loop().time() < until:
+                await asyncio.sleep(0.1)      # (a slow site: the new page has not arrived yet)
+
+    async def own_tab(self, url):
+        """A new tab at `url` in a window of this run."""
+        async def create(address, new_window=False):
+            return (await self.send.Target.createTarget(params={
+                'url': address, 'newWindow': new_window, 'background': True}))['targetId']
+        async with _WindowTable(self.cfg) as table:
+            windows = await _windows_of(self.send)
+            known = {window: [pid for pid in users if _pid_alive(pid)]
+                     for window, users in table.windows(self.key).items() if window in windows}
+            self.windows &= set(windows)
+            free = sorted(self.windows) + sorted(window for window, users in known.items()
+                                                 if not users and window not in self.windows)
+            target, window = '', 0
+            for window in free[:3]:
+                target = await _tab_in_window(self.send, create, window, windows[window], url)
+                if target:
+                    break
+            if not target:
+                target = await create(url, new_window=True)
+                window = await _window_of_target(self.send, target)
+            self.windows.add(window)
+            known[window] = sorted(set(known.get(window, [])) | {os.getpid()})
+            table.set_windows(self.key, known)
+        return target
+
+    async def page(self, target_id):
+        info = next((item for item in await self.tabs() if item['targetId'] == target_id), {})
+        text = await self.js(target_id, '__bp.text()')
+        self.seen[target_id] = set(str(text or '').split('\n'))
+        return {'tab': target_id[:8], 'title': str(info.get('title') or ''), 'url': str(info.get('url') or ''),
+                'text': str(text or '')}
+
+    async def after(self, target_id, before_tabs, note=''):
+        """What an action did: the page now, and only what is new on it."""
+        old_url = next((item.get('url') for item in before_tabs if item['targetId'] == target_id), '')
+        old = self.seen.get(target_id) or set()
+        await self.settle(target_id)
+        page = await self.page(target_id)
+        fresh = [line for line in page['text'].split('\n') if line not in old]
+        new = '\n'.join(fresh)
+        known = {item['targetId'] for item in before_tabs}
+        opened = []
+        for item in await self.tabs():
+            if item['targetId'] not in known and item.get('openerId') == target_id:
+                opened.append({'tab': item['targetId'][:8], 'title': str(item.get('title') or ''), 'url': str(item.get('url') or '')})
+        said, self.dialogs = self.dialogs, []
+        return {'ok': True, 'tab': page['tab'], 'title': page['title'], 'url': page['url'], 'moved': page['url'] != old_url,
+                'new_text': new[:PAGES_NEW_TEXT_CHARS], 'new_chars': len(new), 'chars': len(page['text']),
+                'opened': opened, 'dialogs': said, 'note': note}
+
+    async def run(self, call):
+        action = str(call.get('action') or '')
+        if action == 'tabs':
+            busy = await self.busy_windows()
+            rows = []
+            for item in await self.tabs():
+                rows.append({'tab': item['targetId'][:8], 'title': _one_line(item.get('title'), 120),
+                             'url': _one_line(item.get('url'), 300),
+                             'busy': await _window_of_target(self.send, item['targetId']) in busy})
+            return {'ok': True, 'tabs': rows}
+        if action == 'open':
+            url = str(call.get('url') or '')
+            if call.get('tab'):
+                target_id = (await self.target(call['tab']))['targetId']
+                await self.mine(target_id)
+            else:
+                target_id = await self.own_tab('about:blank')
+            session = await self.session(target_id)
+            self.loading.add(target_id)
+            got = await self.send.Page.navigate(params={'url': url}, session_id=session)
+            if got.get('errorText'):
+                raise _PageError('the page did not load: ' + str(got['errorText']))
+            until = asyncio.get_running_loop().time() + PAGES_LOAD_SECONDS
+            while got.get('loaderId') and asyncio.get_running_loop().time() < until:
+                frame = (await self.send.Page.getFrameTree(session_id=session))['frameTree']['frame']
+                if frame.get('loaderId') == got['loaderId']:
+                    break
+                await asyncio.sleep(0.1)
+            await self.settle(target_id, PAGES_LOAD_SECONDS)
+            return dict(await self.page(target_id), ok=True, dialogs=self.said())
+        target = await self.target(call.get('tab'))
+        target_id = target['targetId']
+        if action == 'read':
+            if call.get('wait_for'):
+                want, until = str(call['wait_for']).lower(), asyncio.get_event_loop().time() + 20
+                while asyncio.get_event_loop().time() < until:
+                    if want in str(await self.js(target_id, '__bp.text()') or '').lower():
+                        break
+                    await asyncio.sleep(0.5)
+            return dict(await self.page(target_id), ok=True, dialogs=self.said())
+        number, text = json.dumps(call.get('element') or 0), json.dumps(str(call.get('click_text') or ''), ensure_ascii=False)
+        if action == 'describe':
+            got = await self.js(target_id, '__bp.describe(%s, %s)' % (number, text))
+            if got.get('error'):
+                raise _PageError(got['error'])
+            return dict(got, ok=True)
+        await self.mine(target_id)
+        before = await self.tabs()
+        if target_id not in self.seen:
+            await self.page(target_id)
+        if action == 'scroll':
+            where, steps = str(call.get('to') or 'down'), 0
+            height = -1
+            while True:
+                got = await self.js(target_id, '__bp.scroll(%s)' % json.dumps('down' if where == 'bottom' else where))
+                steps += 1
+                if where != 'bottom' or steps >= 60 or (got['end'] and got['height'] == height):
+                    break
+                if got['end']:
+                    height = got['height']      # at the end: does more arrive?
+                    await self.settle(target_id, 3)
+                else:
+                    await asyncio.sleep(0.2)
+            return await self.after(target_id, before, 'at the end of the page' if got['end'] else '')
+        session = await self.session(target_id)
+        if action == 'click':
+            place = await self.js(target_id, '__bp.place(%s)' % number)
+            if place.get('error'):
+                raise _PageError(place['error'])
+            note = ''
+            pressed = False
+            if place.get('free'):
+                try:
+                    for kind in ('mouseMoved', 'mousePressed', 'mouseReleased'):
+                        await asyncio.wait_for(self.send.Input.dispatchMouseEvent(params={
+                            'type': kind, 'x': place['x'], 'y': place['y'], 'button': 'none' if kind == 'mouseMoved' else 'left',
+                            'clickCount': 0 if kind == 'mouseMoved' else 1}, session_id=session), timeout=5)
+                        pressed = pressed or kind == 'mousePressed'
+                except asyncio.TimeoutError:
+                    pressed = True       # it went out; a box of the page can hold the answer back
+            if not pressed:
+                note = 'something lay over it; it was pressed directly'
+                await self.js(target_id, '__bp.press(%s)' % number)
+            return await self.after(target_id, before, note)
+        if action == 'type':
+            words = str(call.get('text') or '')
+            got = await self.js(target_id, '__bp.focus(%s)' % number)
+            if got.get('error'):
+                raise _PageError(got['error'])
+            if 'list' in got:
+                got = await self.js(target_id, '__bp.choose(%s, %s)' % (number, json.dumps(words, ensure_ascii=False)))
+                if got.get('error'):
+                    raise _PageError(got['error'])
+            else:
+                if words:
+                    await self.send.Input.insertText(params={'text': words}, session_id=session)
+                else:
+                    for kind in ('keyDown', 'keyUp'):
+                        await self.send.Input.dispatchKeyEvent(params={'type': kind, 'key': 'Backspace', 'code': 'Backspace',
+                                                                       'windowsVirtualKeyCode': 8}, session_id=session)
+                if call.get('submit'):
+                    for kind in ('keyDown', 'keyUp'):
+                        await self.send.Input.dispatchKeyEvent(params={
+                            'type': kind, 'key': 'Enter', 'code': 'Enter', 'windowsVirtualKeyCode': 13,
+                            **({'text': '\r'} if kind == 'keyDown' else {})}, session_id=session)
+            return await self.after(target_id, before)
+        raise _PageError('there is no action %r' % action)
+
+    def said(self):
+        said, self.dialogs = self.dialogs, []
+        return said
+
+
+async def _serve_pages():
+    import types
+    import urllib.request
+    from cdp_use import CDPClient
+    loop = asyncio.get_running_loop()
+    reader = asyncio.StreamReader(limit=16 * 1024 * 1024)
+    await loop.connect_read_pipe(lambda: asyncio.StreamReaderProtocol(reader), sys.stdin)
+    cfg = json.loads(await reader.readline())
+    base = str(cfg.get('cdp_url') or '').strip().rstrip('/')
+    with urllib.request.urlopen(base + '/json/version', timeout=5) as response:
+        socket_url = json.load(response)['webSocketDebuggerUrl']
+    client = CDPClient(socket_url)
+    await client.start()
+    pages = _Pages(cfg, client, base)
+    follow = asyncio.ensure_future(_window_mode_loop(cfg, types.SimpleNamespace(_cdp_client_root=client, cdp_url=base)))
+    try:
+        while True:
+            try:
+                line = await asyncio.wait_for(reader.readline(), timeout=PAGES_IDLE_SECONDS)
+            except asyncio.TimeoutError:
+                break
+            if not line:
+                break
+            call = {}
+            try:
+                call = json.loads(line)
+                result = await asyncio.wait_for(pages.run(call), timeout=120)
+            except _PageError as exc:
+                result = {'ok': False, 'error': str(exc)}
+            except asyncio.TimeoutError:
+                result = {'ok': False, 'error': 'the page took longer than two minutes'}
+            except Exception as exc:
+                result = {'ok': False, 'error': _one_line(str(exc) or exc.__class__.__name__, 400)}
+            _emit_result(dict(result, call=call.get('call')))
+    finally:
+        follow.cancel()
+        await _leave_own_window(cfg)
+        try:
+            await asyncio.wait_for(client.stop(), timeout=3)
+        except Exception:
+            pass
+
+
 async def main():
+    if '--pages' in sys.argv[1:]:
+        await _serve_pages()
+        return
     cfg = json.load(sys.stdin)
     if cfg.get('window_command'):
         try:
@@ -1055,6 +1612,7 @@ async def main():
                 f'Web search policy: always search with {search_engine}. '
                 'Never open or use any other search engine site unless the task explicitly names one.'
             )
+        extend_bits.append(WHERE_YOU_ARE_RULE)
         extend_bits.append(NEEDS_USER_RULE)
         if extend_bits:
             agent_kwargs['extend_system_message'] = '\n\n'.join(extend_bits)
@@ -1139,6 +1697,13 @@ async def main():
         has_content = bool(
             collected['final_result'] or collected['extracted'] or collected['urls'] or collected['action_names']
         )
+        unread = int(model_state.get('bad_answers_most') or 0)
+        if unread >= max_failures and not timed_out and not needs_user:
+            # (the library ends a task after max_failures failed steps in a row; here every one of them was an
+            #  answer that could not be read — see _answer_not_in_format)
+            cfg['_model_answers_unusable'] = (
+                'the model\'s answers could not be read %d times in a row (the last: %s)'
+                % (unread, str(model_state.get('last_bad_answer') or '')[:200]))
         if timed_out:
             note = (
                 f'Browser Use hit the overall time limit ({overall_timeout}s) and was stopped. '
@@ -1164,7 +1729,10 @@ async def main():
             return
         if has_content:
             note = ''
-            if not collected['final_result']:
+            if cfg.get('_model_answers_unusable'):
+                note = ('Browser Use stopped: ' + str(cfg['_model_answers_unusable'])
+                        + '.\n\nWhat it had gathered until then:')
+            elif not collected['final_result']:
                 note = 'Browser Use finished without an explicit final answer. Evidence collected during the run:'
             _emit_result({
                 'ok': True,

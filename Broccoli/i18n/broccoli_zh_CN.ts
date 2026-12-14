@@ -192,6 +192,10 @@ It will not use the AI model open in this web page.</source>
         <translation>0 个成品</translation>
     </message>
     <message>
+        <source>1 hour</source>
+        <translation>1 小时</translation>
+    </message>
+    <message>
         <source>1+ year old</source>
         <translation>1 年以前</translation>
     </message>
@@ -270,6 +274,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A file of this conversation is missing: {name}</source>
         <translation>这段对话缺少一个文件：{name}</translation>
+    </message>
+    <message>
+        <source>A group's setting or a conversation's own switch (right-click its tag) wins over this one. Requests from your iPhone or another Mac run to the end only when their conversation or group is switched on here.</source>
+        <translation>分组的设置或对话自己的开关（右键点它的标签）优先于这里。从 iPhone 或别的 Mac 发来的请求，只有在这台 Mac 上为它的对话或分组打开时才会一直做到完成。</translation>
     </message>
     <message>
         <source>A location is one or more addresses: the public IP of the network (Broccoli asks api.ipify.org for it now and then) or this Mac's local address — exact, with * (192.168.3.*) or as a range (10.0.0.0/8). Where a location matches, the models ticked for it are never used: every model choice takes the next allowed one, and if none is left the task says so instead of using a blocked model.</source>
@@ -408,6 +416,10 @@ It will not use the AI model open in this web page.</source>
         <translation>账号</translation>
     </message>
     <message>
+        <source>Action</source>
+        <translation>动作</translation>
+    </message>
+    <message>
         <source>Active</source>
         <translation>当前</translation>
     </message>
@@ -422,10 +434,6 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add</source>
         <translation>添加</translation>
-    </message>
-    <message>
-        <source>Add &amp; manage profiles</source>
-        <translation>添加与管理配置</translation>
     </message>
     <message>
         <source>Add Comment</source>
@@ -454,6 +462,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add a reminder in Reminders when an agent finishes</source>
         <translation>智能体完成时在“提醒事项”里加一条</translation>
+    </message>
+    <message>
+        <source>Add a role</source>
+        <translation>加一个角色</translation>
     </message>
     <message>
         <source>Add an address under “Send to” first: the test message goes there.</source>
@@ -584,12 +596,20 @@ It will not use the AI model open in this web page.</source>
         <translation>在 ~/.claude/settings.json 和 ~/.codex/hooks.json 的钩子里加上 Broccoli 自己的一条（先给两个文件各留一份副本；别的程序的条目不动；关掉这个开关就把 Broccoli 的那条拿掉）。这一条只告诉 Broccoli 有会话在等：圆点变成橙色。它不会替你批准任何东西。之后新开的会话才生效；Codex 可能会问一次是否信任这个新钩子。</translation>
     </message>
     <message>
+        <source>Adds to {step}</source>
+        <translation>补充{step}</translation>
+    </message>
+    <message>
         <source>Adds “🎛️ Move to” to the Send menu: a brand-new conversation starts and runs on the device you pick. (M4a · BROCCOLI_M4A_MOVE_SEND)</source>
         <translation>在发送菜单里加入「🎛️ 换设备」：新对话会在你选的设备上开始并运行。（M4a · BROCCOLI_M4A_MOVE_SEND）</translation>
     </message>
     <message>
         <source>Add…</source>
         <translation>添加…</translation>
+    </message>
+    <message>
+        <source>Admin rights (sudo)</source>
+        <translation>管理员权限（sudo）</translation>
     </message>
     <message>
         <source>Adopt &amp; Save</source>
@@ -686,6 +706,10 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>全部</translation>
     </message>
     <message>
+        <source>All auto</source>
+        <translation>全部自动</translation>
+    </message>
+    <message>
         <source>All files</source>
         <translation>所有文件</translation>
     </message>
@@ -756,10 +780,6 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
     <message>
         <source>An attachment could not be read: {name}</source>
         <translation>无法读取附件：{name}</translation>
-    </message>
-    <message>
-        <source>An autonomous conversation carries a task through to the end: it plans, runs the steps, checks the result against what you asked for, and goes another round until it is done — every action approved automatically after a backup. It stops only for what needs you (a password, a payment, something physical) and then notifies you; your next message continues the task. A group's setting or a conversation's own switch (right-click its tag) wins over this. Tasks from another device run autonomously only when their conversation or group is switched on here.</source>
-        <translation>全自动的对话会把任务做到底：自己规划、执行步骤、按你的要求核对结果，没做完就再来一轮——每个动作都先备份再自动批准。只有需要你的时候（输入密码、付款、需要动手的操作）才会停下并通知你；你回复后接着做同一个任务。分组的设置或对话自己的开关（右键点它的标签）优先于这里。从其他设备发来的任务，只有在这台 Mac 上为它的对话或分组打开时才会全自动运行。</translation>
     </message>
     <message>
         <source>Annotation pen color</source>
@@ -886,10 +906,6 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>正在应用用户补充的指令</translation>
     </message>
     <message>
-        <source>Approve every action automatically</source>
-        <translation>自动批准所有动作</translation>
-    </message>
-    <message>
         <source>Archive</source>
         <translation>归档</translation>
     </message>
@@ -958,6 +974,10 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>提个问题、粘贴一段文字，或拖入一个文件，就可以开始了。</translation>
     </message>
     <message>
+        <source>Ask me</source>
+        <translation>每次问我</translation>
+    </message>
+    <message>
         <source>Ask the Agent</source>
         <translation>问智能体</translation>
     </message>
@@ -992,6 +1012,10 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
     <message>
         <source>Asking you a question</source>
         <translation>正在向你提问</translation>
+    </message>
+    <message>
+        <source>Asks you</source>
+        <translation>问你</translation>
     </message>
     <message>
         <source>At least one profile has to stay.</source>
@@ -1158,14 +1182,6 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>自动删除 {days} 天以前的截图</translation>
     </message>
     <message>
-        <source>Autonomous mode</source>
-        <translation>全自动模式</translation>
-    </message>
-    <message>
-        <source>Autonomous round {n}: planning the next steps</source>
-        <translation>全自动第 {n} 轮：正在规划下一步</translation>
-    </message>
-    <message>
         <source>Available after the diagram milestone</source>
         <translation>示意图里程碑完成后可用</translation>
     </message>
@@ -1188,6 +1204,10 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
     <message>
         <source>Back to bottom</source>
         <translation>回到底部</translation>
+    </message>
+    <message>
+        <source>Back to default</source>
+        <translation>回到默认</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -1262,6 +1282,10 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>修改前</translation>
     </message>
     <message>
+        <source>Before a question is answered, a model brings the summary of the conversation up to date. When that takes longer than this, the question goes on with the summary as it was; the update is finished in the background.</source>
+        <translation>回答问题之前，会先让模型更新这段对话的摘要。超过这个时间还没更新好，就先用原来的摘要继续，更新在后台做完。</translation>
+    </message>
+    <message>
         <source>Being changed by “{title}”</source>
         <translation>正在被「{title}」修改</translation>
     </message>
@@ -1292,6 +1316,14 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
     <message>
         <source>Bookmark</source>
         <translation>书签</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>在此处开分支</translation>
+    </message>
+    <message>
+        <source>Branch: {question}</source>
+        <translation>分支：{question}</translation>
     </message>
     <message>
         <source>Brings the main window out from the screen edge it hides at, or sends it back.</source>
@@ -1598,10 +1630,6 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>日历</translation>
     </message>
     <message>
-        <source>Calling {source} / {tool}</source>
-        <translation>正在调用 {source} / {tool}</translation>
-    </message>
-    <message>
         <source>Came with this conversation from another Mac</source>
         <translation>随这段对话从另一台 Mac 带过来</translation>
     </message>
@@ -1746,6 +1774,14 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>检查前面各步的结果有没有错误和遗漏。</translation>
     </message>
     <message>
+        <source>Check: fixed ✓</source>
+        <translation>检查：已修好 ✓</translation>
+    </message>
+    <message>
+        <source>Check: not fixed yet → another round</source>
+        <translation>检查：还没好 → 再来一轮</translation>
+    </message>
+    <message>
         <source>Checking @{alias} composer readiness...</source>
         <translation>正在检查 @{alias} 的输入框是否就绪...</translation>
     </message>
@@ -1774,8 +1810,8 @@ Authorization 与只读相关请求头会由上方字段自动生成。</transla
         <translation>正在检查开发者签名…</translation>
     </message>
     <message>
-        <source>Checking the result against the task contract (round {n})</source>
-        <translation>正在按任务的验收标准核对结果（第 {n} 轮）</translation>
+        <source>Checking whether the result can be handed over (round {n})</source>
+        <translation>正在检查结果能不能交付（第 {n} 轮）</translation>
     </message>
     <message>
         <source>Checking…</source>
@@ -1974,6 +2010,14 @@ Broccoli 会用这个配置启动一个单独的 Chrome 窗口。在里面登录
     <message>
         <source>Click the microphone at the right of a prompt box and speak; click again to stop. What you say is turned into text on this Mac, in one language at a time. “Automatic” listens in the first language of Settings → Languages.</source>
         <translation>点输入框右边的麦克风就可以说话，再点一下停止。你说的话在这台 Mac 上转成文字，一次只听一种语言。“自动”听的是 设置 → Languages 里排第一的语言。</translation>
+    </message>
+    <message>
+        <source>Click: on / off · Right-click: settings</source>
+        <translation>单击：开 / 关 · 右键：设置</translation>
+    </message>
+    <message>
+        <source>Clicks and typing</source>
+        <translation>点击和打字</translation>
     </message>
     <message>
         <source>Clipboard: only if this task performs a real Copy command, your current system clipboard may be overwritten. Broccoli announces that before the command and records only before/after hashes and lengths, never the clipboard text. Newly copied plain text is kept only in this task for exact AX insertion; AX-first text transfer does not touch the clipboard.</source>
@@ -2494,10 +2538,6 @@ Reason: {reason}</source>
         <translation>崩溃时也安全的对话保存</translation>
     </message>
     <message>
-        <source>Create and edit your API accounts (endpoint, key, model) here. This page does not select which model to use — choose the default chat, planner, embedding and other roles on the Models page.</source>
-        <translation>在这里创建和编辑你的 API 账户（端点、密钥、模型）。本页不负责选用哪个模型 — 请到“模型”页选择默认聊天、规划器、向量等角色。</translation>
-    </message>
-    <message>
         <source>Created manually</source>
         <translation>手动创建</translation>
     </message>
@@ -2660,10 +2700,6 @@ Reason: {reason}</source>
     <message>
         <source>Delete permanently…</source>
         <translation>彻底删除…</translation>
-    </message>
-    <message>
-        <source>Delete profile</source>
-        <translation>删除配置</translation>
     </message>
     <message>
         <source>Delete profiles</source>
@@ -2836,6 +2872,10 @@ Endpoint URL is empty.</source>
         <translation>讨论</translation>
     </message>
     <message>
+        <source>Disks, system files</source>
+        <translation>抹盘、系统文件</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>显示器</translation>
     </message>
@@ -2856,6 +2896,10 @@ Endpoint URL is empty.</source>
         <translation>文档</translation>
     </message>
     <message>
+        <source>Does it</source>
+        <translation>自己做</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>完成</translation>
     </message>
@@ -2870,6 +2914,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Done — answer ready ({count} chars).</source>
         <translation>完成 — 回答已就绪（{count} 字符）。</translation>
+    </message>
+    <message>
+        <source>Done. The commands that checked it and what they printed are attached.</source>
+        <translation>做完了，附上检查用的命令和输出。</translation>
     </message>
     <message>
         <source>Done: {new} new, {updated} updated.</source>
@@ -2958,6 +3006,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Dynamic step limit reached; continuing without inserting more steps.</source>
         <translation>已达到动态步骤上限；继续执行，不再插入新步骤。</translation>
+    </message>
+    <message>
+        <source>Each request is carried through by itself, round after round, until it is done (Settings › General › Run to the end shows how). Actions are approved after a backup; it stops only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
+        <translation>每个请求都会自己一轮接一轮地做，直到做完（设置 › 通用 › 一直做到完成 里有示例）。动作先备份再批准；只有需要你的时候（比如输入密码）才停下。对话自己的开关（右键点它的标签）优先于这里。</translation>
     </message>
     <message>
         <source>Edge show/hide shortcut must be different from the other shortcuts.</source>
@@ -3172,12 +3224,16 @@ Endpoint URL is empty.</source>
         <translation>所有 Computer Use 模型在当前网络位置都被屏蔽了。请在 设置 → 模型 → 按位置屏蔽模型 里放开一个。</translation>
     </message>
     <message>
+        <source>Every action that changes something waits for your click.</source>
+        <translation>每个会改东西的动作都等你点。</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>已登录订阅的模型都已经是配置了。</translation>
     </message>
     <message>
-        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
-        <translation>所有模型配置都在这里：测试每个配置在这台 Mac 上还能不能用，也可以修改、复制或删除。</translation>
+        <source>Every model profile in one place: test whether each still works from this Mac, change, copy, delete them or choose the one in use. The settings under the table decide how the conversation runs, for all profiles alike.</source>
+        <translation>所有模型配置都在这里：测试每个配置在这台 Mac 上还能不能用，也可以修改、复制、删除，或选一个作为正在使用的配置。表格下面的设置决定这段对话怎么运行，对所有配置都一样。</translation>
     </message>
     <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
@@ -3540,6 +3596,14 @@ Endpoint URL is empty.</source>
         <translation>跟随{step}：{model}</translation>
     </message>
     <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): none is on, so questions are planned as before. A role ticked here is this conversation’s own.</source>
+        <translation>跟随全局角色（Agent 页左边的小圆）：现在一个都没开，所以问题照旧由规划器安排。在这里勾的角色就是这个对话自己的。</translation>
+    </message>
+    <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): {n} talk each question over. A change here makes them this conversation’s own.</source>
+        <translation>跟随全局角色（Agent 页左边的小圆）：{n} 个角色一起讨论每个问题。在这里改了就变成这个对话自己的。</translation>
+    </message>
+    <message>
         <source>Follows the roles of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>正在沿用分组「{name}」的角色。在这里改了就变成这个对话自己的。</translation>
     </message>
@@ -3552,12 +3616,20 @@ Endpoint URL is empty.</source>
         <translation>每个来自 iPhone 的问题，在它的备忘录写好约一分钟后，「提醒事项」里的「Broccoli」列表会响一次提醒（✅ 已回答、⚠️ 没答成、⏳ 等你处理），一天后自动勾掉。（M6 · BROCCOLI_M6_PHONE_REMINDERS）</translation>
     </message>
     <message>
+        <source>For every conversation that chose no roles:</source>
+        <translation>所有没自己选角色的对话：</translation>
+    </message>
+    <message>
         <source>For more of my works, please visit the homepage.</source>
         <translation>想了解我的更多作品，请访问主页。</translation>
     </message>
     <message>
-        <source>For tasks that run while nobody is at the screen. What the review below finds fine runs without asking, after a copy of what it changes: Agent commands, what it hands to Codex / Claude Code, MCP tool calls; editor edits and Computer Use too. Always asked: administrator rights (sudo), erasing a disk, system files, sending anything off this Mac.</source>
-        <translation>用于没人看着屏幕时运行的任务。下面的审核认为没问题的，先复制一份它要改动的东西，然后不问你直接运行：智能体的命令、交给 Codex / Claude Code 的操作、MCP 工具调用；编辑器改动和电脑操作也一样。一定会问你的：管理员权限（sudo）、抹掉磁盘、改系统文件、往这台 Mac 外发送任何东西。</translation>
+        <source>Forget this conversation’s own roles and follow the global roles again (the circles on the Agent page’s left).</source>
+        <translation>不要这个对话自己的角色，重新跟随全局角色（Agent 页左边的小圆）。</translation>
+    </message>
+    <message>
+        <source>Forget this conversation’s own roles and follow those of group “{name}” again.</source>
+        <translation>不要这个对话自己的角色，重新跟随分组「{name}」的角色。</translation>
     </message>
     <message>
         <source>Format external answer</source>
@@ -3724,6 +3796,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Generic AI chat</source>
         <translation>通用 AI 对话</translation>
+    </message>
+    <message>
+        <source>Get the virtual machine back online</source>
+        <translation>修好虚拟机断网</translation>
     </message>
     <message>
         <source>Github Page</source>
@@ -4058,6 +4134,10 @@ Endpoint URL is empty.</source>
         <translation>占用中</translation>
     </message>
     <message>
+        <source>In use for conversations</source>
+        <translation>对话正在用这个配置</translation>
+    </message>
+    <message>
         <source>In {where}.</source>
         <translation>在 {where}。</translation>
     </message>
@@ -4128,6 +4208,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>It has {n} conversations.</source>
         <translation>里面有 {n} 个对话。</translation>
+    </message>
+    <message>
+        <source>It stops and lets you know only when it needs you: a password, a payment, something done by hand, or an action the approval table marks "Asks you" (on All auto, not even then). Your next message carries on with the same task.</source>
+        <translation>只有需要你的时候才停下并通知你：要密码、要付款、要你亲手做的事，或者批准表里写着"问你"的动作（选了"全部自动"时这个也不停）。你回复后接着做同一个任务。</translation>
     </message>
     <message>
         <source>It was downloaded, but the MLX runtime in this Broccoli cannot run it.</source>
@@ -4322,12 +4406,20 @@ Endpoint URL is empty.</source>
         <translation>主导</translation>
     </message>
     <message>
+        <source>Lead decides: {vote}</source>
+        <translation>主导拍板：{vote}</translation>
+    </message>
+    <message>
         <source>Lead: {name}</source>
         <translation>主导：{name}</translation>
     </message>
     <message>
         <source>Lead: {name} ({how})</source>
         <translation>主导：{name}（{how}）</translation>
+    </message>
+    <message>
+        <source>Leads (otherwise the roles name a lead)</source>
+        <translation>担任主导（否则由角色们推举）</translation>
     </message>
     <message>
         <source>Leads the team: scope, priorities, and the call when the others cannot agree.</source>
@@ -4378,6 +4470,10 @@ Endpoint URL is empty.</source>
         <translation>左{key}</translation>
     </message>
     <message>
+        <source>Let a conversation keep going, round after round, until what you asked for is done.</source>
+        <translation>让对话一轮接一轮地做下去，直到你要的做完为止。</translation>
+    </message>
+    <message>
         <source>Let go and keep speaking, click to end</source>
         <translation>松手后继续听，再点一下结束</translation>
     </message>
@@ -4396,10 +4492,6 @@ Endpoint URL is empty.</source>
     <message>
         <source>Let other people send tasks to this Mac</source>
         <translation>允许别人发任务给这台 Mac</translation>
-    </message>
-    <message>
-        <source>Let tasks run without anyone at the screen: every action is approved, after a backup.</source>
-        <translation>让任务在没人看着时也能跑完：每个动作先备份，再自动批准。</translation>
     </message>
     <message>
         <source>Let the AI read from and act in the apps you connect, through the built-in Open Connector.</source>
@@ -4524,6 +4616,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Long press on the circle</source>
         <translation>长按小圆点</translation>
+    </message>
+    <message>
+        <source>Longest run</source>
+        <translation>最长运行时间</translation>
     </message>
     <message>
         <source>Looked up {asked} missing items directly: {filled} found.</source>
@@ -5118,10 +5214,6 @@ Endpoint URL is empty.</source>
         <translation>已在 Apple 备忘录中创建新备忘录“{title}”。</translation>
     </message>
     <message>
-        <source>New profile</source>
-        <translation>新建配置</translation>
-    </message>
-    <message>
         <source>New quick command</source>
         <translation>新建快捷命令</translation>
     </message>
@@ -5238,6 +5330,10 @@ Endpoint URL is empty.</source>
         <translation>没有留「{name}」的副本，所以这次改动不能撤销。</translation>
     </message>
     <message>
+        <source>No count of rounds, steps or commands stops it. The same action again with nothing changed since only gives back what it gave before, so it is told to try another way; when two rounds in a row bring nothing new, it stops and says what is still missing. The longest run below is only a safety net: there it pauses, and your next message carries on.</source>
+        <translation>不按轮数、步数、命令数停。同一个动作在什么都没变的情况下再做一次，只会拿回上次的结果，所以它会被告知换个办法；连续两轮都没有任何新东西时，它就停下，并说清还缺什么。下面的最长运行时间只是保险：到了是暂停，你下一句话就接着做。</translation>
+    </message>
+    <message>
         <source>No current flow</source>
         <translation>没有当前流程图</translation>
     </message>
@@ -5314,6 +5410,10 @@ Endpoint URL is empty.</source>
         <translation>尚未检测到导入的页面。</translation>
     </message>
     <message>
+        <source>No limit</source>
+        <translation>不限</translation>
+    </message>
+    <message>
         <source>No location matches — nothing is blocked.</source>
         <translation>没有匹配的位置，不屏蔽任何模型。</translation>
     </message>
@@ -5348,10 +5448,6 @@ Endpoint URL is empty.</source>
     <message>
         <source>No previous screenshot region found. Take one region screenshot first.</source>
         <translation>没有上一次的截图区域。请先做一次区域截图。</translation>
-    </message>
-    <message>
-        <source>No profile</source>
-        <translation>没有配置</translation>
     </message>
     <message>
         <source>No questions yet.</source>
@@ -5482,6 +5578,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>None</source>
         <translation>无</translation>
+    </message>
+    <message>
+        <source>Normal conversation</source>
+        <translation>普通对话</translation>
     </message>
     <message>
         <source>Not an address: {text}</source>
@@ -5672,6 +5772,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>这段时间没有可写的内容。</translation>
     </message>
     <message>
+        <source>Nothing waits for you: every action is done at once, sudo, sending and payments too. What can be copied is copied first, and the review still sends a clearly wrong approach back to the model.</source>
+        <translation>什么都不等你：每个动作都直接做，sudo、往外发、付款也一样。能备份的先备份，审核仍会把明显不对的做法退回给模型。</translation>
+    </message>
+    <message>
         <source>Nothing was heard.</source>
         <translation>什么都没听到。</translation>
     </message>
@@ -5686,6 +5790,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Now: Working</source>
         <translation>当前：进行中</translation>
+    </message>
+    <message>
+        <source>Number of bars</source>
+        <translation>显示几条</translation>
     </message>
     <message>
         <source>OK</source>
@@ -5714,6 +5822,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off by default. When on, each parallel step is reviewed after every round and runs up to 3 rounds; between rounds the steps see each other's result sheets, and a value one step finds for another step's item goes into that step's sheet. Costs roughly 2-3x more model calls per parallel group.</source>
         <translation>默认关闭。开启后，每个并行步骤每查完一轮都会审核一次，最多查 3 轮；轮与轮之间，各步骤能看到彼此的成果表，一个步骤查到了另一个步骤要的某一项，会填进那个步骤的成果表。每个并行组大约多花 2–3 倍的模型调用。</translation>
+    </message>
+    <message>
+        <source>Off in General › Browser Use</source>
+        <translation>已在 通用 › Browser Use 里关闭</translation>
     </message>
     <message>
         <source>Off in General › Code execution</source>
@@ -5766,6 +5878,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>On by default. While the editor is open, its open files (current, incl. unsaved text) are attached to @web / @localhost / @terminal requests so those targets can propose edits. Turn off if you do not want editor files leaving for unrelated @ requests.</source>
         <translation>默认开启。编辑器打开期间，其打开的文件（当前内容，含未保存文本）会附加到 @web / @localhost / @terminal 请求中，便于这些目标提出修改。若不希望编辑器文件随无关的 @ 请求外发，请关闭。</translation>
+    </message>
+    <message>
+        <source>On for every conversation that chose no roles</source>
+        <translation>已开：所有没自己选角色的对话都用它</translation>
     </message>
     <message>
         <source>On-device</source>
@@ -6052,6 +6168,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>打开截图工具，框选屏幕的一部分。</translation>
     </message>
     <message>
+        <source>Opens this conversation’s By role page</source>
+        <translation>打开这个对话的「按角色」页</translation>
+    </message>
+    <message>
         <source>Opens this layer of the round button's grid.</source>
         <translation>打开最小化圆按钮九宫格的这一层。</translation>
     </message>
@@ -6086,6 +6206,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Orange</source>
         <translation>橙色</translation>
+    </message>
+    <message>
+        <source>Ordinary changes</source>
+        <translation>普通的改动</translation>
     </message>
     <message>
         <source>Organize now</source>
@@ -6272,6 +6396,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>在那里选一个工具，你在它后面写的这一段就会用这个工具来做；工具需要的参数由模型填写。</translation>
     </message>
     <message>
+        <source>Picks {option}</source>
+        <translation>选「{option}」</translation>
+    </message>
+    <message>
         <source>Pin window position</source>
         <translation>固定窗口位置</translation>
     </message>
@@ -6434,6 +6562,14 @@ Goal: {goal}</source>
         <translation>探测失败；将重试</translation>
     </message>
     <message>
+        <source>Process</source>
+        <translation>过程</translation>
+    </message>
+    <message>
+        <source>Process box height</source>
+        <translation>过程框高度</translation>
+    </message>
+    <message>
         <source>Product manager</source>
         <translation>产品经理</translation>
     </message>
@@ -6500,6 +6636,10 @@ Goal: {goal}</source>
         <translation>提示词（{count}）：{names}</translation>
     </message>
     <message>
+        <source>Proposes</source>
+        <translation>提议</translation>
+    </message>
+    <message>
         <source>Protocol: {version}</source>
         <translation>协议：{version}</translation>
     </message>
@@ -6548,8 +6688,8 @@ Goal: {goal}</source>
         <translation>问题</translation>
     </message>
     <message>
-        <source>Question History</source>
-        <translation>提问历史</translation>
+        <source>Question History (default: in order, no branch)</source>
+        <translation>问题历史（默认：按次序排列，不开分支）</translation>
     </message>
     <message>
         <source>Question branches</source>
@@ -6718,6 +6858,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading a file</source>
         <translation>正在读文件</translation>
+    </message>
+    <message>
+        <source>Reading a web page</source>
+        <translation>读取网页</translation>
     </message>
     <message>
         <source>Reading an earlier step's output</source>
@@ -7114,10 +7258,6 @@ Reason: {reason}</source>
         <translation>请求失败：%s</translation>
     </message>
     <message>
-        <source>Requesting Terminal command approval</source>
-        <translation>正在请求批准终端命令</translation>
-    </message>
-    <message>
         <source>Researcher</source>
         <translation>研究员</translation>
     </message>
@@ -7256,6 +7396,10 @@ Query: {query}</source>
         <translation>复核配置：{profile}</translation>
     </message>
     <message>
+        <source>Review unsure, failed</source>
+        <translation>审核没通过或没答出来</translation>
+    </message>
+    <message>
         <source>Reviewer</source>
         <translation>审稿人</translation>
     </message>
@@ -7298,6 +7442,14 @@ Query: {query}</source>
     <message>
         <source>Roles are discussing</source>
         <translation>角色正在讨论</translation>
+    </message>
+    <message>
+        <source>Round 1: checked the network settings and the proxy.</source>
+        <translation>第 1 轮：查了网络设置和代理。</translation>
+    </message>
+    <message>
+        <source>Round 2: turned the proxy off and connected again.</source>
+        <translation>第 2 轮：关掉代理，重新连上了。</translation>
     </message>
     <message>
         <source>Round {n}</source>
@@ -7384,8 +7536,8 @@ Query: {query}</source>
         <translation>运行命令</translation>
     </message>
     <message>
-        <source>Run every conversation autonomously</source>
-        <translation>所有对话都全自动运行</translation>
+        <source>Run every conversation to the end</source>
+        <translation>所有对话都一直做到完成</translation>
     </message>
     <message>
         <source>Run independent steps in parallel automatically</source>
@@ -7400,8 +7552,24 @@ Query: {query}</source>
         <translation>立即执行</translation>
     </message>
     <message>
-        <source>Run this group's conversations autonomously</source>
-        <translation>本组对话全自动运行</translation>
+        <source>Run this command in Terminal and send me what it prints.</source>
+        <translation>请在终端里跑这条命令，把结果发给我。</translation>
+    </message>
+    <message>
+        <source>Run this group's conversations to the end</source>
+        <translation>本组对话都一直做到完成</translation>
+    </message>
+    <message>
+        <source>Run to the end</source>
+        <translation>一直做到完成</translation>
+    </message>
+    <message>
+        <source>Run to the end carries a request through by itself: it plans, does the steps, checks the result against what you asked for, and goes another round until it is done. Its actions are approved as in the Auto column, after a backup, even when the approval table is on Ask me.</source>
+        <translation>一直做到完成会自己把请求做到底：自己规划、执行步骤、按你的要求核对结果，没做完就再来一轮。它的动作按"自动"那一列批准（先备份），即使批准表选的是"每次问我"。</translation>
+    </message>
+    <message>
+        <source>Run to the end, round {n}: planning the next steps</source>
+        <translation>一直做到完成 · 第 {n} 轮：正在规划下一步</translation>
     </message>
     <message>
         <source>Running @{alias}...</source>
@@ -7540,10 +7708,6 @@ Query: {query}</source>
         <translation>成品另存为</translation>
     </message>
     <message>
-        <source>Save profile (keep Settings open)</source>
-        <translation>保存配置（保持设置打开）</translation>
-    </message>
-    <message>
         <source>Save screenshots locally</source>
         <translation>在本地保存截图</translation>
     </message>
@@ -7578,10 +7742,6 @@ Query: {query}</source>
     <message>
         <source>Saved memory</source>
         <translation>已保存记忆</translation>
-    </message>
-    <message>
-        <source>Saved profiles</source>
-        <translation>已存配置</translation>
     </message>
     <message>
         <source>Saved prompts</source>
@@ -7906,6 +8066,10 @@ Query: {query}</source>
     <message>
         <source>Sending memory to write URL...</source>
         <translation>正在把记忆发到写入网址…</translation>
+    </message>
+    <message>
+        <source>Sending out, paying</source>
+        <translation>往外发、付款</translation>
     </message>
     <message>
         <source>Sending prompt to @{alias}...</source>
@@ -8502,6 +8666,10 @@ Goal: {goal}</source>
         <translation>已停止 · 点这里查看</translation>
     </message>
     <message>
+        <source>Stops and waits for you</source>
+        <translation>停下，等你回话</translation>
+    </message>
+    <message>
         <source>Storage engine switches…</source>
         <translation>存储引擎开关…</translation>
     </message>
@@ -8664,6 +8832,10 @@ Goal: {goal}</source>
     <message>
         <source>Takes a screenshot of the same place as the last one.</source>
         <translation>在和上次相同的位置截一张图。</translation>
+    </message>
+    <message>
+        <source>Takes {step}</source>
+        <translation>接手{step}</translation>
     </message>
     <message>
         <source>Talking</source>
@@ -8984,6 +9156,10 @@ Goal: {goal}</source>
         <translation>邮件正文就是这次的回答，这次产出的文件作为附件带上。没跑成、或者停下来等你回答时，发一封短邮件告诉你。Broccoli 自己的日报、周报、月报也这样发。</translation>
     </message>
     <message>
+        <source>The answers of {model} could not be read — switching to {next}</source>
+        <translation>{model} 的回答读不出来 — 换成 {next}</translation>
+    </message>
+    <message>
         <source>The app password is the one your mailbox makes for other programs (some call it an authorization code), in its security settings. It is not your sign-in password. Broccoli keeps it in the keychain of this Mac.</source>
         <translation>授权码是邮箱专门给别的软件用的密码（有的邮箱叫“应用专用密码”），在邮箱的安全设置里生成，不是你的登录密码。Broccoli 把它存在这台 Mac 的钥匙串里。</translation>
     </message>
@@ -9124,8 +9300,8 @@ Goal: {goal}</source>
         <translation>托盘里的文件会随问题一起发。点一下：这次不带。</translation>
     </message>
     <message>
-        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); with this switch off, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
-        <translation>审核列出的文件会先复制到备份文件夹，每段对话一个文件夹（manifest.json 写着每个文件原来在哪）；这个开关关着时，在你点"允许"之后才复制。点击、输入和发到别处的东西无法复制：每次审核都会记进这段对话的 log.jsonl。从 iPhone 或别的 Mac 发来的任务也一样处理。</translation>
+        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); on Ask me, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
+        <translation>审核列出的文件会先复制到备份文件夹，每段对话一个文件夹（manifest.json 写着每个文件原来在哪）；选"每次问我"时，在你点"允许"之后才复制。点击、输入和发到别处的东西无法复制：每次审核都会记进这段对话的 log.jsonl。从 iPhone 或别的 Mac 发来的任务也一样处理。</translation>
     </message>
     <message>
         <source>The fixed Browser Use Chrome instance is already reachable. Open or select the page you want, then run a /browser use task.</source>
@@ -9214,6 +9390,10 @@ Goal: {goal}</source>
     <message>
         <source>The model’s answer could not be read. Tonight’s pass will try again.</source>
         <translation>无法读取模型的回答。今晚的自动整理会再试一次。</translation>
+    </message>
+    <message>
+        <source>The next question goes under “{question}”. Ticked questions sent with it: {n}</source>
+        <translation>下一个问题会接在“{question}”下面，只带已勾选的 {n} 个问题</translation>
     </message>
     <message>
         <source>The notifications for “answer ready”, “run failed” and “waiting for you” use the system notification sound. Focus modes keep them silent.</source>
@@ -9428,10 +9608,6 @@ Goal: {goal}</source>
         <translation>没有“每日”额度：各家算的是 5 小时窗口和每周窗口。“自动”显示两个里用得更多的那个，并标上 5h 或“周”。某家没有你选的那种窗口时，显示它有的那个。上面一个都不选时，显示 CodexBar 里开着的前几家。</translation>
     </message>
     <message>
-        <source>There is no saved profile to delete.</source>
-        <translation>没有可删除的已存配置。</translation>
-    </message>
-    <message>
         <source>There is no terminal text to share.</source>
         <translation>没有可分享的终端文本。</translation>
     </message>
@@ -9458,10 +9634,6 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 原对话只归档、不删除，可以在 设置 › 通用 ›「归档与彻底删除历史」里恢复。</translation>
-    </message>
-    <message>
-        <source>They carry a task through to the end on their own: every action is approved automatically (after a backup), and they stop only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
-        <translation>对话会自己把任务做到底：每个动作都先备份再自动批准，只有需要你的时候（比如输入密码）才停下。对话自己的开关（右键点它的标签）优先于这里。</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9580,6 +9752,10 @@ With headphones this does not happen.</source>
     <message>
         <source>This conversation runs on {device}: what you change here goes there with your next question.</source>
         <translation>这个对话在 {device} 上运行：这里改的角色会随你的下一个问题一起带过去。</translation>
+    </message>
+    <message>
+        <source>This conversation uses its own roles</source>
+        <translation>这个对话用自己的角色</translation>
     </message>
     <message>
         <source>This copy of Broccoli does not include CodexBar.</source>
@@ -9702,6 +9878,10 @@ With headphones this does not happen.</source>
         <translation>四</translation>
     </message>
     <message>
+        <source>Tick the role to see the model it runs on.</source>
+        <translation>勾选这个角色后，这里显示它实际要用的模型。</translation>
+    </message>
+    <message>
         <source>Tidy instructions (the ticked one is used)</source>
         <translation>整理用的提示词（用打勾的那一条）</translation>
     </message>
@@ -9782,6 +9962,10 @@ With headphones this does not happen.</source>
 {lang}</source>
         <translation>目标语言：
 {lang}</translation>
+    </message>
+    <message>
+        <source>Too big to copy</source>
+        <translation>太大、备份不下</translation>
     </message>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
@@ -10108,6 +10292,10 @@ With headphones this does not happen.</source>
         <translation>用量用完</translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation>使用</translation>
+    </message>
+    <message>
         <source>Use "{preview}"</source>
         <translation>使用“{preview}”</translation>
     </message>
@@ -10152,8 +10340,16 @@ With headphones this does not happen.</source>
         <translation>使用记忆检索</translation>
     </message>
     <message>
+        <source>Use the default roles</source>
+        <translation>改回默认角色</translation>
+    </message>
+    <message>
         <source>Use this Chrome window to open pages, sign in, and prepare background tabs. When "Open each task in a new Chrome tab/window" is off, Browser Use will continue from this instance.</source>
         <translation>用这个 Chrome 窗口打开页面、登录并准备后台标签页。当“每个任务在新的 Chrome 标签页/窗口中打开”关闭时，Browser Use 会从这个实例继续。</translation>
+    </message>
+    <message>
+        <source>Use this profile for conversations</source>
+        <translation>用这个配置进行对话</translation>
     </message>
     <message>
         <source>Used for</source>
@@ -10188,8 +10384,16 @@ With headphones this does not happen.</source>
         <translation>已应用用户添加的指令</translation>
     </message>
     <message>
+        <source>Uses group “{name}”’s roles</source>
+        <translation>用分组「{name}」的角色</translation>
+    </message>
+    <message>
         <source>Uses the external CuaDriver.app in standalone mode. Broccoli only displays installation guidance and never runs the installer. Target display limits window selection; it does not move or launch windows there. If no matching window exists, the task stops instead of controlling another screen.</source>
         <translation>以独立模式使用外部 CuaDriver.app。Broccoli 只显示安装指引，绝不会运行安装器。目标显示器只限制窗口选择范围；不会把窗口移动或启动到那里。若没有匹配的窗口，任务会停止，而不是去控制另一块屏幕。</translation>
+    </message>
+    <message>
+        <source>Using a page in Chrome</source>
+        <translation>在 Chrome 里使用网页</translation>
     </message>
     <message>
         <source>Using isolated Browser Use Chrome profile slot {slot} for concurrent automation</source>
@@ -10288,8 +10492,16 @@ With headphones this does not happen.</source>
         <translation>投票</translation>
     </message>
     <message>
+        <source>Votes for {option}</source>
+        <translation>投「{option}」</translation>
+    </message>
+    <message>
         <source>Voting</source>
         <translation>投票中</translation>
+    </message>
+    <message>
+        <source>Wait for the summary</source>
+        <translation>等待摘要更新</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10338,6 +10550,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting: “{title}” is changing {files}</source>
         <translation>等待：「{title}」正在改 {files}</translation>
+    </message>
+    <message>
+        <source>Wants it checked</source>
+        <translation>要求核实</translation>
+    </message>
+    <message>
+        <source>Wants {step} stopped</source>
+        <translation>要求停下{step}</translation>
     </message>
     <message>
         <source>Watch</source>
@@ -10452,6 +10672,10 @@ With headphones this does not happen.</source>
         <translation>需要的参数：</translation>
     </message>
     <message>
+        <source>What the review finds fine is copied first and then done without asking; the rows marked "Asks you" still wait for your click.</source>
+        <translation>审核觉得没问题的，先备份再自己做，不再问你；写着"问你"的那几行仍然等你点。</translation>
+    </message>
+    <message>
         <source>What this role looks after</source>
         <translation>这个角色负责什么</translation>
     </message>
@@ -10524,6 +10748,10 @@ With headphones this does not happen.</source>
         <translation>是否允许模型运行代码，以及每种语言由哪个运行器执行。</translation>
     </message>
     <message>
+        <source>Which actions wait for your click, and which Broccoli does by itself after a backup.</source>
+        <translation>哪些动作要等你点，哪些由 Broccoli 先备份再自己做。</translation>
+    </message>
+    <message>
         <source>Which profile handles chat, planning, embeddings and each specialized step.</source>
         <translation>聊天、规划、向量和各类专项步骤分别由哪个配置处理。</translation>
     </message>
@@ -10534,6 +10762,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias} 要接着哪个 {name} 对话？</translation>
+    </message>
+    <message>
+        <source>While Broccoli works, its steps show in a glass box in the conversation. This is how many lines the box shows; anything longer scrolls inside the box, and everything from the start can be scrolled back to.</source>
+        <translation>Broccoli 干活时，步骤显示在对话里的一个玻璃框中。这里设框里显示几行；更长的在框里上下滚动，从头到尾都能翻回去看。</translation>
     </message>
     <message>
         <source>While a file is open in the Editor</source>
@@ -10566,6 +10798,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Window &amp; startup</source>
         <translation>窗口与启动</translation>
+    </message>
+    <message>
+        <source>Word / PPT scripts</source>
+        <translation>改 Word / PPT 的脚本</translation>
     </message>
     <message>
         <source>Word document</source>
@@ -10964,8 +11200,8 @@ With headphones this does not happen.</source>
         <translation>另一个程序刚刚改了这个文件</translation>
     </message>
     <message>
-        <source>applies from the next question</source>
-        <translation>下一问起生效</translation>
+        <source>applies now</source>
+        <translation>立即生效</translation>
     </message>
     <message>
         <source>audio</source>
@@ -11096,6 +11332,10 @@ With headphones this does not happen.</source>
         <translation>证据：</translation>
     </message>
     <message>
+        <source>exit code {n}</source>
+        <translation>退出码 {n}</translation>
+    </message>
+    <message>
         <source>external target</source>
         <translation>外部目标</translation>
     </message>
@@ -11200,12 +11440,20 @@ With headphones this does not happen.</source>
         <translation>最近一轮回答里的，还没保留</translation>
     </message>
     <message>
+        <source>in {folder}</source>
+        <translation>在 {folder}</translation>
+    </message>
+    <message>
         <source>inject_note must be a non-empty string</source>
         <translation>inject_note 必须是非空字符串</translation>
     </message>
     <message>
         <source>interactive</source>
         <translation>交互</translation>
+    </message>
+    <message>
+        <source>is thinking</source>
+        <translation>正在想</translation>
     </message>
     <message>
         <source>it could not write to iCloud Drive</source>
@@ -11342,6 +11590,10 @@ With headphones this does not happen.</source>
     <message>
         <source>no JSON object in the model reply</source>
         <translation>模型回复中没有 JSON 对象</translation>
+    </message>
+    <message>
+        <source>no output</source>
+        <translation>没有输出</translation>
     </message>
     <message>
         <source>no password is kept for it</source>
@@ -11952,6 +12204,10 @@ With headphones this does not happen.</source>
         <translation>{level}（这个模型已关）</translation>
     </message>
     <message>
+        <source>{level} (the service ignores it)</source>
+        <translation>{level}（服务不理这个参数）</translation>
+    </message>
+    <message>
         <source>{low}–{high}, default {default}</source>
         <translation>{low}–{high}，默认 {default}</translation>
     </message>
@@ -12036,8 +12292,16 @@ With headphones this does not happen.</source>
         <translation>{n} 小时前</translation>
     </message>
     <message>
+        <source>{n} hours</source>
+        <translation>{n} 小时</translation>
+    </message>
+    <message>
         <source>{n} item{s} · {label}</source>
         <translation>{n} 项 · {label}</translation>
+    </message>
+    <message>
+        <source>{n} lines</source>
+        <translation>{n} 行</translation>
     </message>
     <message>
         <source>{n} messages detected</source>
@@ -12046,6 +12310,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} min ago</source>
         <translation>{n} 分钟前</translation>
+    </message>
+    <message>
+        <source>{n} minutes</source>
+        <translation>{n} 分钟</translation>
     </message>
     <message>
         <source>{n} more · type to search all</source>
@@ -12090,6 +12358,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} skipped: a task started</source>
         <translation>{n} 个已跳过：任务开始运行了</translation>
+    </message>
+    <message>
+        <source>{n} steps</source>
+        <translation>{n} 步</translation>
     </message>
     <message>
         <source>{p} pages · {b} batch{es}</source>
@@ -12332,6 +12604,10 @@ With headphones this does not happen.</source>
         <translation>「{name}」之后又被改名或挪动了，所以这次改动不能撤销。</translation>
     </message>
     <message>
+        <source>… earlier output omitted …</source>
+        <translation>…… 更早的输出已省略 ……</translation>
+    </message>
+    <message>
         <source>… {n} more conversation{s} (nothing deleted · search finds all · limit adjustable in Settings)</source>
         <translation>… 还有 {n} 个对话（未删除 · 搜索可找到全部 · 数量上限可在设置中调整）</translation>
     </message>
@@ -12358,6 +12634,14 @@ With headphones this does not happen.</source>
     <message>
         <source>→ {app}…</source>
         <translation>→ {app}…</translation>
+    </message>
+    <message>
+        <source>↓ {n} new</source>
+        <translation>↓ {n} 条新消息</translation>
+    </message>
+    <message>
+        <source>↩ replies to {name}</source>
+        <translation>↩ 回应 {name}</translation>
     </message>
     <message>
         <source>↳ detail</source>

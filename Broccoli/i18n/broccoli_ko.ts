@@ -192,6 +192,10 @@ It will not use the AI model open in this web page.</source>
         <translation>결과물 0개</translation>
     </message>
     <message>
+        <source>1 hour</source>
+        <translation>1시간</translation>
+    </message>
+    <message>
         <source>1+ year old</source>
         <translation>1년 이상 전</translation>
     </message>
@@ -270,6 +274,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A file of this conversation is missing: {name}</source>
         <translation>이 대화의 파일이 없습니다: {name}</translation>
+    </message>
+    <message>
+        <source>A group's setting or a conversation's own switch (right-click its tag) wins over this one. Requests from your iPhone or another Mac run to the end only when their conversation or group is switched on here.</source>
+        <translation>그룹 설정이나 대화별 스위치(태그를 오른쪽 클릭)가 이 설정보다 우선합니다. iPhone이나 다른 Mac에서 온 요청은 이 Mac에서 해당 대화나 그룹을 켰을 때만 끝까지 실행됩니다.</translation>
     </message>
     <message>
         <source>A location is one or more addresses: the public IP of the network (Broccoli asks api.ipify.org for it now and then) or this Mac's local address — exact, with * (192.168.3.*) or as a range (10.0.0.0/8). Where a location matches, the models ticked for it are never used: every model choice takes the next allowed one, and if none is left the task says so instead of using a blocked model.</source>
@@ -408,6 +416,10 @@ It will not use the AI model open in this web page.</source>
         <translation>계정</translation>
     </message>
     <message>
+        <source>Action</source>
+        <translation>동작</translation>
+    </message>
+    <message>
         <source>Active</source>
         <translation>활성</translation>
     </message>
@@ -422,10 +434,6 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add</source>
         <translation>추가</translation>
-    </message>
-    <message>
-        <source>Add &amp; manage profiles</source>
-        <translation>프로필 추가 및 관리</translation>
     </message>
     <message>
         <source>Add Comment</source>
@@ -454,6 +462,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add a reminder in Reminders when an agent finishes</source>
         <translation>에이전트가 끝나면 미리 알림에 항목 추가</translation>
+    </message>
+    <message>
+        <source>Add a role</source>
+        <translation>역할 추가</translation>
     </message>
     <message>
         <source>Add an address under “Send to” first: the test message goes there.</source>
@@ -584,12 +596,20 @@ It will not use the AI model open in this web page.</source>
         <translation>~/.claude/settings.json과 ~/.codex/hooks.json의 훅에 Broccoli 항목을 추가합니다(각 파일의 사본을 먼저 보관하고, 다른 프로그램의 항목은 건드리지 않으며, 이 옵션을 끄면 Broccoli 항목을 다시 제거합니다). 이 항목은 세션이 대기 중이라는 것만 Broccoli에 알려 주며, 그러면 점이 주황색으로 바뀝니다. 아무것도 승인하지 않습니다. 이후에 시작한 세션부터 적용되며, Codex가 새 훅을 신뢰할지 한 번 물어볼 수 있습니다.</translation>
     </message>
     <message>
+        <source>Adds to {step}</source>
+        <translation>{step} 보충</translation>
+    </message>
+    <message>
         <source>Adds “🎛️ Move to” to the Send menu: a brand-new conversation starts and runs on the device you pick. (M4a · BROCCOLI_M4A_MOVE_SEND)</source>
         <translation>보내기 메뉴에 “🎛️ 기기로 이동”을 추가합니다. 선택한 기기에서 새 대화가 시작되어 실행됩니다. (M4a · BROCCOLI_M4A_MOVE_SEND)</translation>
     </message>
     <message>
         <source>Add…</source>
         <translation>추가…</translation>
+    </message>
+    <message>
+        <source>Admin rights (sudo)</source>
+        <translation>관리자 권한(sudo)</translation>
     </message>
     <message>
         <source>Adopt &amp; Save</source>
@@ -686,6 +706,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>모두</translation>
     </message>
     <message>
+        <source>All auto</source>
+        <translation>전부 자동</translation>
+    </message>
+    <message>
         <source>All files</source>
         <translation>모든 파일</translation>
     </message>
@@ -756,10 +780,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>An attachment could not be read: {name}</source>
         <translation>첨부 파일을 읽을 수 없습니다: {name}</translation>
-    </message>
-    <message>
-        <source>An autonomous conversation carries a task through to the end: it plans, runs the steps, checks the result against what you asked for, and goes another round until it is done — every action approved automatically after a backup. It stops only for what needs you (a password, a payment, something physical) and then notifies you; your next message continues the task. A group's setting or a conversation's own switch (right-click its tag) wins over this. Tasks from another device run autonomously only when their conversation or group is switched on here.</source>
-        <translation>자율 대화는 작업을 끝까지 수행합니다. 계획을 세우고, 단계를 실행하고, 요청한 내용과 결과를 대조한 뒤 완료될 때까지 다시 반복하며, 모든 동작은 백업 후 자동으로 승인됩니다. 사용자가 꼭 필요한 경우(암호, 결제, 물리적인 일)에만 멈추고 알림을 보내며, 다음 메시지를 보내면 작업이 이어집니다. 그룹 설정이나 대화 자체의 스위치(태그를 오른쪽 클릭)가 이 설정보다 우선합니다. 다른 기기에서 온 작업은 해당 대화나 그룹이 여기에서 켜져 있을 때만 자율적으로 실행됩니다.</translation>
     </message>
     <message>
         <source>Annotation pen color</source>
@@ -886,10 +906,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>사용자가 추가한 지시 적용 중</translation>
     </message>
     <message>
-        <source>Approve every action automatically</source>
-        <translation>모든 동작 자동 승인</translation>
-    </message>
-    <message>
         <source>Archive</source>
         <translation>아카이브</translation>
     </message>
@@ -958,6 +974,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>질문하거나, 텍스트를 붙여넣거나, 파일을 끌어다 놓아 시작하세요.</translation>
     </message>
     <message>
+        <source>Ask me</source>
+        <translation>매번 묻기</translation>
+    </message>
+    <message>
         <source>Ask the Agent</source>
         <translation>에이전트에게 묻기</translation>
     </message>
@@ -992,6 +1012,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Asking you a question</source>
         <translation>사용자에게 질문하는 중</translation>
+    </message>
+    <message>
+        <source>Asks you</source>
+        <translation>물어봄</translation>
     </message>
     <message>
         <source>At least one profile has to stay.</source>
@@ -1158,14 +1182,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>{days}일이 지난 스크린샷 자동 삭제</translation>
     </message>
     <message>
-        <source>Autonomous mode</source>
-        <translation>자율 모드</translation>
-    </message>
-    <message>
-        <source>Autonomous round {n}: planning the next steps</source>
-        <translation>자율 {n}라운드: 다음 단계 계획 중</translation>
-    </message>
-    <message>
         <source>Available after the diagram milestone</source>
         <translation>다이어그램 마일스톤 이후 사용 가능</translation>
     </message>
@@ -1188,6 +1204,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Back to bottom</source>
         <translation>맨 아래로</translation>
+    </message>
+    <message>
+        <source>Back to default</source>
+        <translation>기본값으로 돌아가기</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -1262,6 +1282,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>변경 전</translation>
     </message>
     <message>
+        <source>Before a question is answered, a model brings the summary of the conversation up to date. When that takes longer than this, the question goes on with the summary as it was; the update is finished in the background.</source>
+        <translation>질문에 답하기 전에 모델이 대화 요약을 업데이트합니다. 이 시간보다 오래 걸리면 기존 요약으로 계속하고 업데이트는 백그라운드에서 마칩니다.</translation>
+    </message>
+    <message>
         <source>Being changed by “{title}”</source>
         <translation>“{title}”에서 변경 중</translation>
     </message>
@@ -1292,6 +1316,14 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Bookmark</source>
         <translation>책갈피</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>여기서 분기</translation>
+    </message>
+    <message>
+        <source>Branch: {question}</source>
+        <translation>분기: {question}</translation>
     </message>
     <message>
         <source>Brings the main window out from the screen edge it hides at, or sends it back.</source>
@@ -1598,10 +1630,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>캘린더</translation>
     </message>
     <message>
-        <source>Calling {source} / {tool}</source>
-        <translation>{source} / {tool} 호출 중</translation>
-    </message>
-    <message>
         <source>Came with this conversation from another Mac</source>
         <translation>이 대화와 함께 다른 Mac에서 옴</translation>
     </message>
@@ -1746,6 +1774,14 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>이전 단계들의 결과에 오류나 누락이 없는지 확인합니다.</translation>
     </message>
     <message>
+        <source>Check: fixed ✓</source>
+        <translation>확인: 해결됨 ✓</translation>
+    </message>
+    <message>
+        <source>Check: not fixed yet → another round</source>
+        <translation>확인: 아직 안 됨 → 한 라운드 더</translation>
+    </message>
+    <message>
         <source>Checking @{alias} composer readiness...</source>
         <translation>@{alias} 입력란 준비 상태 확인 중...</translation>
     </message>
@@ -1774,8 +1810,8 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>개발자 서명 확인 중…</translation>
     </message>
     <message>
-        <source>Checking the result against the task contract (round {n})</source>
-        <translation>작업 계약과 결과 대조 중({n}라운드)</translation>
+        <source>Checking whether the result can be handed over (round {n})</source>
+        <translation>결과를 넘겨줄 수 있는지 확인하는 중 ({n}라운드)</translation>
     </message>
     <message>
         <source>Checking…</source>
@@ -1974,6 +2010,14 @@ Broccoli가 이 프로필로 별도의 Chrome 윈도우를 실행합니다. 그�
     <message>
         <source>Click the microphone at the right of a prompt box and speak; click again to stop. What you say is turned into text on this Mac, in one language at a time. “Automatic” listens in the first language of Settings → Languages.</source>
         <translation>입력 상자 오른쪽의 마이크를 클릭하고 말하세요. 다시 클릭하면 중지합니다. 말한 내용은 이 Mac에서 텍스트로 변환되며, 한 번에 한 가지 언어만 인식합니다. “자동”은 설정 → 언어의 첫 번째 언어로 듣습니다.</translation>
+    </message>
+    <message>
+        <source>Click: on / off · Right-click: settings</source>
+        <translation>클릭: 켜기 / 끄기 · 오른쪽 클릭: 설정</translation>
+    </message>
+    <message>
+        <source>Clicks and typing</source>
+        <translation>클릭과 입력</translation>
     </message>
     <message>
         <source>Clipboard: only if this task performs a real Copy command, your current system clipboard may be overwritten. Broccoli announces that before the command and records only before/after hashes and lengths, never the clipboard text. Newly copied plain text is kept only in this task for exact AX insertion; AX-first text transfer does not touch the clipboard.</source>
@@ -2494,10 +2538,6 @@ Reason: {reason}</source>
         <translation>충돌에도 안전한 대화 저장</translation>
     </message>
     <message>
-        <source>Create and edit your API accounts (endpoint, key, model) here. This page does not select which model to use — choose the default chat, planner, embedding and other roles on the Models page.</source>
-        <translation>여기에서 API 계정(엔드포인트, 키, 모델)을 생성하고 편집합니다. 이 페이지에서는 사용할 모델을 선택하지 않습니다. 기본 채팅, 플래너, 임베딩 및 기타 역할은 모델 페이지에서 선택하세요.</translation>
-    </message>
-    <message>
         <source>Created manually</source>
         <translation>수동으로 생성됨</translation>
     </message>
@@ -2660,10 +2700,6 @@ Reason: {reason}</source>
     <message>
         <source>Delete permanently…</source>
         <translation>영구 삭제…</translation>
-    </message>
-    <message>
-        <source>Delete profile</source>
-        <translation>프로필 삭제</translation>
     </message>
     <message>
         <source>Delete profiles</source>
@@ -2836,6 +2872,10 @@ Endpoint URL is empty.</source>
         <translation>토론</translation>
     </message>
     <message>
+        <source>Disks, system files</source>
+        <translation>디스크, 시스템</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>디스플레이</translation>
     </message>
@@ -2856,6 +2896,10 @@ Endpoint URL is empty.</source>
         <translation>문서</translation>
     </message>
     <message>
+        <source>Does it</source>
+        <translation>직접 실행</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>완료</translation>
     </message>
@@ -2870,6 +2914,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Done — answer ready ({count} chars).</source>
         <translation>완료 — 답변 준비됨({count}자).</translation>
+    </message>
+    <message>
+        <source>Done. The commands that checked it and what they printed are attached.</source>
+        <translation>완료. 확인에 쓴 명령과 출력을 첨부함.</translation>
     </message>
     <message>
         <source>Done: {new} new, {updated} updated.</source>
@@ -2958,6 +3006,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Dynamic step limit reached; continuing without inserting more steps.</source>
         <translation>동적 단계 한도에 도달했습니다. 단계를 더 삽입하지 않고 계속합니다.</translation>
+    </message>
+    <message>
+        <source>Each request is carried through by itself, round after round, until it is done (Settings › General › Run to the end shows how). Actions are approved after a backup; it stops only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
+        <translation>각 요청은 끝날 때까지 라운드를 거듭하며 스스로 처리됩니다(설정 › 일반 › 끝까지 실행에서 예시 확인). 동작은 백업 후 승인되며, 비밀번호처럼 사용자가 필요할 때만 멈춥니다. 대화별 스위치(태그를 오른쪽 클릭)가 이보다 우선합니다.</translation>
     </message>
     <message>
         <source>Edge show/hide shortcut must be different from the other shortcuts.</source>
@@ -3172,12 +3224,16 @@ Endpoint URL is empty.</source>
         <translation>이 네트워크 위치에서는 모든 Computer Use 모델이 차단되어 있습니다. 설정 → 모델 → 위치별 모델에서 하나를 허용하세요.</translation>
     </message>
     <message>
+        <source>Every action that changes something waits for your click.</source>
+        <translation>무언가를 바꾸는 동작은 모두 클릭을 기다립니다.</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>로그인한 구독의 모든 모델이 이미 프로필로 추가되어 있습니다.</translation>
     </message>
     <message>
-        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
-        <translation>모든 모델 프로필을 한곳에서: 이 Mac에서 아직 작동하는지 테스트하고, 변경·복사·삭제할 수 있습니다.</translation>
+        <source>Every model profile in one place: test whether each still works from this Mac, change, copy, delete them or choose the one in use. The settings under the table decide how the conversation runs, for all profiles alike.</source>
+        <translation>모든 모델 프로필을 한곳에: 이 Mac에서 아직 되는지 테스트하고, 변경·복사·삭제하거나 사용할 프로필을 고르세요. 표 아래 설정은 모든 프로필에 똑같이 적용되어 대화가 진행되는 방식을 정합니다.</translation>
     </message>
     <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
@@ -3540,6 +3596,14 @@ Endpoint URL is empty.</source>
         <translation>{step} 따르기: {model}</translation>
     </message>
     <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): none is on, so questions are planned as before. A role ticked here is this conversation’s own.</source>
+        <translation>전체 역할(Agent 페이지 왼쪽의 원)을 따릅니다: 켜진 것이 없어 질문은 전처럼 계획됩니다. 여기서 체크한 역할은 이 대화만의 역할이 됩니다.</translation>
+    </message>
+    <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): {n} talk each question over. A change here makes them this conversation’s own.</source>
+        <translation>전체 역할(Agent 페이지 왼쪽의 원)을 따릅니다: {n}개 역할이 각 질문을 함께 논의합니다. 여기서 바꾸면 이 대화만의 역할이 됩니다.</translation>
+    </message>
+    <message>
         <source>Follows the roles of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>그룹 “{name}”의 역할을 따릅니다. 여기서 변경하면 이 대화만의 역할이 됩니다.</translation>
     </message>
@@ -3552,12 +3616,20 @@ Endpoint URL is empty.</source>
         <translation>iPhone에서 보낸 질문마다 메모가 작성되고 약 1분 뒤 미리 알림 목록 “Broccoli”의 미리 알림이 울리며(✅ 답변됨, ⚠️ 답변 안 됨, ⏳ 응답 대기 중), 하루 뒤 자동으로 완료 처리됩니다. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</translation>
     </message>
     <message>
+        <source>For every conversation that chose no roles:</source>
+        <translation>역할을 고르지 않은 모든 대화에서:</translation>
+    </message>
+    <message>
         <source>For more of my works, please visit the homepage.</source>
         <translation>더 많은 작품은 홈페이지에서 확인하세요.</translation>
     </message>
     <message>
-        <source>For tasks that run while nobody is at the screen. What the review below finds fine runs without asking, after a copy of what it changes: Agent commands, what it hands to Codex / Claude Code, MCP tool calls; editor edits and Computer Use too. Always asked: administrator rights (sudo), erasing a disk, system files, sending anything off this Mac.</source>
-        <translation>화면 앞에 아무도 없을 때 실행되는 작업을 위한 설정입니다. 아래 검토에서 문제없다고 판단한 것은 변경 대상을 복사해 둔 뒤 묻지 않고 실행합니다. 에이전트 명령, Codex / Claude Code에 넘기는 작업, MCP 도구 호출은 물론 편집기 수정과 Computer Use도 해당됩니다. 항상 물어보는 것: 관리자 권한(sudo), 디스크 지우기, 시스템 파일, 이 Mac 밖으로 무언가를 보내는 일.</translation>
+        <source>Forget this conversation’s own roles and follow the global roles again (the circles on the Agent page’s left).</source>
+        <translation>이 대화만의 역할을 버리고 다시 전체 역할(Agent 페이지 왼쪽의 원)을 따릅니다.</translation>
+    </message>
+    <message>
+        <source>Forget this conversation’s own roles and follow those of group “{name}” again.</source>
+        <translation>이 대화만의 역할을 버리고 다시 그룹 “{name}”의 역할을 따릅니다.</translation>
     </message>
     <message>
         <source>Format external answer</source>
@@ -3724,6 +3796,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Generic AI chat</source>
         <translation>일반 AI 채팅</translation>
+    </message>
+    <message>
+        <source>Get the virtual machine back online</source>
+        <translation>가상 머신 인터넷 연결을 고쳐 줘</translation>
     </message>
     <message>
         <source>Github Page</source>
@@ -4058,6 +4134,10 @@ Endpoint URL is empty.</source>
         <translation>사용 중</translation>
     </message>
     <message>
+        <source>In use for conversations</source>
+        <translation>대화에 사용 중</translation>
+    </message>
+    <message>
         <source>In {where}.</source>
         <translation>위치: {where}.</translation>
     </message>
@@ -4128,6 +4208,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>It has {n} conversations.</source>
         <translation>대화가 {n}개 있습니다.</translation>
+    </message>
+    <message>
+        <source>It stops and lets you know only when it needs you: a password, a payment, something done by hand, or an action the approval table marks "Asks you" (on All auto, not even then). Your next message carries on with the same task.</source>
+        <translation>필요할 때만 멈추고 알려 줍니다. 비밀번호, 결제, 직접 해야 하는 일, 또는 승인 표에서 "물어봄"인 동작입니다("전부 자동"이면 이때도 멈추지 않음). 다음 메시지를 보내면 같은 작업을 이어 갑니다.</translation>
     </message>
     <message>
         <source>It was downloaded, but the MLX runtime in this Broccoli cannot run it.</source>
@@ -4322,12 +4406,20 @@ Endpoint URL is empty.</source>
         <translation>리더</translation>
     </message>
     <message>
+        <source>Lead decides: {vote}</source>
+        <translation>리드 결정: {vote}</translation>
+    </message>
+    <message>
         <source>Lead: {name}</source>
         <translation>리더: {name}</translation>
     </message>
     <message>
         <source>Lead: {name} ({how})</source>
         <translation>리더: {name}({how})</translation>
+    </message>
+    <message>
+        <source>Leads (otherwise the roles name a lead)</source>
+        <translation>리드 맡기(아니면 역할들이 리드를 추천)</translation>
     </message>
     <message>
         <source>Leads the team: scope, priorities, and the call when the others cannot agree.</source>
@@ -4378,6 +4470,10 @@ Endpoint URL is empty.</source>
         <translation>왼쪽 {key}</translation>
     </message>
     <message>
+        <source>Let a conversation keep going, round after round, until what you asked for is done.</source>
+        <translation>요청한 일이 끝날 때까지 대화가 라운드를 거듭하며 계속하게 합니다.</translation>
+    </message>
+    <message>
         <source>Let go and keep speaking, click to end</source>
         <translation>놓은 뒤 계속 말하고, 클릭하면 종료</translation>
     </message>
@@ -4396,10 +4492,6 @@ Endpoint URL is empty.</source>
     <message>
         <source>Let other people send tasks to this Mac</source>
         <translation>다른 사람이 이 Mac으로 작업 보내기 허용</translation>
-    </message>
-    <message>
-        <source>Let tasks run without anyone at the screen: every action is approved, after a backup.</source>
-        <translation>화면 앞에 아무도 없어도 작업 실행: 모든 동작을 백업 후 승인합니다.</translation>
     </message>
     <message>
         <source>Let the AI read from and act in the apps you connect, through the built-in Open Connector.</source>
@@ -4524,6 +4616,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Long press on the circle</source>
         <translation>원을 길게 누르기</translation>
+    </message>
+    <message>
+        <source>Longest run</source>
+        <translation>최대 실행 시간</translation>
     </message>
     <message>
         <source>Looked up {asked} missing items directly: {filled} found.</source>
@@ -5118,10 +5214,6 @@ Endpoint URL is empty.</source>
         <translation>Apple 메모에 새 메모 "{title}"을(를) 생성했습니다.</translation>
     </message>
     <message>
-        <source>New profile</source>
-        <translation>새 프로필</translation>
-    </message>
-    <message>
         <source>New quick command</source>
         <translation>새 빠른 명령</translation>
     </message>
@@ -5238,6 +5330,10 @@ Endpoint URL is empty.</source>
         <translation>“{name}”의 사본을 보관하지 않아 이 변경을 실행 취소할 수 없습니다.</translation>
     </message>
     <message>
+        <source>No count of rounds, steps or commands stops it. The same action again with nothing changed since only gives back what it gave before, so it is told to try another way; when two rounds in a row bring nothing new, it stops and says what is still missing. The longest run below is only a safety net: there it pauses, and your next message carries on.</source>
+        <translation>라운드·단계·명령 수로는 멈추지 않습니다. 아무것도 바뀌지 않았는데 같은 동작을 다시 하면 이전과 같은 결과만 돌아오므로 다른 방법을 시도하라고 알립니다. 두 라운드 연속으로 새로운 것이 없으면 멈추고 아직 부족한 것을 알려 줍니다. 아래의 최대 실행 시간은 안전장치일 뿐이며, 그때는 일시 정지하고 다음 메시지에서 이어서 합니다.</translation>
+    </message>
+    <message>
         <source>No current flow</source>
         <translation>현재 흐름도 없음</translation>
     </message>
@@ -5314,6 +5410,10 @@ Endpoint URL is empty.</source>
         <translation>가져온 페이지가 아직 감지되지 않았습니다.</translation>
     </message>
     <message>
+        <source>No limit</source>
+        <translation>제한 없음</translation>
+    </message>
+    <message>
         <source>No location matches — nothing is blocked.</source>
         <translation>일치하는 위치 없음 — 차단된 것이 없습니다.</translation>
     </message>
@@ -5348,10 +5448,6 @@ Endpoint URL is empty.</source>
     <message>
         <source>No previous screenshot region found. Take one region screenshot first.</source>
         <translation>이전 스크린샷 영역이 없습니다. 먼저 영역 스크린샷을 한 번 찍으세요.</translation>
-    </message>
-    <message>
-        <source>No profile</source>
-        <translation>프로필 없음</translation>
     </message>
     <message>
         <source>No questions yet.</source>
@@ -5482,6 +5578,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>None</source>
         <translation>없음</translation>
+    </message>
+    <message>
+        <source>Normal conversation</source>
+        <translation>일반 대화</translation>
     </message>
     <message>
         <source>Not an address: {text}</source>
@@ -5672,6 +5772,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>이 기간에는 작성할 내용이 없습니다.</translation>
     </message>
     <message>
+        <source>Nothing waits for you: every action is done at once, sudo, sending and payments too. What can be copied is copied first, and the review still sends a clearly wrong approach back to the model.</source>
+        <translation>아무것도 기다리지 않습니다. sudo, 외부 전송, 결제까지 모든 동작을 바로 실행합니다. 복사할 수 있는 것은 먼저 복사하고, 검토는 여전히 명백히 잘못된 방법을 모델에 되돌려 보냅니다.</translation>
+    </message>
+    <message>
         <source>Nothing was heard.</source>
         <translation>아무것도 들리지 않았습니다.</translation>
     </message>
@@ -5686,6 +5790,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Now: Working</source>
         <translation>현재: 처리 중</translation>
+    </message>
+    <message>
+        <source>Number of bars</source>
+        <translation>막대 개수</translation>
     </message>
     <message>
         <source>OK</source>
@@ -5714,6 +5822,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off by default. When on, each parallel step is reviewed after every round and runs up to 3 rounds; between rounds the steps see each other's result sheets, and a value one step finds for another step's item goes into that step's sheet. Costs roughly 2-3x more model calls per parallel group.</source>
         <translation>기본적으로 꺼져 있습니다. 켜면 각 병렬 단계를 라운드마다 검토하고 최대 3라운드까지 실행합니다. 라운드 사이에 단계들은 서로의 결과 시트를 볼 수 있으며, 한 단계가 다른 단계의 항목에 해당하는 값을 찾으면 그 단계의 시트에 기록됩니다. 병렬 그룹당 모델 호출이 약 2-3배 늘어납니다.</translation>
+    </message>
+    <message>
+        <source>Off in General › Browser Use</source>
+        <translation>일반 › Browser Use에서 꺼짐</translation>
     </message>
     <message>
         <source>Off in General › Code execution</source>
@@ -5766,6 +5878,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>On by default. While the editor is open, its open files (current, incl. unsaved text) are attached to @web / @localhost / @terminal requests so those targets can propose edits. Turn off if you do not want editor files leaving for unrelated @ requests.</source>
         <translation>기본적으로 켜져 있습니다. 편집기가 열려 있는 동안 열린 파일(저장하지 않은 텍스트를 포함한 현재 상태)이 @web / @localhost / @terminal 요청에 첨부되어 해당 대상이 수정을 제안할 수 있습니다. 관련 없는 @ 요청에 편집기 파일이 전송되는 것을 원하지 않으면 끄세요.</translation>
+    </message>
+    <message>
+        <source>On for every conversation that chose no roles</source>
+        <translation>켜짐: 역할을 고르지 않은 모든 대화에서 사용</translation>
     </message>
     <message>
         <source>On-device</source>
@@ -6052,6 +6168,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>스크린샷 도구를 열어 화면의 일부를 선택합니다.</translation>
     </message>
     <message>
+        <source>Opens this conversation’s By role page</source>
+        <translation>이 대화의 “역할별” 페이지 열기</translation>
+    </message>
+    <message>
         <source>Opens this layer of the round button's grid.</source>
         <translation>둥근 버튼 격자의 이 레이어를 엽니다.</translation>
     </message>
@@ -6086,6 +6206,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Orange</source>
         <translation>주황색</translation>
+    </message>
+    <message>
+        <source>Ordinary changes</source>
+        <translation>일반 변경</translation>
     </message>
     <message>
         <source>Organize now</source>
@@ -6272,6 +6396,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>거기서 도구를 고르면 그 뒤에 쓴 단락은 그 도구로 처리됩니다. 도구에 필요한 값은 모델이 채웁니다.</translation>
     </message>
     <message>
+        <source>Picks {option}</source>
+        <translation>“{option}” 선택</translation>
+    </message>
+    <message>
         <source>Pin window position</source>
         <translation>윈도우 위치 고정</translation>
     </message>
@@ -6434,6 +6562,14 @@ Goal: {goal}</source>
         <translation>감지 실패, 다시 시도 예정</translation>
     </message>
     <message>
+        <source>Process</source>
+        <translation>과정</translation>
+    </message>
+    <message>
+        <source>Process box height</source>
+        <translation>과정 상자 높이</translation>
+    </message>
+    <message>
         <source>Product manager</source>
         <translation>프로덕트 매니저</translation>
     </message>
@@ -6500,6 +6636,10 @@ Goal: {goal}</source>
         <translation>프롬프트({count}): {names}</translation>
     </message>
     <message>
+        <source>Proposes</source>
+        <translation>제안</translation>
+    </message>
+    <message>
         <source>Protocol: {version}</source>
         <translation>프로토콜: {version}</translation>
     </message>
@@ -6548,8 +6688,8 @@ Goal: {goal}</source>
         <translation>질문</translation>
     </message>
     <message>
-        <source>Question History</source>
-        <translation>질문 기록</translation>
+        <source>Question History (default: in order, no branch)</source>
+        <translation>질문 기록(기본값: 순서대로, 분기 없음)</translation>
     </message>
     <message>
         <source>Question branches</source>
@@ -6718,6 +6858,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading a file</source>
         <translation>파일 읽는 중</translation>
+    </message>
+    <message>
+        <source>Reading a web page</source>
+        <translation>웹 페이지 읽는 중</translation>
     </message>
     <message>
         <source>Reading an earlier step's output</source>
@@ -7114,10 +7258,6 @@ Reason: {reason}</source>
         <translation>요청 실패: %s</translation>
     </message>
     <message>
-        <source>Requesting Terminal command approval</source>
-        <translation>터미널 명령 승인 요청 중</translation>
-    </message>
-    <message>
         <source>Researcher</source>
         <translation>리서처</translation>
     </message>
@@ -7256,6 +7396,10 @@ Query: {query}</source>
         <translation>검토 프로필: {profile}</translation>
     </message>
     <message>
+        <source>Review unsure, failed</source>
+        <translation>검토 불확실·실패</translation>
+    </message>
+    <message>
         <source>Reviewer</source>
         <translation>검토자</translation>
     </message>
@@ -7298,6 +7442,14 @@ Query: {query}</source>
     <message>
         <source>Roles are discussing</source>
         <translation>역할들이 논의 중</translation>
+    </message>
+    <message>
+        <source>Round 1: checked the network settings and the proxy.</source>
+        <translation>1라운드: 네트워크 설정과 프록시를 확인함.</translation>
+    </message>
+    <message>
+        <source>Round 2: turned the proxy off and connected again.</source>
+        <translation>2라운드: 프록시를 끄고 다시 연결함.</translation>
     </message>
     <message>
         <source>Round {n}</source>
@@ -7384,8 +7536,8 @@ Query: {query}</source>
         <translation>명령 실행</translation>
     </message>
     <message>
-        <source>Run every conversation autonomously</source>
-        <translation>모든 대화를 자율적으로 실행</translation>
+        <source>Run every conversation to the end</source>
+        <translation>모든 대화를 끝까지 실행</translation>
     </message>
     <message>
         <source>Run independent steps in parallel automatically</source>
@@ -7400,8 +7552,24 @@ Query: {query}</source>
         <translation>지금 실행</translation>
     </message>
     <message>
-        <source>Run this group's conversations autonomously</source>
-        <translation>이 그룹의 대화를 자율적으로 실행</translation>
+        <source>Run this command in Terminal and send me what it prints.</source>
+        <translation>터미널에서 이 명령을 실행하고 출력 결과를 보내 주세요.</translation>
+    </message>
+    <message>
+        <source>Run this group's conversations to the end</source>
+        <translation>이 그룹의 대화를 끝까지 실행</translation>
+    </message>
+    <message>
+        <source>Run to the end</source>
+        <translation>끝까지 실행</translation>
+    </message>
+    <message>
+        <source>Run to the end carries a request through by itself: it plans, does the steps, checks the result against what you asked for, and goes another round until it is done. Its actions are approved as in the Auto column, after a backup, even when the approval table is on Ask me.</source>
+        <translation>끝까지 실행은 요청을 스스로 끝까지 처리합니다. 계획하고, 단계를 실행하고, 요청한 내용과 결과를 비교해 확인하며, 끝날 때까지 다음 라운드로 넘어갑니다. 승인 표가 "매번 묻기"여도 동작은 "자동" 열처럼(백업 후) 승인됩니다.</translation>
+    </message>
+    <message>
+        <source>Run to the end, round {n}: planning the next steps</source>
+        <translation>끝까지 실행 {n}라운드: 다음 단계를 계획하는 중</translation>
     </message>
     <message>
         <source>Running @{alias}...</source>
@@ -7540,10 +7708,6 @@ Query: {query}</source>
         <translation>결과물 별도 저장</translation>
     </message>
     <message>
-        <source>Save profile (keep Settings open)</source>
-        <translation>프로필 저장(설정 열어 두기)</translation>
-    </message>
-    <message>
         <source>Save screenshots locally</source>
         <translation>스크린샷을 로컬에 저장</translation>
     </message>
@@ -7578,10 +7742,6 @@ Query: {query}</source>
     <message>
         <source>Saved memory</source>
         <translation>저장된 메모리</translation>
-    </message>
-    <message>
-        <source>Saved profiles</source>
-        <translation>저장된 프로필</translation>
     </message>
     <message>
         <source>Saved prompts</source>
@@ -7906,6 +8066,10 @@ Query: {query}</source>
     <message>
         <source>Sending memory to write URL...</source>
         <translation>쓰기 URL로 메모리 보내는 중...</translation>
+    </message>
+    <message>
+        <source>Sending out, paying</source>
+        <translation>외부 전송, 결제</translation>
     </message>
     <message>
         <source>Sending prompt to @{alias}...</source>
@@ -8502,6 +8666,10 @@ Goal: {goal}</source>
         <translation>중지됨 · 여기를 클릭해 보기</translation>
     </message>
     <message>
+        <source>Stops and waits for you</source>
+        <translation>멈추고 답을 기다림</translation>
+    </message>
+    <message>
         <source>Storage engine switches…</source>
         <translation>저장 엔진 스위치…</translation>
     </message>
@@ -8664,6 +8832,10 @@ Goal: {goal}</source>
     <message>
         <source>Takes a screenshot of the same place as the last one.</source>
         <translation>지난번과 같은 위치를 스크린샷으로 찍습니다.</translation>
+    </message>
+    <message>
+        <source>Takes {step}</source>
+        <translation>{step} 맡음</translation>
     </message>
     <message>
         <source>Talking</source>
@@ -8984,6 +9156,10 @@ Goal: {goal}</source>
         <translation>답변이 메일 본문이 되고, 실행 중 만들어진 파일이 첨부됩니다. 실패했거나 사용자에게 물어보려고 멈춘 실행은 짧은 메시지로 알립니다. Broccoli 자체의 일일, 주간, 월간 보고서도 같은 방식으로 보냅니다.</translation>
     </message>
     <message>
+        <source>The answers of {model} could not be read — switching to {next}</source>
+        <translation>{model}의 답변을 읽을 수 없습니다 — {next}(으)로 전환합니다</translation>
+    </message>
+    <message>
         <source>The app password is the one your mailbox makes for other programs (some call it an authorization code), in its security settings. It is not your sign-in password. Broccoli keeps it in the keychain of this Mac.</source>
         <translation>앱 암호는 메일 서비스의 보안 설정에서 다른 프로그램용으로 만드는 암호입니다(인증 코드라고도 합니다). 로그인 암호가 아닙니다. Broccoli는 이 암호를 이 Mac의 키체인에 보관합니다.</translation>
     </message>
@@ -9124,8 +9300,8 @@ Goal: {goal}</source>
         <translation>트레이의 파일을 질문과 함께 보냅니다. 클릭: 이번에는 제외.</translation>
     </message>
     <message>
-        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); with this switch off, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
-        <translation>검토에서 지목한 파일은 먼저 백업 폴더에 복사됩니다. 대화마다 폴더가 하나씩 있으며(각 파일의 원래 위치는 manifest.json에 기록됨), 이 스위치가 꺼져 있으면 허용을 클릭한 후에 복사합니다. 클릭, 입력, 다른 곳으로 보낸 내용은 복사할 수 없으며, 모든 검토는 대화의 log.jsonl에 한 줄씩 기록됩니다. iPhone이나 다른 Mac에서 온 작업도 같은 방식으로 처리합니다.</translation>
+        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); on Ask me, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
+        <translation>검토에서 지목한 파일은 먼저 백업 폴더에 복사됩니다. 대화마다 폴더가 하나씩 있으며(각 파일의 원래 위치는 manifest.json에 기록됨), "매번 묻기"에서는 허용을 클릭한 후에 복사합니다. 클릭, 입력, 다른 곳으로 보낸 내용은 복사할 수 없으며, 모든 검토는 대화의 log.jsonl에 한 줄씩 기록됩니다. iPhone이나 다른 Mac에서 온 작업도 같은 방식으로 처리합니다.</translation>
     </message>
     <message>
         <source>The fixed Browser Use Chrome instance is already reachable. Open or select the page you want, then run a /browser use task.</source>
@@ -9214,6 +9390,10 @@ Goal: {goal}</source>
     <message>
         <source>The model’s answer could not be read. Tonight’s pass will try again.</source>
         <translation>모델의 답변을 읽을 수 없습니다. 오늘 밤 정리 때 다시 시도합니다.</translation>
+    </message>
+    <message>
+        <source>The next question goes under “{question}”. Ticked questions sent with it: {n}</source>
+        <translation>다음 질문은 “{question}” 아래에 추가됩니다. 함께 보내는 선택한 질문: {n}개</translation>
     </message>
     <message>
         <source>The notifications for “answer ready”, “run failed” and “waiting for you” use the system notification sound. Focus modes keep them silent.</source>
@@ -9428,10 +9608,6 @@ Goal: {goal}</source>
         <translation>일일 할당량은 없습니다. 제공업체는 5시간 구간과 주간 구간으로 계산합니다. 자동은 둘 중 더 많이 찬 쪽을 5h 또는 ‘주’로 표시합니다. 선택한 구간이 없는 제공업체는 가지고 있는 구간을 표시합니다. 위에서 선택하지 않으면 CodexBar에서 켜져 있는 처음 몇 개 제공업체가 표시됩니다.</translation>
     </message>
     <message>
-        <source>There is no saved profile to delete.</source>
-        <translation>삭제할 저장된 프로필이 없습니다.</translation>
-    </message>
-    <message>
         <source>There is no terminal text to share.</source>
         <translation>공유할 터미널 텍스트가 없습니다.</translation>
     </message>
@@ -9458,10 +9634,6 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 원본은 삭제되지 않고 아카이브됩니다. 설정 › 일반 › 기록 아카이브 및 삭제에서 복원할 수 있습니다.</translation>
-    </message>
-    <message>
-        <source>They carry a task through to the end on their own: every action is approved automatically (after a backup), and they stop only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
-        <translation>대화가 작업을 끝까지 스스로 진행합니다. 모든 동작은 (백업 후) 자동으로 승인되며, 암호처럼 사용자가 필요한 경우에만 멈춥니다. 대화 자체의 스위치(태그를 오른쪽 클릭)가 이 설정보다 우선합니다.</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9580,6 +9752,10 @@ With headphones this does not happen.</source>
     <message>
         <source>This conversation runs on {device}: what you change here goes there with your next question.</source>
         <translation>이 대화는 {device}에서 실행됩니다. 여기서 바꾼 내용은 다음 질문과 함께 그 기기로 전달됩니다.</translation>
+    </message>
+    <message>
+        <source>This conversation uses its own roles</source>
+        <translation>이 대화는 자체 역할을 사용 중</translation>
     </message>
     <message>
         <source>This copy of Broccoli does not include CodexBar.</source>
@@ -9702,6 +9878,10 @@ With headphones this does not happen.</source>
         <translation>목</translation>
     </message>
     <message>
+        <source>Tick the role to see the model it runs on.</source>
+        <translation>역할을 선택하면 실제로 사용할 모델이 여기에 표시됩니다.</translation>
+    </message>
+    <message>
         <source>Tidy instructions (the ticked one is used)</source>
         <translation>정리 지침(체크한 항목 사용)</translation>
     </message>
@@ -9782,6 +9962,10 @@ With headphones this does not happen.</source>
 {lang}</source>
         <translation>대상 언어:
 {lang}</translation>
+    </message>
+    <message>
+        <source>Too big to copy</source>
+        <translation>너무 커서 백업 불가</translation>
     </message>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
@@ -10108,6 +10292,10 @@ With headphones this does not happen.</source>
         <translation>사용량 소진</translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation>사용</translation>
+    </message>
+    <message>
         <source>Use "{preview}"</source>
         <translation>"{preview}" 사용</translation>
     </message>
@@ -10152,8 +10340,16 @@ With headphones this does not happen.</source>
         <translation>메모리 검색 사용</translation>
     </message>
     <message>
+        <source>Use the default roles</source>
+        <translation>기본 역할로 되돌리기</translation>
+    </message>
+    <message>
         <source>Use this Chrome window to open pages, sign in, and prepare background tabs. When "Open each task in a new Chrome tab/window" is off, Browser Use will continue from this instance.</source>
         <translation>이 Chrome 윈도우에서 페이지를 열고, 로그인하고, 백그라운드 탭을 준비하세요. "각 작업을 새 Chrome 탭/윈도우에서 열기"가 꺼져 있으면 Browser Use가 이 인스턴스에서 이어서 진행합니다.</translation>
+    </message>
+    <message>
+        <source>Use this profile for conversations</source>
+        <translation>이 프로필로 대화하기</translation>
     </message>
     <message>
         <source>Used for</source>
@@ -10188,8 +10384,16 @@ With headphones this does not happen.</source>
         <translation>사용자가 추가한 지시 적용됨</translation>
     </message>
     <message>
+        <source>Uses group “{name}”’s roles</source>
+        <translation>그룹 “{name}”의 역할 사용 중</translation>
+    </message>
+    <message>
         <source>Uses the external CuaDriver.app in standalone mode. Broccoli only displays installation guidance and never runs the installer. Target display limits window selection; it does not move or launch windows there. If no matching window exists, the task stops instead of controlling another screen.</source>
         <translation>외부 CuaDriver.app을 독립 실행 모드로 사용합니다. Broccoli는 설치 안내만 표시하며 설치 프로그램을 실행하지 않습니다. 대상 디스플레이는 윈도우 선택 범위만 제한하며, 윈도우를 그곳으로 옮기거나 그곳에서 실행하지 않습니다. 일치하는 윈도우가 없으면 다른 화면을 제어하는 대신 작업이 중지됩니다.</translation>
+    </message>
+    <message>
+        <source>Using a page in Chrome</source>
+        <translation>Chrome에서 페이지 사용 중</translation>
     </message>
     <message>
         <source>Using isolated Browser Use Chrome profile slot {slot} for concurrent automation</source>
@@ -10288,8 +10492,16 @@ With headphones this does not happen.</source>
         <translation>투표</translation>
     </message>
     <message>
+        <source>Votes for {option}</source>
+        <translation>“{option}”에 투표</translation>
+    </message>
+    <message>
         <source>Voting</source>
         <translation>투표 중</translation>
+    </message>
+    <message>
+        <source>Wait for the summary</source>
+        <translation>요약 대기 시간</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10338,6 +10550,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting: “{title}” is changing {files}</source>
         <translation>대기 중: “{title}”에서 {files} 변경 중</translation>
+    </message>
+    <message>
+        <source>Wants it checked</source>
+        <translation>확인 요청</translation>
+    </message>
+    <message>
+        <source>Wants {step} stopped</source>
+        <translation>{step} 중지 요청</translation>
     </message>
     <message>
         <source>Watch</source>
@@ -10452,6 +10672,10 @@ With headphones this does not happen.</source>
         <translation>받는 값:</translation>
     </message>
     <message>
+        <source>What the review finds fine is copied first and then done without asking; the rows marked "Asks you" still wait for your click.</source>
+        <translation>검토에서 괜찮다고 본 것은 먼저 복사한 뒤 묻지 않고 실행합니다. "물어봄"으로 표시된 행은 여전히 클릭을 기다립니다.</translation>
+    </message>
+    <message>
         <source>What this role looks after</source>
         <translation>이 역할이 맡는 일</translation>
     </message>
@@ -10524,6 +10748,10 @@ With headphones this does not happen.</source>
         <translation>모델의 코드 실행 허용 여부와 언어별로 사용할 실행기입니다.</translation>
     </message>
     <message>
+        <source>Which actions wait for your click, and which Broccoli does by itself after a backup.</source>
+        <translation>어떤 동작이 클릭을 기다리고, 어떤 동작을 Broccoli가 백업 후 직접 하는지 정합니다.</translation>
+    </message>
+    <message>
         <source>Which profile handles chat, planning, embeddings and each specialized step.</source>
         <translation>채팅, 계획, 임베딩 및 각 전용 단계를 처리할 프로필입니다.</translation>
     </message>
@@ -10534,6 +10762,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias}에서 어느 {name} 대화를 이어 갈까요?</translation>
+    </message>
+    <message>
+        <source>While Broccoli works, its steps show in a glass box in the conversation. This is how many lines the box shows; anything longer scrolls inside the box, and everything from the start can be scrolled back to.</source>
+        <translation>Broccoli가 작업하는 동안 단계가 대화 속 유리 상자에 표시됩니다. 여기서 상자에 보일 줄 수를 정합니다. 더 긴 내용은 상자 안에서 스크롤되며 처음부터 모두 다시 볼 수 있습니다.</translation>
     </message>
     <message>
         <source>While a file is open in the Editor</source>
@@ -10566,6 +10798,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Window &amp; startup</source>
         <translation>윈도우 및 시작</translation>
+    </message>
+    <message>
+        <source>Word / PPT scripts</source>
+        <translation>Word / PPT 스크립트</translation>
     </message>
     <message>
         <source>Word document</source>
@@ -10964,8 +11200,8 @@ With headphones this does not happen.</source>
         <translation>방금 다른 프로그램이 파일을 변경함</translation>
     </message>
     <message>
-        <source>applies from the next question</source>
-        <translation>다음 질문부터 적용</translation>
+        <source>applies now</source>
+        <translation>즉시 적용</translation>
     </message>
     <message>
         <source>audio</source>
@@ -11096,6 +11332,10 @@ With headphones this does not happen.</source>
         <translation>근거:</translation>
     </message>
     <message>
+        <source>exit code {n}</source>
+        <translation>종료 코드 {n}</translation>
+    </message>
+    <message>
         <source>external target</source>
         <translation>외부 대상</translation>
     </message>
@@ -11200,12 +11440,20 @@ With headphones this does not happen.</source>
         <translation>최신 답변에서 나옴, 아직 유지하지 않음</translation>
     </message>
     <message>
+        <source>in {folder}</source>
+        <translation>{folder}에서</translation>
+    </message>
+    <message>
         <source>inject_note must be a non-empty string</source>
         <translation>inject_note는 비어 있지 않은 문자열이어야 함</translation>
     </message>
     <message>
         <source>interactive</source>
         <translation>대화형</translation>
+    </message>
+    <message>
+        <source>is thinking</source>
+        <translation>생각 중</translation>
     </message>
     <message>
         <source>it could not write to iCloud Drive</source>
@@ -11342,6 +11590,10 @@ With headphones this does not happen.</source>
     <message>
         <source>no JSON object in the model reply</source>
         <translation>모델 응답에 JSON 객체가 없음</translation>
+    </message>
+    <message>
+        <source>no output</source>
+        <translation>출력 없음</translation>
     </message>
     <message>
         <source>no password is kept for it</source>
@@ -11952,6 +12204,10 @@ With headphones this does not happen.</source>
         <translation>{level} (이 모델에서 꺼짐)</translation>
     </message>
     <message>
+        <source>{level} (the service ignores it)</source>
+        <translation>{level} (서비스가 무시함)</translation>
+    </message>
+    <message>
         <source>{low}–{high}, default {default}</source>
         <translation>{low}–{high}, 기본값 {default}</translation>
     </message>
@@ -12036,8 +12292,16 @@ With headphones this does not happen.</source>
         <translation>{n}시간 전</translation>
     </message>
     <message>
+        <source>{n} hours</source>
+        <translation>{n}시간</translation>
+    </message>
+    <message>
         <source>{n} item{s} · {label}</source>
         <translation>{n}개 항목 · {label}</translation>
+    </message>
+    <message>
+        <source>{n} lines</source>
+        <translation>{n}줄</translation>
     </message>
     <message>
         <source>{n} messages detected</source>
@@ -12046,6 +12310,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} min ago</source>
         <translation>{n}분 전</translation>
+    </message>
+    <message>
+        <source>{n} minutes</source>
+        <translation>{n}분</translation>
     </message>
     <message>
         <source>{n} more · type to search all</source>
@@ -12090,6 +12358,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} skipped: a task started</source>
         <translation>{n}개 건너뜀: 작업이 시작됨</translation>
+    </message>
+    <message>
+        <source>{n} steps</source>
+        <translation>{n}단계</translation>
     </message>
     <message>
         <source>{p} pages · {b} batch{es}</source>
@@ -12332,6 +12604,10 @@ With headphones this does not happen.</source>
         <translation>“{name}” 파일의 이름이 그 후 다시 바뀌었거나 위치가 옮겨져 이 변경을 실행 취소할 수 없습니다.</translation>
     </message>
     <message>
+        <source>… earlier output omitted …</source>
+        <translation>… 이전 출력 생략 …</translation>
+    </message>
+    <message>
         <source>… {n} more conversation{s} (nothing deleted · search finds all · limit adjustable in Settings)</source>
         <translation>… 대화 {n}개 더 있음(삭제된 것 없음 · 검색하면 모두 찾음 · 한도는 설정에서 조정 가능)</translation>
     </message>
@@ -12358,6 +12634,14 @@ With headphones this does not happen.</source>
     <message>
         <source>→ {app}…</source>
         <translation>→ {app}…</translation>
+    </message>
+    <message>
+        <source>↓ {n} new</source>
+        <translation>↓ 새 메시지 {n}개</translation>
+    </message>
+    <message>
+        <source>↩ replies to {name}</source>
+        <translation>↩ {name}에게 답함</translation>
     </message>
     <message>
         <source>↳ detail</source>

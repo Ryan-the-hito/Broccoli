@@ -31,6 +31,7 @@ FEATURE_TRANSLATIONS = {
     'Also does: {steps}': ('也做：{steps}', 'ほかにも担当：{steps}'),
     # the panel
     'applies from the next question': ('下一问起生效', '次の質問から反映'),
+    'applies now': ('立即生效', 'すぐに反映'),
     'Follow defaults for all': ('全部跟随默认', 'すべて既定に従う'),
     'Follow defaults': ('跟随默认', '既定に従う'),
     'In a group: follow the group; otherwise follow Settings.': (

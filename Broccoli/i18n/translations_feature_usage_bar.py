@@ -19,6 +19,7 @@ FEATURE_TRANSLATIONS = {
         '5 分ごとに CodexBar から読み取ります。プロバイダごとに色が決まっていて、80% に達するとバー全体が赤になります。'
         'バーにポインタを置くと詳細、クリックするとこのページを開きます。'),
     'Bar {n}': ('第 {n} 条', 'バー {n}'),
+    'Number of bars': ('显示几条', '表示する本数'),
     '(none)': ('（无）', '（なし）'),
     'Usage bar color': ('用量条颜色', '使用量バーの色'),
     'This color is too close to the red that marks a bar at 80 % or more, so it could not tell you '

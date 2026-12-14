@@ -1,23 +1,24 @@
 {
-  "version": "v0.86.0",
-  "published_at": "2026-12-09T11:50:20Z",
-  "release_url": "https://github.com/steipete/CodexBar/releases/tag/v0.86.0",
+  "version": "v0.87.0",
+  "published_at": "2026-12-13T04:02:11Z",
+  "release_url": "https://github.com/steipete/CodexBar/releases/tag/v0.87.0",
   "asset": {
-    "name": "CodexBarCLI-v0.86.0-macos-arm64.tar.gz",
-    "sha256": "5585c1235e2f043991fa952982e6e0533142341e1b9cba9ba2fac8c2ae1dcaf2",
-    "size": 14926916
+    "name": "CodexBarCLI-v0.87.0-macos-arm64.tar.gz",
+    "sha256": "caebb298fd9fb7f1f6b9cece5ded88d64858af15c55448e7ddb09356048a4c21",
+    "size": 11132348
   },
   "license_name": "MIT",
   "license_sha256": "14293556b79940745123d0160c71d27ed0e9fe9b8a848093f3ed78f4853caafe",
-  "taken_at": "2026-12-10T10:55:55+0900",
+  "taken_at": "2026-12-14T13:54:20+0900",
   "test_run": {
-    "version": "CodexBar 0.86.0",
+    "version": "CodexBar 0.87.0",
     "providers": 117,
     "readings": {
-      "codex": "no reading here",
+      "codex": "1 window(s)",
       "claude": "1 window(s)",
-      "grok": "no reading here",
-      "ollama": "2 window(s)"
+      "antigravity": "no reading here",
+      "ollama": "2 window(s)",
+      "grok": "no reading here"
     }
   }
 }

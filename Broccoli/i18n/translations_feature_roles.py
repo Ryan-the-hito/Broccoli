@@ -102,6 +102,7 @@ FEATURE_TRANSLATIONS = {
         '删除角色「{name}」？所有对话里都会没有它。',
         '役割「{name}」を削除しますか？すべての会話から消えます。'),
     'The role’s own model: {model}': ('这个角色自己的模型：{model}', 'この役割のモデル：{model}'),
+    'Tick the role to see the model it runs on.': ('勾选这个角色后，这里显示它实际要用的模型。', 'この役割を選ぶと、実際に使うモデルがここに表示されます。'),
     'Automatic: {model} (a different model for each role where there are enough)': (
         '自动：{model}（模型够多时每个角色用不同的）',
         '自動：{model}（モデルが足りれば役割ごとに別のもの）'),

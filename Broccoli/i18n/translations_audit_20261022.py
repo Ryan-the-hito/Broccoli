@@ -278,7 +278,6 @@ AUDIT_TRANSLATIONS = {
     'Prompt echo not found after send; waiting anyway...': ('发送后未看到提示词回显；仍继续等待...', '送信後にプロンプトの反映が見つかりません。そのまま待機します...'),
     'Prompts ({count}): {names}': ('提示词（{count}）：{names}', 'プロンプト ({count}): {names}'),
     'Protocol: {version}': ('协议：{version}', 'プロトコル: {version}'),
-    'Question History': ('提问历史', '質問履歴'),
     'Queued a new request; it runs after this answer finishes.': ('已加入新请求，会在本次回答结束后运行。', '新しいリクエストをキューに追加しました。この回答の完了後に実行されます。'),
     'Read prompt': ('读取提示词', '読み取りプロンプト'),
     'Reader': ('阅读器', 'リーダー'),

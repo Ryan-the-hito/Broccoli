@@ -1922,6 +1922,22 @@ try:
 except Exception:
     BroccoliPassThroughGlassView = None
 
+if BroccoliPassThroughGlassView is not None:
+    class BroccoliPassThroughPictureView(AppKit.NSView):
+        """No glass: only holds a widget's own picture, at the same height as the glass views (attach_inwindow_picture).
+        It answers the few glass calls InWindowLiquidGlass makes."""
+
+        def hitTest_(self, point):
+            return None
+
+        def setContentView_(self, view):
+            self.addSubview_(view)
+
+        def setCornerRadius_(self, radius):
+            pass
+else:
+    BroccoliPassThroughPictureView = None
+
 _INWINDOW_GLASS_BY_WINDOW = {}
 _GLASS_OCCLUDERS = weakref.WeakSet()
 _GLASS_RENDER_STACK = []   # widgets whose glass image is being rendered right now
@@ -2045,6 +2061,7 @@ def restack_window_glass(top):
     except RuntimeError:
         return
     above = int(getattr(AppKit, 'NSWindowAbove', 1)) if AppKit is not None else 1
+    order.sort(key=lambda helper: 0 if helper.at_back else 1)   # (a stable sort: Qt's order within each group)
     for helper in order:
         try:
             view = helper.glass.superview()
@@ -2338,7 +2355,7 @@ class InWindowLiquidGlass(QObject):
     tints then only tint, like hover_tint (a style switch would drop the look)."""
 
     def __init__(self, widget, radius_for, dark_for=None, rect_for=None, wanted_for=None, tint_for=None,
-                 hover_tint=False, look=None):
+                 hover_tint=False, look=None, picture_only=False):
         super().__init__(widget)
         self._widget_ref = weakref.ref(widget)          # weakly, as in ChildLiquidGlass (2026-11-28)
         self._top_ref = weakref.ref(widget.window())
@@ -2365,7 +2382,8 @@ class InWindowLiquidGlass(QObject):
         self._win_id = int(self._top.winId())
         self._gate = _GlassPaintGate(self)
         self._gated = set()
-        self.glass = BroccoliPassThroughGlassView.alloc().initWithFrame_(AppKit.NSMakeRect(0, 0, 1, 1))
+        view_class = BroccoliPassThroughPictureView if picture_only else BroccoliPassThroughGlassView
+        self.glass = view_class.alloc().initWithFrame_(AppKit.NSMakeRect(0, 0, 1, 1))
         if look is not None:
             _set_glass_look(self.glass, look)   # before it is first shown: no frosted flash
         self.content = AppKit.NSView.alloc().initWithFrame_(AppKit.NSMakeRect(0, 0, 1, 1))
@@ -2373,7 +2391,7 @@ class InWindowLiquidGlass(QObject):
         self.content.layer().setContentsGravity_('resize')
         self.glass.setContentView_(self.content)
         self.glass.setHidden_(True)
-        objc.objc_object(c_void_p=self._win_id).addSubview_(self.glass)
+        self._stack_glass(objc.objc_object(c_void_p=self._win_id))
         _INWINDOW_GLASS_BY_WINDOW.setdefault(id(self._top), []).append(self)
         self._restack_descendants()
         _glass_reaper().watch(widget, ('inwindow', id(self._top), self.glass, self))
@@ -2475,11 +2493,28 @@ class InWindowLiquidGlass(QObject):
         if kind in (QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.Hide):
             self.sync()
         elif kind == QEvent.Type.ZOrderChange and obj is self._widget and self.glass.superview() is not None:
-            self.glass.superview().addSubview_positioned_relativeTo_(self.glass, int(getattr(AppKit, 'NSWindowAbove', 1)), None)
+            self._stack_glass(self.glass.superview())
             self._restack_descendants()
         elif kind == QEvent.Type.ZOrderChange:
             self.sync()   # an ancestor was raised / lowered: an overlay may now be under it, or over it
         return False
+
+    @property
+    def at_back(self) -> bool:
+        """The widget says `_glass_stays_at_back = True`: content that scrolls (the step cards in a conversation). Its
+        glass lies under every other in-window glass, however often the widget is shown or raised (2026-12-14)."""
+        return bool(getattr(self._widget, '_glass_stays_at_back', False))
+
+    def _stack_glass(self, root):
+        """On top of the window's glass; glass that stays at the back: right under the lowest of the others."""
+        if self.at_back:
+            others = [helper.glass for helper in list(_INWINDOW_GLASS_BY_WINDOW.get(id(self._top), []))
+                      if helper is not self and not helper.at_back]
+            lowest = next((view for view in (root.subviews() or []) if any(view is glass for glass in others)), None)
+            if lowest is not None:
+                root.addSubview_positioned_relativeTo_(self.glass, int(getattr(AppKit, 'NSWindowBelow', -1)), lowest)
+                return
+        root.addSubview_positioned_relativeTo_(self.glass, int(getattr(AppKit, 'NSWindowAbove', 1)), None)
 
     def _restack_descendants(self):
         """Glass of controls inside this widget (a bar's buttons) stays above this glass."""
@@ -2498,7 +2533,7 @@ class InWindowLiquidGlass(QObject):
             if win_id != self._win_id or self.glass.superview() is None:   # window recreated
                 self._win_id = win_id
                 _want_active_glass(_broccoli_own_ns_window(top), top)
-                objc.objc_object(c_void_p=win_id).addSubview_(self.glass)
+                self._stack_glass(objc.objc_object(c_void_p=win_id))
                 _schedule_restack_window_glass(top)   # it lands on top: back into Qt's order
             want = bool(widget.isVisible() and top.isVisible() and not _inwindow_glass_occluded(widget, top)
                         and (self._wanted_for is None or self._wanted_for()))
@@ -2743,6 +2778,24 @@ def attach_inwindow_liquid_glass(widget, radius_for, dark_for=None, rect_for=Non
         # it turned on inside its constructor, before the widget held it: the caret switch
         # then found no glass (a glass search field kept Qt's white caret)
         _sync_glass_carets(widget)
+    return helper
+
+
+def attach_inwindow_picture(widget):
+    """A widget Qt paints itself (no glass: thin marks, a solid list) that must stay visible over in-window glass.
+    Qt's painting always lies under system glass, whatever raise_() says; so its picture goes into a plain view at
+    the glass's height. It looks exactly as before (2026-12-14: the question rail under the step cards)."""
+    if not inwindow_glass_available():
+        return None
+    existing = getattr(widget, '_broccoli_inwindow_glass', None)
+    if existing is not None:
+        return existing
+    try:
+        helper = InWindowLiquidGlass(widget, lambda: 0.0, picture_only=True)
+    except Exception:
+        logging.exception('The picture over the glass for %s failed.', type(widget).__name__)
+        return None
+    widget._broccoli_inwindow_glass = helper
     return helper
 
 

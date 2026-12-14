@@ -192,6 +192,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>0 çıktı</translation>
     </message>
     <message>
+        <source>1 hour</source>
+        <translation>1 saat</translation>
+    </message>
+    <message>
         <source>1+ year old</source>
         <translation>1 yıldan eski</translation>
     </message>
@@ -270,6 +274,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
     <message>
         <source>A file of this conversation is missing: {name}</source>
         <translation>Bu sohbetin bir dosyası eksik: {name}</translation>
+    </message>
+    <message>
+        <source>A group's setting or a conversation's own switch (right-click its tag) wins over this one. Requests from your iPhone or another Mac run to the end only when their conversation or group is switched on here.</source>
+        <translation>Bir grubun ayarı ya da bir sohbetin kendi anahtarı (etiketine sağ tıklayın) bundan önce gelir. iPhone’unuzdan veya başka bir Mac’ten gelen istekler, yalnızca sohbetleri ya da grupları burada açıksa sonuna kadar çalışır.</translation>
     </message>
     <message>
         <source>A location is one or more addresses: the public IP of the network (Broccoli asks api.ipify.org for it now and then) or this Mac's local address — exact, with * (192.168.3.*) or as a range (10.0.0.0/8). Where a location matches, the models ticked for it are never used: every model choice takes the next allowed one, and if none is left the task says so instead of using a blocked model.</source>
@@ -408,6 +416,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>Hesap</translation>
     </message>
     <message>
+        <source>Action</source>
+        <translation>Eylem</translation>
+    </message>
+    <message>
         <source>Active</source>
         <translation>Etkin</translation>
     </message>
@@ -422,10 +434,6 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
     <message>
         <source>Add</source>
         <translation>Ekle</translation>
-    </message>
-    <message>
-        <source>Add &amp; manage profiles</source>
-        <translation>Profil ekle ve yönet</translation>
     </message>
     <message>
         <source>Add Comment</source>
@@ -454,6 +462,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
     <message>
         <source>Add a reminder in Reminders when an agent finishes</source>
         <translation>Bir ajan bitirdiğinde Anımsatıcılar’a anımsatıcı ekle</translation>
+    </message>
+    <message>
+        <source>Add a role</source>
+        <translation>Rol ekle</translation>
     </message>
     <message>
         <source>Add an address under “Send to” first: the test message goes there.</source>
@@ -584,12 +596,20 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>Broccoli’nin kendi girdisini ~/.claude/settings.json ve ~/.codex/hooks.json dosyalarındaki hook’lara ekler (önce her dosyanın bir kopyası saklanır; diğer programların girdilerine dokunulmaz; bunu kapatmak Broccoli’nin girdisini yeniden çıkarır). Girdi yalnızca Broccoli’ye bir oturumun beklediğini bildirir: nokta turuncuya döner. Hiçbir şeyi onaylamaz. Bundan sonra başlatılan oturumlar bunu görür; Codex yeni hook’a güvenilip güvenilmeyeceğini bir kez sorabilir.</translation>
     </message>
     <message>
+        <source>Adds to {step}</source>
+        <translation>{step} adımına ekler</translation>
+    </message>
+    <message>
         <source>Adds “🎛️ Move to” to the Send menu: a brand-new conversation starts and runs on the device you pick. (M4a · BROCCOLI_M4A_MOVE_SEND)</source>
         <translation>Gönder menüsüne “🎛️ Şuraya taşı” öğesini ekler: yepyeni bir sohbet başlar ve seçtiğiniz aygıtta çalışır. (M4a · BROCCOLI_M4A_MOVE_SEND)</translation>
     </message>
     <message>
         <source>Add…</source>
         <translation>Ekle…</translation>
+    </message>
+    <message>
+        <source>Admin rights (sudo)</source>
+        <translation>Yönetici (sudo)</translation>
     </message>
     <message>
         <source>Adopt &amp; Save</source>
@@ -686,6 +706,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Tümü</translation>
     </message>
     <message>
+        <source>All auto</source>
+        <translation>Hepsi</translation>
+    </message>
+    <message>
         <source>All files</source>
         <translation>Tüm dosyalar</translation>
     </message>
@@ -756,10 +780,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>An attachment could not be read: {name}</source>
         <translation>Bir ek okunamadı: {name}</translation>
-    </message>
-    <message>
-        <source>An autonomous conversation carries a task through to the end: it plans, runs the steps, checks the result against what you asked for, and goes another round until it is done — every action approved automatically after a backup. It stops only for what needs you (a password, a payment, something physical) and then notifies you; your next message continues the task. A group's setting or a conversation's own switch (right-click its tag) wins over this. Tasks from another device run autonomously only when their conversation or group is switched on here.</source>
-        <translation>Otonom bir sohbet, görevi sonuna kadar götürür: planlar, adımları çalıştırır, sonucu istediğinizle karşılaştırır ve iş bitene kadar yeni bir tur atar — her eylem, bir yedek alındıktan sonra otomatik olarak onaylanır. Yalnızca sizi gerektiren şeyler (parola, ödeme, fiziksel bir işlem) için durur ve size bildirim gönderir; bir sonraki iletiniz görevi sürdürür. Bir grubun ayarı veya sohbetin kendi anahtarı (etiketine sağ tıklayın) bu ayarın önüne geçer. Başka bir aygıttan gelen görevler, yalnızca sohbetleri veya grupları burada açıksa otonom çalışır.</translation>
     </message>
     <message>
         <source>Annotation pen color</source>
@@ -886,10 +906,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Kullanıcının eklediği yönerge uygulanıyor</translation>
     </message>
     <message>
-        <source>Approve every action automatically</source>
-        <translation>Her eylemi otomatik onayla</translation>
-    </message>
-    <message>
         <source>Archive</source>
         <translation>Arşivle</translation>
     </message>
@@ -958,6 +974,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Başlamak için bir soru sorun, metin yapıştırın veya bir dosya bırakın.</translation>
     </message>
     <message>
+        <source>Ask me</source>
+        <translation>Bana sor</translation>
+    </message>
+    <message>
         <source>Ask the Agent</source>
         <translation>Ajana sor</translation>
     </message>
@@ -992,6 +1012,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Asking you a question</source>
         <translation>Size bir soru soruluyor</translation>
+    </message>
+    <message>
+        <source>Asks you</source>
+        <translation>Sorar</translation>
     </message>
     <message>
         <source>At least one profile has to stay.</source>
@@ -1158,14 +1182,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>{days} günden eski ekran görüntülerini otomatik sil</translation>
     </message>
     <message>
-        <source>Autonomous mode</source>
-        <translation>Otonom mod</translation>
-    </message>
-    <message>
-        <source>Autonomous round {n}: planning the next steps</source>
-        <translation>Otonom tur {n}: sonraki adımlar planlanıyor</translation>
-    </message>
-    <message>
         <source>Available after the diagram milestone</source>
         <translation>Diyagram aşaması tamamlanınca kullanılabilir</translation>
     </message>
@@ -1188,6 +1204,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Back to bottom</source>
         <translation>En alta dön</translation>
+    </message>
+    <message>
+        <source>Back to default</source>
+        <translation>Varsayılana dön</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -1262,6 +1282,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Önce</translation>
     </message>
     <message>
+        <source>Before a question is answered, a model brings the summary of the conversation up to date. When that takes longer than this, the question goes on with the summary as it was; the update is finished in the background.</source>
+        <translation>Bir soru yanıtlanmadan önce bir model konuşmanın özetini günceller. Bundan uzun sürerse eski özetle devam edilir; güncelleme arka planda tamamlanır.</translation>
+    </message>
+    <message>
         <source>Being changed by “{title}”</source>
         <translation>“{title}” tarafından değiştiriliyor</translation>
     </message>
@@ -1292,6 +1316,14 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Bookmark</source>
         <translation>Yer imi</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>Buradan dal aç</translation>
+    </message>
+    <message>
+        <source>Branch: {question}</source>
+        <translation>Dal: {question}</translation>
     </message>
     <message>
         <source>Brings the main window out from the screen edge it hides at, or sends it back.</source>
@@ -1598,10 +1630,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Takvim</translation>
     </message>
     <message>
-        <source>Calling {source} / {tool}</source>
-        <translation>{source} / {tool} çağrılıyor</translation>
-    </message>
-    <message>
         <source>Came with this conversation from another Mac</source>
         <translation>Bu sohbetle birlikte başka bir Mac’ten geldi</translation>
     </message>
@@ -1746,6 +1774,14 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Önceki adımların sonuçlarında hata ve eksik olup olmadığını denetler.</translation>
     </message>
     <message>
+        <source>Check: fixed ✓</source>
+        <translation>Kontrol: düzeldi ✓</translation>
+    </message>
+    <message>
+        <source>Check: not fixed yet → another round</source>
+        <translation>Kontrol: henüz düzelmedi → bir tur daha</translation>
+    </message>
+    <message>
         <source>Checking @{alias} composer readiness...</source>
         <translation>@{alias} giriş kutusunun hazır olup olmadığı denetleniyor...</translation>
     </message>
@@ -1774,8 +1810,8 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Geliştirici imzası denetleniyor…</translation>
     </message>
     <message>
-        <source>Checking the result against the task contract (round {n})</source>
-        <translation>Sonuç, görev sözleşmesine göre denetleniyor ({n}. tur)</translation>
+        <source>Checking whether the result can be handed over (round {n})</source>
+        <translation>Sonucun teslim edilip edilemeyeceği kontrol ediliyor (tur {n})</translation>
     </message>
     <message>
         <source>Checking…</source>
@@ -1974,6 +2010,14 @@ Broccoli bu profille ayrı bir Chrome penceresi başlatacak. Orada bir kez giri�
     <message>
         <source>Click the microphone at the right of a prompt box and speak; click again to stop. What you say is turned into text on this Mac, in one language at a time. “Automatic” listens in the first language of Settings → Languages.</source>
         <translation>Bir giriş kutusunun sağındaki mikrofona tıklayıp konuşun; durdurmak için yeniden tıklayın. Söyledikleriniz bu Mac’te, her seferinde tek bir dilde metne dönüştürülür. “Otomatik”, Ayarlar → Diller bölümündeki ilk dilde dinler.</translation>
+    </message>
+    <message>
+        <source>Click: on / off · Right-click: settings</source>
+        <translation>Tıkla: aç / kapat · Sağ tıkla: ayarlar</translation>
+    </message>
+    <message>
+        <source>Clicks and typing</source>
+        <translation>Tıklama, yazma</translation>
     </message>
     <message>
         <source>Clipboard: only if this task performs a real Copy command, your current system clipboard may be overwritten. Broccoli announces that before the command and records only before/after hashes and lengths, never the clipboard text. Newly copied plain text is kept only in this task for exact AX insertion; AX-first text transfer does not touch the clipboard.</source>
@@ -2494,10 +2538,6 @@ Neden: {reason}</translation>
         <translation>Çökmeye dayanıklı sohbet kaydı</translation>
     </message>
     <message>
-        <source>Create and edit your API accounts (endpoint, key, model) here. This page does not select which model to use — choose the default chat, planner, embedding and other roles on the Models page.</source>
-        <translation>API hesaplarınızı (uç nokta, anahtar, model) burada oluşturup düzenleyin. Bu sayfa hangi modelin kullanılacağını seçmez — varsayılan sohbet, planlayıcı, embedding ve diğer rolleri Modeller sayfasında seçin.</translation>
-    </message>
-    <message>
         <source>Created manually</source>
         <translation>Elle oluşturuldu</translation>
     </message>
@@ -2660,10 +2700,6 @@ Neden: {reason}</translation>
     <message>
         <source>Delete permanently…</source>
         <translation>Kalıcı olarak sil…</translation>
-    </message>
-    <message>
-        <source>Delete profile</source>
-        <translation>Profili sil</translation>
     </message>
     <message>
         <source>Delete profiles</source>
@@ -2836,6 +2872,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Tartışma</translation>
     </message>
     <message>
+        <source>Disks, system files</source>
+        <translation>Disk, sistem</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Ekran</translation>
     </message>
@@ -2856,6 +2896,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Belge</translation>
     </message>
     <message>
+        <source>Does it</source>
+        <translation>Yapar</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>Bitti</translation>
     </message>
@@ -2870,6 +2914,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Done — answer ready ({count} chars).</source>
         <translation>Bitti — yanıt hazır ({count} karakter).</translation>
+    </message>
+    <message>
+        <source>Done. The commands that checked it and what they printed are attached.</source>
+        <translation>Bitti. Kontrol komutları ve çıktıları ekte.</translation>
     </message>
     <message>
         <source>Done: {new} new, {updated} updated.</source>
@@ -2958,6 +3006,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Dynamic step limit reached; continuing without inserting more steps.</source>
         <translation>Dinamik adım sınırına ulaşıldı; başka adım eklenmeden devam ediliyor.</translation>
+    </message>
+    <message>
+        <source>Each request is carried through by itself, round after round, until it is done (Settings › General › Run to the end shows how). Actions are approved after a backup; it stops only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
+        <translation>Her istek, bitene kadar tur tur kendi başına yürütülür (nasıl olduğunu Ayarlar › Genel › Sonuna kadar gösterir). Eylemler yedekten sonra onaylanır; yalnızca parola gibi size ihtiyaç duyan bir şey için durur. Bir sohbetin kendi anahtarı (etiketine sağ tıklayın) önce gelir.</translation>
     </message>
     <message>
         <source>Edge show/hide shortcut must be different from the other shortcuts.</source>
@@ -3172,12 +3224,16 @@ Uç nokta URL’si boş.</translation>
         <translation>Bu ağ konumunda tüm Computer Use modelleri engelli. Ayarlar → Modeller → Konuma göre modeller bölümünden birine izin verin.</translation>
     </message>
     <message>
+        <source>Every action that changes something waits for your click.</source>
+        <translation>Bir şeyi değiştiren her eylem tıklamanızı bekler.</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>Giriş yaptığınız hesapların tüm modelleri zaten birer profil.</translation>
     </message>
     <message>
-        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
-        <translation>Tüm model profilleri tek yerde: her birinin bu Mac’ten hâlâ çalışıp çalışmadığını test edin; değiştirin, kopyalayın veya silin.</translation>
+        <source>Every model profile in one place: test whether each still works from this Mac, change, copy, delete them or choose the one in use. The settings under the table decide how the conversation runs, for all profiles alike.</source>
+        <translation>Tüm model profilleri tek yerde: her biri bu Mac’te hâlâ çalışıyor mu test edin, değiştirin, kopyalayın, silin veya kullanılanı seçin. Tablonun altındaki ayarlar tüm profiller için geçerlidir.</translation>
     </message>
     <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
@@ -3540,6 +3596,14 @@ Uç nokta URL’si boş.</translation>
         <translation>{step} ile aynı: {model}</translation>
     </message>
     <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): none is on, so questions are planned as before. A role ticked here is this conversation’s own.</source>
+        <translation>Genel rolleri izler (Agent sayfasının solundaki daireler): hiçbiri açık değil, bu yüzden sorular eskisi gibi planlanır. Burada işaretlenen rol bu sohbetin kendi rolü olur.</translation>
+    </message>
+    <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): {n} talk each question over. A change here makes them this conversation’s own.</source>
+        <translation>Genel rolleri izler (Agent sayfasının solundaki daireler): {n} rol her soruyu tartışır. Burada yapılan değişiklik onları bu sohbetin kendi rolleri yapar.</translation>
+    </message>
+    <message>
         <source>Follows the roles of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>“{name}” grubunun rollerini izler. Burada yapılan bir değişiklik onları bu sohbete özgü yapar.</translation>
     </message>
@@ -3552,12 +3616,20 @@ Uç nokta URL’si boş.</translation>
         <translation>iPhone’dan gelen her soru için, Anımsatıcılar’daki “Broccoli” listesinde bir anımsatıcı, notu yazıldıktan yaklaşık bir dakika sonra çalar (✅ yanıtlandı, ⚠️ yanıtlanmadı, ⏳ sizi bekliyor) ve bir gün sonra kendiliğinden tamamlandı olarak işaretlenir. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</translation>
     </message>
     <message>
+        <source>For every conversation that chose no roles:</source>
+        <translation>Rol seçmemiş her sohbet için:</translation>
+    </message>
+    <message>
         <source>For more of my works, please visit the homepage.</source>
         <translation>Diğer çalışmalarım için lütfen ana sayfayı ziyaret edin.</translation>
     </message>
     <message>
-        <source>For tasks that run while nobody is at the screen. What the review below finds fine runs without asking, after a copy of what it changes: Agent commands, what it hands to Codex / Claude Code, MCP tool calls; editor edits and Computer Use too. Always asked: administrator rights (sudo), erasing a disk, system files, sending anything off this Mac.</source>
-        <translation>Ekran başında kimse yokken çalışan görevler içindir. Aşağıdaki incelemenin uygun bulduğu şeyler, değiştirdiklerinin bir kopyası alındıktan sonra sormadan çalışır: ajan komutları, ajanın Codex / Claude Code’a devrettikleri, MCP araç çağrıları; düzenleyici değişiklikleri ve Computer Use da. Her zaman sorulanlar: yönetici hakları (sudo), disk silme, sistem dosyaları, bu Mac’in dışına herhangi bir şey gönderme.</translation>
+        <source>Forget this conversation’s own roles and follow the global roles again (the circles on the Agent page’s left).</source>
+        <translation>Bu sohbetin kendi rollerini bırak ve yeniden genel rolleri izle (Agent sayfasının solundaki daireler).</translation>
+    </message>
+    <message>
+        <source>Forget this conversation’s own roles and follow those of group “{name}” again.</source>
+        <translation>Bu sohbetin kendi rollerini bırak ve yeniden “{name}” grubununkileri izle.</translation>
     </message>
     <message>
         <source>Format external answer</source>
@@ -3724,6 +3796,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Generic AI chat</source>
         <translation>Genel YZ sohbeti</translation>
+    </message>
+    <message>
+        <source>Get the virtual machine back online</source>
+        <translation>Sanal makineyi yeniden internete bağla</translation>
     </message>
     <message>
         <source>Github Page</source>
@@ -4058,6 +4134,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Kullanımda</translation>
     </message>
     <message>
+        <source>In use for conversations</source>
+        <translation>Sohbetlerde kullanılıyor</translation>
+    </message>
+    <message>
         <source>In {where}.</source>
         <translation>Yer: {where}.</translation>
     </message>
@@ -4128,6 +4208,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>It has {n} conversations.</source>
         <translation>İçinde {n} sohbet var.</translation>
+    </message>
+    <message>
+        <source>It stops and lets you know only when it needs you: a password, a payment, something done by hand, or an action the approval table marks "Asks you" (on All auto, not even then). Your next message carries on with the same task.</source>
+        <translation>Yalnızca size ihtiyaç duyduğunda durur ve haber verir: bir parola, bir ödeme, elle yapılacak bir şey ya da tabloda “Sorar” yazan bir eylem (“Hepsi” seçiliyse o zaman bile durmaz). Sonraki mesajınız aynı görevi sürdürür.</translation>
     </message>
     <message>
         <source>It was downloaded, but the MLX runtime in this Broccoli cannot run it.</source>
@@ -4322,12 +4406,20 @@ Uç nokta URL’si boş.</translation>
         <translation>Lider</translation>
     </message>
     <message>
+        <source>Lead decides: {vote}</source>
+        <translation>Lider karar verdi: {vote}</translation>
+    </message>
+    <message>
         <source>Lead: {name}</source>
         <translation>Lider: {name}</translation>
     </message>
     <message>
         <source>Lead: {name} ({how})</source>
         <translation>Lider: {name} ({how})</translation>
+    </message>
+    <message>
+        <source>Leads (otherwise the roles name a lead)</source>
+        <translation>Lider olur (yoksa roller bir lider seçer)</translation>
     </message>
     <message>
         <source>Leads the team: scope, priorities, and the call when the others cannot agree.</source>
@@ -4378,6 +4470,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Sol {key}</translation>
     </message>
     <message>
+        <source>Let a conversation keep going, round after round, until what you asked for is done.</source>
+        <translation>Bir sohbetin, istediğiniz iş bitene kadar tur tur devam etmesini sağlar.</translation>
+    </message>
+    <message>
         <source>Let go and keep speaking, click to end</source>
         <translation>Bırakıp konuş, bitirmek için tıkla</translation>
     </message>
@@ -4396,10 +4492,6 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Let other people send tasks to this Mac</source>
         <translation>Başkaları bu Mac’e görev gönderebilsin</translation>
-    </message>
-    <message>
-        <source>Let tasks run without anyone at the screen: every action is approved, after a backup.</source>
-        <translation>Görevler ekran başında kimse olmadan çalışabilsin: her eylem, yedek alındıktan sonra onaylanır.</translation>
     </message>
     <message>
         <source>Let the AI read from and act in the apps you connect, through the built-in Open Connector.</source>
@@ -4524,6 +4616,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Long press on the circle</source>
         <translation>Daireye uzun basma</translation>
+    </message>
+    <message>
+        <source>Longest run</source>
+        <translation>En uzun çalışma</translation>
     </message>
     <message>
         <source>Looked up {asked} missing items directly: {filled} found.</source>
@@ -5118,10 +5214,6 @@ Uç nokta URL’si boş.</translation>
         <translation>Apple Notlar’da "{title}" adlı yeni not oluşturuldu.</translation>
     </message>
     <message>
-        <source>New profile</source>
-        <translation>Yeni profil</translation>
-    </message>
-    <message>
         <source>New quick command</source>
         <translation>Yeni hızlı komut</translation>
     </message>
@@ -5238,6 +5330,10 @@ Uç nokta URL’si boş.</translation>
         <translation>“{name}” için kopya saklanmadığından bu değişiklik geri alınamaz.</translation>
     </message>
     <message>
+        <source>No count of rounds, steps or commands stops it. The same action again with nothing changed since only gives back what it gave before, so it is told to try another way; when two rounds in a row bring nothing new, it stops and says what is still missing. The longest run below is only a safety net: there it pauses, and your next message carries on.</source>
+        <translation>Hiçbir tur, adım veya komut sayısı onu durdurmaz. Hiçbir şey değişmemişken aynı işlemi tekrar yapmak yalnızca öncekiyle aynı sonucu verir; bu yüzden başka bir yol denemesi söylenir. Üst üste iki tur yeni bir şey getirmezse durur ve neyin eksik olduğunu söyler. Aşağıdaki en uzun çalışma süresi yalnızca bir güvenlik ağıdır: orada duraklar ve sonraki mesajınız devam ettirir.</translation>
+    </message>
+    <message>
         <source>No current flow</source>
         <translation>Geçerli akış yok</translation>
     </message>
@@ -5314,6 +5410,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Henüz içe aktarılmış sayfa algılanmadı.</translation>
     </message>
     <message>
+        <source>No limit</source>
+        <translation>Sınır yok</translation>
+    </message>
+    <message>
         <source>No location matches — nothing is blocked.</source>
         <translation>Hiçbir konum eşleşmiyor — hiçbir şey engellenmiyor.</translation>
     </message>
@@ -5348,10 +5448,6 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>No previous screenshot region found. Take one region screenshot first.</source>
         <translation>Önceki ekran görüntüsü bölgesi bulunamadı. Önce bir bölge ekran görüntüsü alın.</translation>
-    </message>
-    <message>
-        <source>No profile</source>
-        <translation>Profil yok</translation>
     </message>
     <message>
         <source>No questions yet.</source>
@@ -5482,6 +5578,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>None</source>
         <translation>Yok</translation>
+    </message>
+    <message>
+        <source>Normal conversation</source>
+        <translation>Normal sohbet</translation>
     </message>
     <message>
         <source>Not an address: {text}</source>
@@ -5672,6 +5772,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
         <translation>Bu dönemde yazılacak bir şey yok.</translation>
     </message>
     <message>
+        <source>Nothing waits for you: every action is done at once, sudo, sending and payments too. What can be copied is copied first, and the review still sends a clearly wrong approach back to the model.</source>
+        <translation>Hiçbir şey sizi beklemez: sudo, gönderme ve ödemeler dahil her eylem hemen yapılır. Kopyalanabilen önce kopyalanır ve inceleme açıkça yanlış bir yaklaşımı yine modele geri gönderir.</translation>
+    </message>
+    <message>
         <source>Nothing was heard.</source>
         <translation>Hiçbir şey duyulmadı.</translation>
     </message>
@@ -5686,6 +5790,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>Now: Working</source>
         <translation>Şimdi: Çalışıyor</translation>
+    </message>
+    <message>
+        <source>Number of bars</source>
+        <translation>Çubuk sayısı</translation>
     </message>
     <message>
         <source>OK</source>
@@ -5714,6 +5822,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>Off by default. When on, each parallel step is reviewed after every round and runs up to 3 rounds; between rounds the steps see each other's result sheets, and a value one step finds for another step's item goes into that step's sheet. Costs roughly 2-3x more model calls per parallel group.</source>
         <translation>Varsayılan olarak kapalıdır. Açıkken, her paralel adım her turdan sonra incelenir ve en çok 3 tur çalışır; turlar arasında adımlar birbirlerinin sonuç tablolarını görür ve bir adımın başka bir adımın öğesi için bulduğu değer o adımın tablosuna girer. Paralel grup başına yaklaşık 2-3 kat daha fazla model çağrısına mal olur.</translation>
+    </message>
+    <message>
+        <source>Off in General › Browser Use</source>
+        <translation>Genel › Browser Use bölümünde kapalı</translation>
     </message>
     <message>
         <source>Off in General › Code execution</source>
@@ -5766,6 +5878,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>On by default. While the editor is open, its open files (current, incl. unsaved text) are attached to @web / @localhost / @terminal requests so those targets can propose edits. Turn off if you do not want editor files leaving for unrelated @ requests.</source>
         <translation>Varsayılan olarak açıktır. Düzenleyici açıkken, açık dosyaları (güncel hâliyle, kaydedilmemiş metin dahil) @web / @localhost / @terminal isteklerine eklenir; böylece bu hedefler düzenleme önerebilir. Düzenleyici dosyalarının ilgisiz @ istekleriyle dışarı gitmesini istemiyorsanız kapatın.</translation>
+    </message>
+    <message>
+        <source>On for every conversation that chose no roles</source>
+        <translation>Rol seçmemiş her sohbette açık</translation>
     </message>
     <message>
         <source>On-device</source>
@@ -6052,6 +6168,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
         <translation>Ekranın bir bölümünü seçmek için ekran görüntüsü aracını açar.</translation>
     </message>
     <message>
+        <source>Opens this conversation’s By role page</source>
+        <translation>Bu sohbetin “Role göre” sayfasını açar</translation>
+    </message>
+    <message>
         <source>Opens this layer of the round button's grid.</source>
         <translation>Yuvarlak düğmenin ızgarasının bu katmanını açar.</translation>
     </message>
@@ -6086,6 +6206,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Orange</source>
         <translation>Turuncu</translation>
+    </message>
+    <message>
+        <source>Ordinary changes</source>
+        <translation>Olağan değişiklik</translation>
     </message>
     <message>
         <source>Organize now</source>
@@ -6272,6 +6396,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>Orada bir araç seçin; ardından yazdığınız paragraf o araçla yapılır, aracın ihtiyaç duyduklarını model doldurur.</translation>
     </message>
     <message>
+        <source>Picks {option}</source>
+        <translation>“{option}” seçeneğini seçer</translation>
+    </message>
+    <message>
         <source>Pin window position</source>
         <translation>Pencere konumunu sabitle</translation>
     </message>
@@ -6434,6 +6562,14 @@ Amaç: {goal}</translation>
         <translation>Yoklama başarısız; yeniden denenecek</translation>
     </message>
     <message>
+        <source>Process</source>
+        <translation>Süreç</translation>
+    </message>
+    <message>
+        <source>Process box height</source>
+        <translation>Süreç kutusu yüksekliği</translation>
+    </message>
+    <message>
         <source>Product manager</source>
         <translation>Ürün yöneticisi</translation>
     </message>
@@ -6500,6 +6636,10 @@ Amaç: {goal}</translation>
         <translation>İstemler ({count}): {names}</translation>
     </message>
     <message>
+        <source>Proposes</source>
+        <translation>Önerir</translation>
+    </message>
+    <message>
         <source>Protocol: {version}</source>
         <translation>Protokol: {version}</translation>
     </message>
@@ -6548,8 +6688,8 @@ Amaç: {goal}</translation>
         <translation>Soru</translation>
     </message>
     <message>
-        <source>Question History</source>
-        <translation>Soru geçmişi</translation>
+        <source>Question History (default: in order, no branch)</source>
+        <translation>Soru geçmişi (varsayılan: sırayla, dalsız)</translation>
     </message>
     <message>
         <source>Question branches</source>
@@ -6718,6 +6858,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Reading a file</source>
         <translation>Dosya okunuyor</translation>
+    </message>
+    <message>
+        <source>Reading a web page</source>
+        <translation>Web sayfası okunuyor</translation>
     </message>
     <message>
         <source>Reading an earlier step's output</source>
@@ -7114,10 +7258,6 @@ Neden: {reason}</translation>
         <translation>İstek başarısız oldu: %s</translation>
     </message>
     <message>
-        <source>Requesting Terminal command approval</source>
-        <translation>Terminal komutu için onay isteniyor</translation>
-    </message>
-    <message>
         <source>Researcher</source>
         <translation>Araştırmacı</translation>
     </message>
@@ -7256,6 +7396,10 @@ Sorgu: {query}</translation>
         <translation>İnceleme profili: {profile}</translation>
     </message>
     <message>
+        <source>Review unsure, failed</source>
+        <translation>İnceleme belirsiz</translation>
+    </message>
+    <message>
         <source>Reviewer</source>
         <translation>İnceleyici</translation>
     </message>
@@ -7298,6 +7442,14 @@ Sorgu: {query}</translation>
     <message>
         <source>Roles are discussing</source>
         <translation>Roller tartışıyor</translation>
+    </message>
+    <message>
+        <source>Round 1: checked the network settings and the proxy.</source>
+        <translation>Tur 1: ağ ayarları ve proxy kontrol edildi.</translation>
+    </message>
+    <message>
+        <source>Round 2: turned the proxy off and connected again.</source>
+        <translation>Tur 2: proxy kapatıldı, yeniden bağlanıldı.</translation>
     </message>
     <message>
         <source>Round {n}</source>
@@ -7384,8 +7536,8 @@ Sorgu: {query}</translation>
         <translation>Komutu çalıştır</translation>
     </message>
     <message>
-        <source>Run every conversation autonomously</source>
-        <translation>Tüm sohbetleri otonom çalıştır</translation>
+        <source>Run every conversation to the end</source>
+        <translation>Her sohbeti sonuna kadar çalıştır</translation>
     </message>
     <message>
         <source>Run independent steps in parallel automatically</source>
@@ -7400,8 +7552,24 @@ Sorgu: {query}</translation>
         <translation>Şimdi çalıştır</translation>
     </message>
     <message>
-        <source>Run this group's conversations autonomously</source>
-        <translation>Bu grubun sohbetlerini otonom çalıştır</translation>
+        <source>Run this command in Terminal and send me what it prints.</source>
+        <translation>Bu komutu Terminal’de çalıştırıp çıktısını bana gönderin.</translation>
+    </message>
+    <message>
+        <source>Run this group's conversations to the end</source>
+        <translation>Bu grubun sohbetlerini sonuna kadar çalıştır</translation>
+    </message>
+    <message>
+        <source>Run to the end</source>
+        <translation>Sonuna kadar</translation>
+    </message>
+    <message>
+        <source>Run to the end carries a request through by itself: it plans, does the steps, checks the result against what you asked for, and goes another round until it is done. Its actions are approved as in the Auto column, after a backup, even when the approval table is on Ask me.</source>
+        <translation>“Sonuna kadar”, bir isteği kendi başına tamamlar: planlar, adımları yapar, sonucu istediğinizle karşılaştırır ve bitene kadar yeni bir tur atar. Eylemleri, tablo “Bana sor” üzerindeyken bile “Otomatik” sütunundaki gibi (yedekten sonra) onaylanır.</translation>
+    </message>
+    <message>
+        <source>Run to the end, round {n}: planning the next steps</source>
+        <translation>Sonuna kadar, tur {n}: sonraki adımlar planlanıyor</translation>
     </message>
     <message>
         <source>Running @{alias}...</source>
@@ -7540,10 +7708,6 @@ Sorgu: {query}</translation>
         <translation>Çıktıyı farklı kaydet</translation>
     </message>
     <message>
-        <source>Save profile (keep Settings open)</source>
-        <translation>Profili kaydet (Ayarlar açık kalsın)</translation>
-    </message>
-    <message>
         <source>Save screenshots locally</source>
         <translation>Ekran görüntülerini yerel olarak kaydet</translation>
     </message>
@@ -7578,10 +7742,6 @@ Sorgu: {query}</translation>
     <message>
         <source>Saved memory</source>
         <translation>Kayıtlı bellek</translation>
-    </message>
-    <message>
-        <source>Saved profiles</source>
-        <translation>Kayıtlı profiller</translation>
     </message>
     <message>
         <source>Saved prompts</source>
@@ -7906,6 +8066,10 @@ Sorgu: {query}</translation>
     <message>
         <source>Sending memory to write URL...</source>
         <translation>Bellek yazma URL’sine gönderiliyor...</translation>
+    </message>
+    <message>
+        <source>Sending out, paying</source>
+        <translation>Gönderme, ödeme</translation>
     </message>
     <message>
         <source>Sending prompt to @{alias}...</source>
@@ -8502,6 +8666,10 @@ Amaç: {goal}</translation>
         <translation>Durduruldu · görmek için buraya tıklayın</translation>
     </message>
     <message>
+        <source>Stops and waits for you</source>
+        <translation>Durur ve sizi bekler</translation>
+    </message>
+    <message>
         <source>Storage engine switches…</source>
         <translation>Depolama motoru anahtarları…</translation>
     </message>
@@ -8664,6 +8832,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Takes a screenshot of the same place as the last one.</source>
         <translation>Son ekran görüntüsüyle aynı yerin ekran görüntüsünü alır.</translation>
+    </message>
+    <message>
+        <source>Takes {step}</source>
+        <translation>{step} adımını üstlenir</translation>
     </message>
     <message>
         <source>Talking</source>
@@ -8984,6 +9156,10 @@ Amaç: {goal}</translation>
         <translation>Yanıt iletinin kendisidir; çalıştırmanın oluşturduğu dosyalar da eklenir. Başarısız olan veya size bir şey sormak için duran bir çalıştırma için kısa bir ileti gönderilir. Broccoli’nin kendi günlük, haftalık ve aylık raporları da aynı şekilde gönderilir.</translation>
     </message>
     <message>
+        <source>The answers of {model} could not be read — switching to {next}</source>
+        <translation>{model} yanıtları okunamadı — {next} modeline geçiliyor</translation>
+    </message>
+    <message>
         <source>The app password is the one your mailbox makes for other programs (some call it an authorization code), in its security settings. It is not your sign-in password. Broccoli keeps it in the keychain of this Mac.</source>
         <translation>Uygulama parolası, posta kutunuzun güvenlik ayarlarında başka programlar için oluşturduğu paroladır (bazıları buna yetkilendirme kodu der). Giriş parolanız değildir. Broccoli bunu bu Mac’in anahtar zincirinde saklar.</translation>
     </message>
@@ -9124,8 +9300,8 @@ Amaç: {goal}</translation>
         <translation>Tepsideki dosyalar soruyla birlikte gider. Tıklayın: bu kez gitmesin.</translation>
     </message>
     <message>
-        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); with this switch off, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
-        <translation>İncelemenin adını verdiği dosyalar önce yedek klasörüne kopyalanır; her sohbet için bir klasör (her birinin nereden geldiği manifest.json dosyasında yazar); bu anahtar kapalıyken, siz “İzin ver”e tıkladıktan sonra. Tıklamalar, yazılanlar ve başka yere gönderilenler kopyalanamaz: her inceleme, sohbetin log.jsonl dosyasında bir satırdır. iPhone’unuzdan veya başka bir Mac’ten gelen görevler de aynı şekilde ele alınır.</translation>
+        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); on Ask me, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
+        <translation>İncelemenin adını verdiği dosyalar önce yedek klasörüne kopyalanır; her sohbet için bir klasör (her birinin nereden geldiği manifest.json dosyasında yazar); “Bana sor” seçiliyken, siz “İzin ver”e tıkladıktan sonra. Tıklamalar, yazılanlar ve başka yere gönderilenler kopyalanamaz: her inceleme, sohbetin log.jsonl dosyasında bir satırdır. iPhone’unuzdan veya başka bir Mac’ten gelen görevler de aynı şekilde ele alınır.</translation>
     </message>
     <message>
         <source>The fixed Browser Use Chrome instance is already reachable. Open or select the page you want, then run a /browser use task.</source>
@@ -9214,6 +9390,10 @@ Amaç: {goal}</translation>
     <message>
         <source>The model’s answer could not be read. Tonight’s pass will try again.</source>
         <translation>Modelin yanıtı okunamadı. Bu geceki düzenleme yeniden deneyecek.</translation>
+    </message>
+    <message>
+        <source>The next question goes under “{question}”. Ticked questions sent with it: {n}</source>
+        <translation>Sonraki soru “{question}” altına eklenecek. Birlikte gönderilen işaretli soru: {n}</translation>
     </message>
     <message>
         <source>The notifications for “answer ready”, “run failed” and “waiting for you” use the system notification sound. Focus modes keep them silent.</source>
@@ -9428,10 +9608,6 @@ Amaç: {goal}</translation>
         <translation>Günlük kota yoktur: sağlayıcılar 5 saatlik ve haftalık birer pencere sayar. Otomatik, ikisinden daha dolu olanı 5h veya hft işaretiyle gösterir. Seçilen penceresi olmayan sağlayıcı, sahip olduğunu gösterir. Yukarıda bir seçim yapılmazsa CodexBar’da açık olan ilk sağlayıcılar gösterilir.</translation>
     </message>
     <message>
-        <source>There is no saved profile to delete.</source>
-        <translation>Silinecek kayıtlı profil yok.</translation>
-    </message>
-    <message>
         <source>There is no terminal text to share.</source>
         <translation>Paylaşılacak terminal metni yok.</translation>
     </message>
@@ -9458,10 +9634,6 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 Asılları silinmez, arşivlenir. Bunları Ayarlar › Genel › Arşiv ve geçmişi silme bölümünden geri yükleyebilirsiniz.</translation>
-    </message>
-    <message>
-        <source>They carry a task through to the end on their own: every action is approved automatically (after a backup), and they stop only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
-        <translation>Bir görevi kendi başlarına sonuna kadar götürürler: her eylem (bir yedekten sonra) otomatik onaylanır ve yalnızca parola gibi sizi gerektiren şeyler için dururlar. Bir sohbetin kendi anahtarı (etiketine sağ tıklayın) bundan önceliklidir.</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9580,6 +9752,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>This conversation runs on {device}: what you change here goes there with your next question.</source>
         <translation>Bu sohbet {device} üzerinde çalışıyor: burada değiştirdikleriniz bir sonraki sorunuzla oraya gider.</translation>
+    </message>
+    <message>
+        <source>This conversation uses its own roles</source>
+        <translation>Bu sohbet kendi rollerini kullanıyor</translation>
     </message>
     <message>
         <source>This copy of Broccoli does not include CodexBar.</source>
@@ -9702,6 +9878,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Per</translation>
     </message>
     <message>
+        <source>Tick the role to see the model it runs on.</source>
+        <translation>Gerçekte hangi modeli kullanacağını görmek için rolü işaretleyin.</translation>
+    </message>
+    <message>
         <source>Tidy instructions (the ticked one is used)</source>
         <translation>Toparlama yönergeleri (işaretli olan kullanılır)</translation>
     </message>
@@ -9782,6 +9962,10 @@ Kulaklıkla bu olmaz.</translation>
 {lang}</source>
         <translation>Hedef:
 {lang}</translation>
+    </message>
+    <message>
+        <source>Too big to copy</source>
+        <translation>Yedek için büyük</translation>
     </message>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
@@ -10108,6 +10292,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Kullanım hakkı tükendi</translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation>Kullan</translation>
+    </message>
+    <message>
         <source>Use "{preview}"</source>
         <translation>“{preview}” kullan</translation>
     </message>
@@ -10152,8 +10340,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Bellek getirmeyi kullan</translation>
     </message>
     <message>
+        <source>Use the default roles</source>
+        <translation>Varsayılan rolleri kullan</translation>
+    </message>
+    <message>
         <source>Use this Chrome window to open pages, sign in, and prepare background tabs. When "Open each task in a new Chrome tab/window" is off, Browser Use will continue from this instance.</source>
         <translation>Sayfaları açmak, giriş yapmak ve arka plan sekmelerini hazırlamak için bu Chrome penceresini kullanın. “Her görevi yeni bir Chrome sekmesinde/penceresinde aç” kapalıyken Browser Use bu örnekten devam eder.</translation>
+    </message>
+    <message>
+        <source>Use this profile for conversations</source>
+        <translation>Bu profili sohbetler için kullan</translation>
     </message>
     <message>
         <source>Used for</source>
@@ -10188,8 +10384,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Kullanıcının eklediği yönerge uygulandı</translation>
     </message>
     <message>
+        <source>Uses group “{name}”’s roles</source>
+        <translation>“{name}” grubunun rollerini kullanıyor</translation>
+    </message>
+    <message>
         <source>Uses the external CuaDriver.app in standalone mode. Broccoli only displays installation guidance and never runs the installer. Target display limits window selection; it does not move or launch windows there. If no matching window exists, the task stops instead of controlling another screen.</source>
         <translation>Harici CuaDriver.app uygulamasını bağımsız modda kullanır. Broccoli yalnızca yükleme yönergelerini gösterir, yükleyiciyi asla çalıştırmaz. Hedef ekran pencere seçimini sınırlar; pencereleri oraya taşımaz veya orada açmaz. Eşleşen bir pencere yoksa görev başka bir ekranı denetlemek yerine durur.</translation>
+    </message>
+    <message>
+        <source>Using a page in Chrome</source>
+        <translation>Chrome’da bir sayfa kullanılıyor</translation>
     </message>
     <message>
         <source>Using isolated Browser Use Chrome profile slot {slot} for concurrent automation</source>
@@ -10288,8 +10492,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Oylama</translation>
     </message>
     <message>
+        <source>Votes for {option}</source>
+        <translation>“{option}” için oy verir</translation>
+    </message>
+    <message>
         <source>Voting</source>
         <translation>Oylanıyor</translation>
+    </message>
+    <message>
+        <source>Wait for the summary</source>
+        <translation>Özeti bekleme</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10338,6 +10550,14 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Waiting: “{title}” is changing {files}</source>
         <translation>Bekleniyor: “{title}” şunları değiştiriyor: {files}</translation>
+    </message>
+    <message>
+        <source>Wants it checked</source>
+        <translation>Doğrulanmasını ister</translation>
+    </message>
+    <message>
+        <source>Wants {step} stopped</source>
+        <translation>{step} adımının durmasını ister</translation>
     </message>
     <message>
         <source>Watch</source>
@@ -10452,6 +10672,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Aldıkları:</translation>
     </message>
     <message>
+        <source>What the review finds fine is copied first and then done without asking; the rows marked "Asks you" still wait for your click.</source>
+        <translation>İncelemenin uygun bulduğu önce kopyalanır, sonra sormadan yapılır; “Sorar” yazan satırlar yine tıklamanızı bekler.</translation>
+    </message>
+    <message>
         <source>What this role looks after</source>
         <translation>Bu rolün ilgilendiği konu</translation>
     </message>
@@ -10524,6 +10748,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Modelin kod çalıştırıp çalıştıramayacağı ve her dili hangi çalıştırıcının ele alacağı.</translation>
     </message>
     <message>
+        <source>Which actions wait for your click, and which Broccoli does by itself after a backup.</source>
+        <translation>Hangi eylemlerin tıklamanızı beklediği, hangilerini Broccoli’nin yedekledikten sonra kendisinin yaptığı.</translation>
+    </message>
+    <message>
         <source>Which profile handles chat, planning, embeddings and each specialized step.</source>
         <translation>Sohbeti, planlamayı, embedding’leri ve her özel adımı hangi profilin ele alacağı.</translation>
     </message>
@@ -10534,6 +10762,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>@{alias} hangi {name} sohbetine devam etsin?</translation>
+    </message>
+    <message>
+        <source>While Broccoli works, its steps show in a glass box in the conversation. This is how many lines the box shows; anything longer scrolls inside the box, and everything from the start can be scrolled back to.</source>
+        <translation>Broccoli çalışırken adımlar sohbette cam bir kutuda görünür. Burada kutunun kaç satır göstereceğini seçersin; daha uzunu kutunun içinde kayar ve baştan itibaren her şeye geri dönülebilir.</translation>
     </message>
     <message>
         <source>While a file is open in the Editor</source>
@@ -10566,6 +10798,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Window &amp; startup</source>
         <translation>Pencere ve başlangıç</translation>
+    </message>
+    <message>
+        <source>Word / PPT scripts</source>
+        <translation>Word / PPT betiği</translation>
     </message>
     <message>
         <source>Word document</source>
@@ -10964,8 +11200,8 @@ Kulaklıkla bu olmaz.</translation>
         <translation>başka bir program dosyayı az önce değiştirdi</translation>
     </message>
     <message>
-        <source>applies from the next question</source>
-        <translation>sonraki sorudan itibaren geçerli</translation>
+        <source>applies now</source>
+        <translation>hemen geçerli</translation>
     </message>
     <message>
         <source>audio</source>
@@ -11096,6 +11332,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>kanıt:</translation>
     </message>
     <message>
+        <source>exit code {n}</source>
+        <translation>çıkış kodu {n}</translation>
+    </message>
+    <message>
         <source>external target</source>
         <translation>dış hedef</translation>
     </message>
@@ -11200,12 +11440,20 @@ Kulaklıkla bu olmaz.</translation>
         <translation>son yanıtta, henüz saklanmadı</translation>
     </message>
     <message>
+        <source>in {folder}</source>
+        <translation>{folder} içinde</translation>
+    </message>
+    <message>
         <source>inject_note must be a non-empty string</source>
         <translation>inject_note boş olmayan bir dize olmalıdır</translation>
     </message>
     <message>
         <source>interactive</source>
         <translation>etkileşimli</translation>
+    </message>
+    <message>
+        <source>is thinking</source>
+        <translation>düşünüyor</translation>
     </message>
     <message>
         <source>it could not write to iCloud Drive</source>
@@ -11342,6 +11590,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>no JSON object in the model reply</source>
         <translation>model yanıtında JSON nesnesi yok</translation>
+    </message>
+    <message>
+        <source>no output</source>
+        <translation>çıktı yok</translation>
     </message>
     <message>
         <source>no password is kept for it</source>
@@ -11952,6 +12204,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>{level} (bu model için kapalı)</translation>
     </message>
     <message>
+        <source>{level} (the service ignores it)</source>
+        <translation>{level} (hizmet bunu yok sayar)</translation>
+    </message>
+    <message>
         <source>{low}–{high}, default {default}</source>
         <translation>{low}–{high}, varsayılan {default}</translation>
     </message>
@@ -12036,8 +12292,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>{n} sa önce</translation>
     </message>
     <message>
+        <source>{n} hours</source>
+        <translation>{n} saat</translation>
+    </message>
+    <message>
         <source>{n} item{s} · {label}</source>
         <translation>{n} öğe · {label}</translation>
+    </message>
+    <message>
+        <source>{n} lines</source>
+        <translation>{n} satır</translation>
     </message>
     <message>
         <source>{n} messages detected</source>
@@ -12046,6 +12310,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>{n} min ago</source>
         <translation>{n} dk önce</translation>
+    </message>
+    <message>
+        <source>{n} minutes</source>
+        <translation>{n} dakika</translation>
     </message>
     <message>
         <source>{n} more · type to search all</source>
@@ -12090,6 +12358,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>{n} skipped: a task started</source>
         <translation>{n} atlandı: bir görev başladı</translation>
+    </message>
+    <message>
+        <source>{n} steps</source>
+        <translation>{n} adım</translation>
     </message>
     <message>
         <source>{p} pages · {b} batch{es}</source>
@@ -12332,6 +12604,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>“{name}” o zamandan beri yeniden taşındığı veya adı yeniden değiştirildiği için bu değişiklik geri alınamaz.</translation>
     </message>
     <message>
+        <source>… earlier output omitted …</source>
+        <translation>… önceki çıktı atlandı …</translation>
+    </message>
+    <message>
         <source>… {n} more conversation{s} (nothing deleted · search finds all · limit adjustable in Settings)</source>
         <translation>… {n} sohbet daha (hiçbir şey silinmedi · arama hepsini bulur · sınır Ayarlar’da değiştirilebilir)</translation>
     </message>
@@ -12358,6 +12634,14 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>→ {app}…</source>
         <translation>→ {app}…</translation>
+    </message>
+    <message>
+        <source>↓ {n} new</source>
+        <translation>↓ {n} yeni</translation>
+    </message>
+    <message>
+        <source>↩ replies to {name}</source>
+        <translation>↩ {name} kişisine yanıt</translation>
     </message>
     <message>
         <source>↳ detail</source>

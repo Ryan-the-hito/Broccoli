@@ -4,6 +4,13 @@ table, edited in place, with Test / Test all (results kept per Mac) and the crea
 Loaded by i18n/gen_ts.py (one table per feature)."""
 
 FEATURE_TRANSLATIONS = {
+    'Every model profile in one place: test whether each still works from this Mac, change, copy, delete them or choose the one in use. The settings under the table decide how the conversation runs, for all profiles alike.': (
+        '所有模型配置都在这里：测试每个配置在这台 Mac 上还能不能用，也可以修改、复制、删除，或选一个作为正在使用的配置。表格下面的设置决定这段对话怎么运行，对所有配置都一样。',
+        'すべてのモデルプロファイルがここに：この Mac からまだ使えるかテストし、変更・複製・削除、または使用中のプロファイルに設定できます。表の下の設定は、どのプロファイルにも共通で、会話の進め方を決めます。'),
+    # 2026-12-13: the page moved to General 1, and its Use button
+    'Use': ('使用', '使う'),
+    'Use this profile for conversations': ('用这个配置进行对话', 'このプロファイルで会話する'),
+    'In use for conversations': ('对话正在用这个配置', '会話で使用中'),
     # The page
     'Profiles': ('配置', 'プロファイル'),
     'Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.': (

@@ -26,8 +26,32 @@
 #   BroccoliLocalModels.spec + mlx_runtime/ (2026-12-06: the process those models run in, built as
 #   Contents/Helpers/BroccoliLocalModels.app — see "Local models (MLX)" below).
 # A missing one stops the build (REQUIRED below) instead of shipping an app without it.
-# (Last synced from the source folder 2026-12-11, Broccoli_26new-650 = 2.0.24, unreleased (releases/latest =
-#  v2.0.23, built from 641). 642–650: the editor / reader opened again when the system put them on no desktop;
+# (Last synced from the source folder 2026-12-14, Broccoli_26new-676 = 2.0.25, unreleased (releases/latest =
+#  v2.0.24, built from 650). 676: only the floating prompt editor is as wide as the attachment tray (nothing new to ship). 657-675: no round / step cap on "Run to the end" (a run-time setting instead); roles and
+#  the Models panel; the step cards (glass, per step, from the bar); Profiles is the first page of Settings › General;
+#  roles for every conversation; the Discussion page as a chat; used-up models go last and switching has no cap; the
+#  agent's own web-page tool (broccoli_browser_page) = browser_use_worker.py --pages, which also imports cdp_use
+#  (named below); CLIProxyAPI runs without its own cooldown; branches from the right-click menu. No new module,
+#  program, entitlement or data file; i18n regenerated (13 languages, none unfinished); glass_kit.py = shared/.
+#  Outside programs: CLIProxyAPI v8.1.25, CodexBar v0.87.0 (licences same).
+#  Libraries: claude-agent-sdk 0.2.193 (Claude Code 2.1.346), openai-codex-cli-bin 0.177.4 (LICENSE / NOTICE same as
+#  rust-v0.177.4), openai 3.68.0; same files as before except new openai submodules.
+#  Before that, 2026-12-12, 656: a run that goes on to the end no longer stops over Broccoli's own file tool or
+#  an app's tool on this Mac when the review calls the call local; what a tool returned counts as proof for the
+#  judge; a run stopped by that rule is told it was the rule, not the user. No new import, file or string.
+#  655: Settings › General › Automatic approval is one table of three levels (Ask me /
+#  Auto / All auto — the new All auto asks nothing, sudo / sending / payments included; new globals key
+#  auto_approve_everything), and the old "full autonomy" is now "Run to the end", a page of its own with an example
+#  conversation (25 General pages). No new import, module or file; new i18n/translations_feature_approval_levels.py
+#  (source only, gen_ts.py globs it), ten languages/*.json, every .qm regenerated, none unfinished.
+#  651–654: a scheduled task's conversation group is made with the task (its models can
+#  be chosen before the first run) + a new tool update_group_profile (92 tools); the usage bars share the whole
+#  capsule however many there are, and how many (1–5, default 3) is a setting; the usage color drop-downs show the
+#  whole name. No new import, module or file; i18n regenerated (one new string, four shortened), none unfinished.
+#  Outside programs: CLIProxyAPI v8.1.21 (licence same). Libraries: claude-agent-sdk 0.2.192 (Claude Code
+#  2.1.345), openai-codex-cli-bin 0.177.1 (LICENSE / NOTICE same as rust-v0.177.1), sherpa-onnx + core 2.0.4,
+#  idna 3.22. Nothing new to ship.
+#  Earlier, 2026-12-11 = 650 (2.0.24). 642–650: the editor / reader opened again when the system put them on no desktop;
 #  Settings › Models › Profiles page + create_profile_test; Broccoli's own settings as tools (update_settings ~100
 #  more, local models, Wiki, saved lists, Computer Use rules: 91 tools); six step capabilities as tools of the
 #  toolbox (speech/video to text, text to speech, image / video generation, web search); Settings › Prompts › Tools
@@ -363,6 +387,7 @@ if not BROWSER_USE_VERSION.startswith(BROWSER_USE_SERIES):
 
 browser_automation_hiddenimports = (
     collect_submodules('browser_use')
+    + collect_submodules('cdp_use')     # browser_use_worker.py --pages talks to Chrome with it directly
     + collect_submodules('playwright')
 )
 browser_automation_datas = (

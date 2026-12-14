@@ -9,7 +9,7 @@
 
 **Broccoli is an AI workstation that floats on your Mac desktop.** One small window holds your API models, the web versions of ChatGPT, Claude and Gemini, Claude Code / Codex, and a terminal. It still chats, translates, polishes and summarizes like it always did. It can now also make a plan and carry it out: run commands, drive a browser, use your computer and edit files. When several tasks run at once, a coordinator decides who goes first, so no task overwrites another's changes. Every conversation and setting stays on your own Mac.
 
-Latest version: **v2.0.24** · Interface: 13 languages (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Italiano, Português (Brasil), Türkçe, Русский, ไทย), or the system's
+Latest version: **v2.0.25** · Interface: 13 languages (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Italiano, Português (Brasil), Türkçe, Русский, ไทย), or the system's
 
 <details>
 <summary>The old introduction (v1, out of date)</summary>
@@ -71,18 +71,21 @@ I built the first Broccoli in three days in February 2023. Version 2.0.8 (2026) 
 ### Agent: plan first, then act
 
 - A request is split into steps. The plan panel shows how far each step has got and which model runs it. You can Hold, Run now, Skip or Retry any step, and add Compare or Verify branches so another model does it again.
+- **Step cards**: in the conversation each step is a small glass card that says which step it is, which tool is used, what for, and what came of it. A finished step folds into one line, "✓ step name · time"; click it for the full text. Change the card height in Settings › General › Window & startup › Process box height.
 - Capabilities (type `/` to pick one): `/task reasoning` `/web search` `/read web page` `/browser use` `/computer use` `/terminal command` `/image generation` `/video generation` `/text to speech` `/speech to text` `/video to text`.
 - Want to add something while a task is running? Use **Add note**: browser, computer-use and terminal steps that are already running will read it.
-- Every command or change is reviewed by a model before it asks you. You can turn on automatic approval; admin rights, erasing disks, changing system files and sending things out always ask you first.
-- **Autonomous mode** keeps going until the goal is met, judged by the commands' real output.
-- After an answer, Broccoli guesses your next question and shows it in grey in the prompt; press Return to fill it in.
+- Every command or change is reviewed by a model before it asks you. Approval has three levels, side by side in one table in Settings: **Ask me**; **Auto** (what the review finds fine is backed up and then done, while admin rights, erasing disks, changing system files and sending things out still ask you first); **All auto** (nothing is asked; what can be copied is copied first, and everything is logged).
+- **Run to the end** (formerly Autonomous mode) keeps going until what you asked for can be handed over, with no cap on rounds or steps; when the same thing is tried again with no progress, it changes course or stops and says what is still missing. Choose the Longest run in Settings › General › Run to the end (2 hours at first; reaching it pauses the run). The same page shows how it differs from a normal conversation with an example.
+- After an answer, Broccoli guesses your next question and shows it in grey in the prompt; press Return to fill it in (not shown while you are in a branch).
 - Computer Use moves its own cursor and leaves your real mouse alone unless there is no other way.
 - When what you asked for is not made yet (a Word file asked for, no .docx so far), it goes on by itself instead of waiting for you to say "go on"; skill, reasoning and terminal steps use the same tools, review and approval as the final answer.
 - What a step found over several searches, or parallel steps found side by side, is merged into shared result sheets: differing values are kept and marked, and a step is sent to look up what is still missing.
 - Files the AI makes go into the conversation's own work folder (the group's folder when the group has one, wherever you say when you say so), never a place it picks such as the Desktop.
-- **Roles**: tick a few roles on the By role page of the "🧠 Models" panel (built in: Content editor, Designer, Reviewer, Researcher, Product manager — rewrite them or add your own) and they take on the conversation's questions together in place of the planner: they send out searches while they talk, vote where they disagree, and one main model writes the answer. The plan panel's Discussion page shows what they said and decided. Groups can have roles too; tick none and nothing changes.
+- **Roles**: tick a few roles on the By role page of the "🧠 Models" panel (built in: Content editor, Designer, Reviewer, Researcher, Product manager — rewrite them or add your own) and they take on the conversation's questions together in place of the planner: they send out searches while they talk, vote where they disagree, and one main model writes the answer. The plan panel's Discussion page shows what they said and decided. The Discussion page reads like a chat, one color per role, and shows who answers whom. Groups can have roles too; tick none and nothing changes.
+- **Roles for every conversation**: rest the pointer on the faint circle at the left of the Agent page and it splits into a column of role circles: click one to turn the role on or off, right-click it for its settings. Roles that are on are used in every conversation that chose no roles of its own (not in scheduled tasks or requests from other apps).
 - **One thinking effort**: the top row of the By capability page sets one effort (Low / Medium / High) for the whole conversation (or group); the plan panel shows which one was really sent.
 - **Nothing found is lost**: a tool's result is saved the moment it arrives; a step that fails or a model that drops out goes on with what was already found; an unreadable check does not count as passed, and "not found" values are looked up again.
+- **Out of quota, on to the next model**: a model whose quota is used up goes to the end of the line for the rest of the task and the next one takes over, as many times as needed.
 
 ### Many tasks at once, without overwriting each other
 
@@ -158,10 +161,10 @@ The sliders button in the Agent tab's bottom bar (it opens the mode and language
 
 - A **profile** is a name + an endpoint + an API key + a model. You can have many; any service with an OpenAI-compatible API works.
 - **Settings › Models › Model roles** decides who handles default chat, planning, the sub agent, embeddings and each tool (web search, speech, images, video, terminal commands, Browser Use, Computer Use).
-- You can also set models for one conversation or one group: click 🧠 Models in View's hover column, the history right-click menu or the group settings.
-- The 🧠 Models panel also has a **By step** page: the steps a conversation usually takes, learned from its answers, each with its own model and effort (two Browser Use steps can run on different models), plus steps you add yourself, such as a review at the end. The group settings' Models page has the same, for the whole group.
+- You can also set models for one conversation or one group: click 🧠 Models in View's hover column, the history right-click menu or the group settings. A scheduled task gets a group of the same name in History as soon as it is created, so you can pick its models in the group settings before its first run.
+- The 🧠 Models panel also has a **By step** page: the steps a conversation usually takes, learned from its answers, each with its own model and effort (two Browser Use steps can run on different models), plus steps you add yourself, such as a review at the end. The group settings' Models page has the same, for the whole group. A change on the By capability, By step or By role page of this panel takes effect at once, in the answer being worked on too.
 - **Models on this Mac**: "Search models…" in Settings › Models › Local models searches Hugging Face for MLX chat and speech-to-text models and downloads the one you pick; once downloaded it is run once and, if it runs, becomes a profile by itself. The models run in a process of their own (Apple silicon), never hold up the window, and end after ten idle minutes to give the memory back.
-- **Profiles page**: the first page of Settings › Models lists every profile in one table, edited right below it and saved at once; each row can be tested to see whether it still answers (Test / Test all), with the results kept per Mac.
+- **Profiles page**: the first page of Settings › General lists every profile in one table, edited right below it and saved at once. Use makes a profile the one in use (marked ✓); each row can be tested to see whether it still answers (Test / Test all), with the results kept per Mac; sharing and importing profiles is here too.
 - **These abilities while writing an answer**: speech to text, video to text, text to speech, image generation, video generation and web search can be used directly by the model writing the answer and by every step (same model settings as the steps); a model for this Mac that isn't downloaded yet is downloaded into Broccoli's own model folder first, never outside the app.
 
 ### The circle (the collapsed button)
@@ -239,19 +242,19 @@ A single click waits for the double-click interval before it acts, because Brocc
 
 - **Conversation groups**: group conversations, bind a folder and watch files. When a watched file changes, the change is split into tasks, each one a conversation in the group.
 - **Open Connector**: connect other apps in Settings › Connected apps. Keys stay in the keychain, and you approve each action.
-- **Usage bars**: coloured bars above the blue bar show how much of each AI plan you have used (CodexBar built in).
+- **Usage bars**: coloured bars above the blue bar show how much of each AI plan you have used (CodexBar built in). Up to 5 side by side (3 by default), set in Settings › General › Usage › Number of bars; with fewer bars, each one grows to fill the row.
 - **AI task dots**: small dots beside the pointer show the AI tasks running on this Mac (Claude Code, Codex and others — see "What Broccoli supports" above); hover to open them as a column of capsules.
 - **Questions from iPhone**: run the "Broccoli" shortcut on your iPhone, choose a Mac and a conversation, type your question, and the answer is written into Notes (see item 7 under How to use). A question can carry photos and files, files in the answer are sent back to the iPhone, and you can read this Mac's conversation history on your phone. Send another while the Mac is still answering that conversation and it waits in the conversation's Queued prompts (marked as from iPhone), then runs when the answer is done; delete it there and it never runs, and the iPhone is told it was cancelled.
 - **Browser scripts**: two userscripts. Broccoli Bridge puts a 🥦 button in the corner of any web page that sends the selected text, the address and your question to Broccoli; Broccoli WebFetch collects the text of web pages and hands it to Broccoli as attachments (see item 8 under How to use).
 - **One Mac, several people**: everyone gets their own settings and conversations; switch users in Settings, or share this Mac with someone through an iCloud folder.
-- **Question branch tree**: any question can branch off, and the whole tree is drawn as a graph.
+- **Question branch tree**: any question can branch off, and the whole tree is drawn as a graph. Click a question to choose whether it is sent along with your next one; right-click › Branch from here puts your next question under it and sends only the questions on that line. While you are in a branch the prompt says "Branch: …"; click Question History at the top to go back to the default, with the ticks you had before.
 - **Editor and reader**: AI changes are checked against the original and stop on a conflict; saving keeps the file's own encoding and line endings.
-- **One Chrome for Browser Use**: all browser steps share one dedicated Chrome, so you sign in once and every task can use it; steps that run at the same time each get their own window. With "🌐 Browser Use in background" turned on in the menu bar, that Chrome is parked in a corner of the screen and only comes out when it needs you.
+- **One Chrome for Browser Use**: all browser steps share one dedicated Chrome, so you sign in once and every task can use it; steps that run at the same time each get their own window. With "🌐 Browser Use in background" turned on in the menu bar, that Chrome is parked in a corner of the screen and only comes out when it needs you. While writing an answer, the agent can also read pages, click and fill in forms in this Chrome directly; it asks you before ordering, paying or submitting, and passwords are yours to type.
 - **Activity panel and reports**: the Agent start page has an activity panel that can write daily, weekly and monthly reports.
 - **Merging conversations**: select several conversations in the history list and merge them into one new conversation. Conversations in the same group know about each other.
 - **Office files**: the editor opens and edits Word, Excel and PowerPoint files; AI changes are written to the file only after you approve them.
 - **Subscription sign-in**: in Settings › Models › Subscriptions, sign in to an AI subscription you already have in the browser and add its models as profiles in one click (CLIProxyAPI built in, used on this Mac only).
-- **Broccoli's own tools**: 91 tools for conversations, questions, memory, skills, scheduled tasks (and mailing a result again), deliverables, reports, start on login, the models on this Mac (list, search, download, delete), testing whether profiles still answer, roles, thinking effort, the interface language, the small Wiki, saved lists such as quick commands, more than a hundred settings (approvals, keys and the like stay yours alone) and more. Broccoli's own agent uses them; other AI apps (Claude Code, Codex and others) connect with "Copy setup" in Settings › External context & MCP. The tools of Tomato, Raspberry, Watermelon and Strawberry on the same Mac are attached by themselves, and every step of a skill can use them; content in those apps is changed only through their tools, never by editing their files. When an answer used MCP services, their names are written after the model.
+- **Broccoli's own tools**: 92 tools for conversations, questions, memory, skills, scheduled tasks (and mailing a result again), deliverables, reports, start on login, the models on this Mac (list, search, download, delete), testing whether profiles still answer, roles, thinking effort, the interface language, the small Wiki, saved lists such as quick commands, the models a group uses, more than a hundred settings (approvals, keys and the like stay yours alone) and more. Broccoli's own agent uses them; other AI apps (Claude Code, Codex and others) connect with "Copy setup" in Settings › External context & MCP. The tools of Tomato, Raspberry, Watermelon and Strawberry on the same Mac are attached by themselves, and every step of a skill can use them; content in those apps is changed only through their tools, never by editing their files. When an answer used MCP services, their names are written after the model.
 - **Writes its own skills, asks you midway**: ask Broccoli to save a way of working as a skill, or use the built-in `//skill-creator`; a skill or a step can ask you in the middle, you can answer from another Mac or the iPhone, and with no answer in time it goes on with the recommended one.
 - **Memory sync**: memory is synced by itself between your own Macs.
 - **Web AIs, more reliable**: when no send button is recognised, the general rule is tried and then the keyboard sends; conversations on Claude, ChatGPT, Gemini, Grok, Copilot, Perplexity, Lumo, Kimi, DeepSeek, z.ai, Doubao and Yuanbao can all be read off the page.
@@ -421,7 +424,7 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
 
 ## Download and install
 
-1. Download the latest DMG from [Releases](https://github.com/Ryan-the-hito/Broccoli/releases/latest) (its name starts with `Broccoli_v2.0.24`).
+1. Download the latest DMG from [Releases](https://github.com/Ryan-the-hito/Broccoli/releases/latest) (its name starts with `Broccoli_v2.0.25`).
 2. Open the DMG and accept the licence (GPL-3.0).
 3. Drag Broccoli into the Applications folder.
 4. Open Broccoli. A 🥦 icon appears in the menu bar, with "🥦 Start Broccoli!", "⚙️ Settings", "🌐 Language", "🆕 Check for Updates" and more.
@@ -473,7 +476,7 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
    - Rest the pointer on **Send**: 🔸 New, ➕ Add note, 🧾 Queue, 🔹 Again.
 
 2. **Setting up models**:
-   1. Open Settings › General › Add & manage profiles and make a profile: name, endpoint, API key and model.
+   1. Open Profiles, the first page of Settings › General, and make a profile: name, endpoint, API key and model (saved as you go). Then click Use to make it the one in use.
    2. For the endpoint, enter only the address, such as `https://api.openai.com`, without `/v1/chat/completions`; a checkbox decides whether `/v1` is added.
    3. In Settings › Models › Model roles, give default chat, Planner / Router, Sub agent and the other roles to the right profiles.
    4. No API key? Give the roles to a web AI you are signed in to, or use Claude Code / Codex in the Terminal tab.
@@ -619,7 +622,7 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
 
 1. Upgrading from v2.0.13 or earlier: install by hand once, then grant the permissions again in System Settings › Privacy & Security.
 2. Settings, conversations and API keys are kept in Broccoli's data folder, so replacing the app doesn't lose them. Open Connector's keys are kept in the keychain.
-3. Anything that changes your computer (terminal commands, file edits, Computer Use) asks you first by default. With automatic approval on, admin rights, erasing disks, changing system files and sending things out still always ask first.
+3. Anything that changes your computer (terminal commands, file edits, Computer Use) asks you first by default. On the **Auto** approval level, admin rights, erasing disks, changing system files and sending things out still always ask first; nothing is asked only if you choose **All auto** yourself.
 
 <details>
 <summary>The old notes (v1, out of date)</summary>

@@ -192,6 +192,10 @@ It will not use the AI model open in this web page.</source>
         <translation>0 результатов</translation>
     </message>
     <message>
+        <source>1 hour</source>
+        <translation>1 час</translation>
+    </message>
+    <message>
         <source>1+ year old</source>
         <translation>старше 1 года</translation>
     </message>
@@ -270,6 +274,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>A file of this conversation is missing: {name}</source>
         <translation>Отсутствует файл этого чата: {name}</translation>
+    </message>
+    <message>
+        <source>A group's setting or a conversation's own switch (right-click its tag) wins over this one. Requests from your iPhone or another Mac run to the end only when their conversation or group is switched on here.</source>
+        <translation>Настройка группы или собственный переключатель чата (правый щелчок по его вкладке) важнее этого. Запросы с вашего iPhone или другого Mac доводятся до конца, только если их чат или группа включены здесь.</translation>
     </message>
     <message>
         <source>A location is one or more addresses: the public IP of the network (Broccoli asks api.ipify.org for it now and then) or this Mac's local address — exact, with * (192.168.3.*) or as a range (10.0.0.0/8). Where a location matches, the models ticked for it are never used: every model choice takes the next allowed one, and if none is left the task says so instead of using a blocked model.</source>
@@ -408,6 +416,10 @@ It will not use the AI model open in this web page.</source>
         <translation>Учётная запись</translation>
     </message>
     <message>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
         <source>Active</source>
         <translation>Активный</translation>
     </message>
@@ -422,10 +434,6 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add</source>
         <translation>Добавить</translation>
-    </message>
-    <message>
-        <source>Add &amp; manage profiles</source>
-        <translation>Добавление и настройка профилей</translation>
     </message>
     <message>
         <source>Add Comment</source>
@@ -454,6 +462,10 @@ It will not use the AI model open in this web page.</source>
     <message>
         <source>Add a reminder in Reminders when an agent finishes</source>
         <translation>Добавлять напоминание в «Напоминания», когда агент закончит</translation>
+    </message>
+    <message>
+        <source>Add a role</source>
+        <translation>Добавить роль</translation>
     </message>
     <message>
         <source>Add an address under “Send to” first: the test message goes there.</source>
@@ -584,12 +596,20 @@ It will not use the AI model open in this web page.</source>
         <translation>Добавляет запись Broccoli в хуки в ~/.claude/settings.json и ~/.codex/hooks.json (сначала сохраняется копия каждого файла; записи других программ не затрагиваются; при выключении запись Broccoli удаляется). Запись лишь сообщает Broccoli, что сеанс ждёт: точка становится оранжевой. Она никогда ничего не одобряет. Её видят сеансы, запущенные после этого; Codex может один раз спросить, доверять ли новому хуку.</translation>
     </message>
     <message>
+        <source>Adds to {step}</source>
+        <translation>Дополняет {step}</translation>
+    </message>
+    <message>
         <source>Adds “🎛️ Move to” to the Send menu: a brand-new conversation starts and runs on the device you pick. (M4a · BROCCOLI_M4A_MOVE_SEND)</source>
         <translation>Добавляет «🎛️ Перенести» в меню «Отправить»: совершенно новый чат создаётся и выполняется на выбранном устройстве. (M4a · BROCCOLI_M4A_MOVE_SEND)</translation>
     </message>
     <message>
         <source>Add…</source>
         <translation>Добавить…</translation>
+    </message>
+    <message>
+        <source>Admin rights (sudo)</source>
+        <translation>Админ (sudo)</translation>
     </message>
     <message>
         <source>Adopt &amp; Save</source>
@@ -686,6 +706,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Все</translation>
     </message>
     <message>
+        <source>All auto</source>
+        <translation>Всё</translation>
+    </message>
+    <message>
         <source>All files</source>
         <translation>Все файлы</translation>
     </message>
@@ -756,10 +780,6 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>An attachment could not be read: {name}</source>
         <translation>Не удалось прочитать вложение: {name}</translation>
-    </message>
-    <message>
-        <source>An autonomous conversation carries a task through to the end: it plans, runs the steps, checks the result against what you asked for, and goes another round until it is done — every action approved automatically after a backup. It stops only for what needs you (a password, a payment, something physical) and then notifies you; your next message continues the task. A group's setting or a conversation's own switch (right-click its tag) wins over this. Tasks from another device run autonomously only when their conversation or group is switched on here.</source>
-        <translation>Автономный чат доводит задачу до конца: планирует, выполняет шаги, сверяет результат с вашим запросом и идёт на новый раунд, пока всё не будет готово, — каждое действие одобряется автоматически после резервной копии. Он останавливается только там, где нужны вы (пароль, оплата, что-то физическое), и уведомляет вас; ваше следующее сообщение продолжает задачу. Настройка группы или собственный переключатель чата (нажмите его тег правой кнопкой) важнее этой настройки. Задачи с другого устройства выполняются автономно, только если их чат или группа включены здесь.</translation>
     </message>
     <message>
         <source>Annotation pen color</source>
@@ -886,10 +906,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Применение инструкции пользователя</translation>
     </message>
     <message>
-        <source>Approve every action automatically</source>
-        <translation>Одобрять все действия автоматически</translation>
-    </message>
-    <message>
         <source>Archive</source>
         <translation>Архивировать</translation>
     </message>
@@ -958,6 +974,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Чтобы начать, задайте вопрос, вставьте текст или перетяните файл.</translation>
     </message>
     <message>
+        <source>Ask me</source>
+        <translation>Спросить</translation>
+    </message>
+    <message>
         <source>Ask the Agent</source>
         <translation>Спросить агента</translation>
     </message>
@@ -992,6 +1012,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Asking you a question</source>
         <translation>Задаёт вам вопрос</translation>
+    </message>
+    <message>
+        <source>Asks you</source>
+        <translation>Спросит</translation>
     </message>
     <message>
         <source>At least one profile has to stay.</source>
@@ -1158,14 +1182,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Автоматически удалять снимки экрана старше {days} дн.</translation>
     </message>
     <message>
-        <source>Autonomous mode</source>
-        <translation>Автономный режим</translation>
-    </message>
-    <message>
-        <source>Autonomous round {n}: planning the next steps</source>
-        <translation>Автономный раунд {n}: планирование следующих шагов</translation>
-    </message>
-    <message>
         <source>Available after the diagram milestone</source>
         <translation>Доступно после этапа «Схемы»</translation>
     </message>
@@ -1188,6 +1204,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Back to bottom</source>
         <translation>В конец</translation>
+    </message>
+    <message>
+        <source>Back to default</source>
+        <translation>Вернуться к обычному порядку</translation>
     </message>
     <message>
         <source>Back to top</source>
@@ -1262,6 +1282,10 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>До</translation>
     </message>
     <message>
+        <source>Before a question is answered, a model brings the summary of the conversation up to date. When that takes longer than this, the question goes on with the summary as it was; the update is finished in the background.</source>
+        <translation>Перед ответом модель обновляет сводку беседы. Если это занимает больше времени, работа продолжается с прежней сводкой, а обновление завершается в фоне.</translation>
+    </message>
+    <message>
         <source>Being changed by “{title}”</source>
         <translation>Сейчас это изменяет «{title}»</translation>
     </message>
@@ -1292,6 +1316,14 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Bookmark</source>
         <translation>Закладка</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>Начать ветку отсюда</translation>
+    </message>
+    <message>
+        <source>Branch: {question}</source>
+        <translation>Ветка: {question}</translation>
     </message>
     <message>
         <source>Brings the main window out from the screen edge it hides at, or sends it back.</source>
@@ -1598,10 +1630,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Календарь</translation>
     </message>
     <message>
-        <source>Calling {source} / {tool}</source>
-        <translation>Вызов {source} / {tool}</translation>
-    </message>
-    <message>
         <source>Came with this conversation from another Mac</source>
         <translation>Пришла вместе с этим чатом с другого Mac</translation>
     </message>
@@ -1746,6 +1774,14 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Проверить результаты предыдущих шагов на ошибки и пробелы.</translation>
     </message>
     <message>
+        <source>Check: fixed ✓</source>
+        <translation>Проверка: исправлено ✓</translation>
+    </message>
+    <message>
+        <source>Check: not fixed yet → another round</source>
+        <translation>Проверка: ещё не исправлено → ещё раунд</translation>
+    </message>
+    <message>
         <source>Checking @{alias} composer readiness...</source>
         <translation>Проверка готовности поля ввода @{alias}...</translation>
     </message>
@@ -1774,8 +1810,8 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Проверка подписи разработчика…</translation>
     </message>
     <message>
-        <source>Checking the result against the task contract (round {n})</source>
-        <translation>Сверка результата с контрактом задачи (раунд {n})</translation>
+        <source>Checking whether the result can be handed over (round {n})</source>
+        <translation>Проверка: можно ли сдать результат (раунд {n})</translation>
     </message>
     <message>
         <source>Checking…</source>
@@ -1974,6 +2010,14 @@ Broccoli запустит отдельное окно Chrome с этим про�
     <message>
         <source>Click the microphone at the right of a prompt box and speak; click again to stop. What you say is turned into text on this Mac, in one language at a time. “Automatic” listens in the first language of Settings → Languages.</source>
         <translation>Нажмите микрофон справа в поле ввода и говорите; нажмите ещё раз, чтобы остановить. Ваша речь превращается в текст на этом Mac, одновременно только на одном языке. Вариант «Автоматически» слушает на первом языке из раздела «Настройки → Языки».</translation>
+    </message>
+    <message>
+        <source>Click: on / off · Right-click: settings</source>
+        <translation>Щелчок: вкл. / выкл. · Правый щелчок: настройки</translation>
+    </message>
+    <message>
+        <source>Clicks and typing</source>
+        <translation>Клики и ввод</translation>
     </message>
     <message>
         <source>Clipboard: only if this task performs a real Copy command, your current system clipboard may be overwritten. Broccoli announces that before the command and records only before/after hashes and lengths, never the clipboard text. Newly copied plain text is kept only in this task for exact AX insertion; AX-first text transfer does not touch the clipboard.</source>
@@ -2494,10 +2538,6 @@ Reason: {reason}</source>
         <translation>Сохранение чатов, устойчивое к сбоям</translation>
     </message>
     <message>
-        <source>Create and edit your API accounts (endpoint, key, model) here. This page does not select which model to use — choose the default chat, planner, embedding and other roles on the Models page.</source>
-        <translation>Здесь создаются и редактируются ваши учётные записи API (эндпоинт, ключ, модель). Эта страница не выбирает, какую модель использовать: чат по умолчанию, планировщик, эмбеддинги и другие роли выбираются на странице «Модели».</translation>
-    </message>
-    <message>
         <source>Created manually</source>
         <translation>Создано вручную</translation>
     </message>
@@ -2660,10 +2700,6 @@ Reason: {reason}</source>
     <message>
         <source>Delete permanently…</source>
         <translation>Удалить навсегда…</translation>
-    </message>
-    <message>
-        <source>Delete profile</source>
-        <translation>Удалить профиль</translation>
     </message>
     <message>
         <source>Delete profiles</source>
@@ -2836,6 +2872,10 @@ URL эндпоинта пуст.</translation>
         <translation>Обсуждение</translation>
     </message>
     <message>
+        <source>Disks, system files</source>
+        <translation>Диски, система</translation>
+    </message>
+    <message>
         <source>Display</source>
         <translation>Дисплей</translation>
     </message>
@@ -2856,6 +2896,10 @@ URL эндпоинта пуст.</translation>
         <translation>Документ</translation>
     </message>
     <message>
+        <source>Does it</source>
+        <translation>Делает</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>Готово</translation>
     </message>
@@ -2870,6 +2914,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Done — answer ready ({count} chars).</source>
         <translation>Готово — ответ готов ({count} симв.).</translation>
+    </message>
+    <message>
+        <source>Done. The commands that checked it and what they printed are attached.</source>
+        <translation>Готово. Команды проверки и их вывод приложены.</translation>
     </message>
     <message>
         <source>Done: {new} new, {updated} updated.</source>
@@ -2958,6 +3006,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Dynamic step limit reached; continuing without inserting more steps.</source>
         <translation>Достигнут предел динамических шагов; продолжение без вставки новых шагов.</translation>
+    </message>
+    <message>
+        <source>Each request is carried through by itself, round after round, until it is done (Settings › General › Run to the end shows how). Actions are approved after a backup; it stops only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
+        <translation>Каждый запрос доводится до конца сам, раунд за раундом (как это выглядит — в Настройки › Основные › До конца). Действия одобряются после резервной копии; остановка — только когда нужны вы, например для пароля. Собственный переключатель чата (правый щелчок по вкладке) важнее.</translation>
     </message>
     <message>
         <source>Edge show/hide shortcut must be different from the other shortcuts.</source>
@@ -3172,12 +3224,16 @@ URL эндпоинта пуст.</translation>
         <translation>Все модели Computer Use заблокированы в этом сетевом местоположении. Разрешите одну в разделе «Настройки → Модели → Модели по местоположению».</translation>
     </message>
     <message>
+        <source>Every action that changes something waits for your click.</source>
+        <translation>Каждое действие, которое что-то меняет, ждёт вашего нажатия.</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>Все модели ваших подписок уже добавлены как профили.</translation>
     </message>
     <message>
-        <source>Every model profile in one place: test whether each still works from this Mac, and change, copy or delete them.</source>
-        <translation>Все профили моделей в одном месте: проверьте, работает ли каждый с этого Mac, и изменяйте, копируйте или удаляйте их.</translation>
+        <source>Every model profile in one place: test whether each still works from this Mac, change, copy, delete them or choose the one in use. The settings under the table decide how the conversation runs, for all profiles alike.</source>
+        <translation>Все профили моделей в одном месте: проверьте, работают ли они ещё с этого Mac, измените, скопируйте, удалите или выберите используемый. Настройки под таблицей действуют для всех профилей.</translation>
     </message>
     <message>
         <source>Every provider the built-in CodexBar can read; nothing else to install. Turn on the ones you use: those signed in through a command-line tool on this Mac (Codex, Claude Code, Gemini CLI…) need nothing more; for an API provider save its key; for one you use in a browser, import the sign-in.</source>
@@ -3540,6 +3596,14 @@ URL эндпоинта пуст.</translation>
         <translation>Как «{step}»: {model}</translation>
     </message>
     <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): none is on, so questions are planned as before. A role ticked here is this conversation’s own.</source>
+        <translation>Следует общим ролям (кружкам слева на странице Agent): ни одна не включена, поэтому вопросы планируются как раньше. Роль, отмеченная здесь, становится собственной для этого чата.</translation>
+    </message>
+    <message>
+        <source>Follows the global roles (the circles on the Agent page’s left): {n} talk each question over. A change here makes them this conversation’s own.</source>
+        <translation>Следует общим ролям (кружкам слева на странице Agent): {n} обсуждают каждый вопрос. Изменение здесь делает их собственными для этого чата.</translation>
+    </message>
+    <message>
         <source>Follows the roles of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>Использует роли группы «{name}». Изменение здесь сделает их собственными ролями этого чата.</translation>
     </message>
@@ -3552,12 +3616,20 @@ URL эндпоинта пуст.</translation>
         <translation>Для каждого вопроса с iPhone напоминание в списке «Broccoli» приложения «Напоминания» срабатывает примерно через минуту после записи его заметки (✅ отвечено, ⚠️ нет ответа, ⏳ ждёт вас) и само отмечается выполненным через день. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</translation>
     </message>
     <message>
+        <source>For every conversation that chose no roles:</source>
+        <translation>Для каждого чата без своих ролей:</translation>
+    </message>
+    <message>
         <source>For more of my works, please visit the homepage.</source>
         <translation>Другие мои работы — на домашней странице.</translation>
     </message>
     <message>
-        <source>For tasks that run while nobody is at the screen. What the review below finds fine runs without asking, after a copy of what it changes: Agent commands, what it hands to Codex / Claude Code, MCP tool calls; editor edits and Computer Use too. Always asked: administrator rights (sudo), erasing a disk, system files, sending anything off this Mac.</source>
-        <translation>Для задач, которые выполняются, когда у экрана никого нет. То, что проверка ниже сочтёт допустимым, выполняется без запроса, после копирования того, что будет изменено: команды агента, то, что он передаёт Codex / Claude Code, вызовы инструментов MCP, а также правки в редакторе и Computer Use. Запрос всегда нужен для: прав администратора (sudo), стирания диска, системных файлов, отправки чего-либо за пределы этого Mac.</translation>
+        <source>Forget this conversation’s own roles and follow the global roles again (the circles on the Agent page’s left).</source>
+        <translation>Забыть собственные роли этого чата и снова следовать общим ролям (кружкам слева на странице Agent).</translation>
+    </message>
+    <message>
+        <source>Forget this conversation’s own roles and follow those of group “{name}” again.</source>
+        <translation>Забыть собственные роли этого чата и снова следовать ролям группы «{name}».</translation>
     </message>
     <message>
         <source>Format external answer</source>
@@ -3724,6 +3796,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Generic AI chat</source>
         <translation>Универсальный ИИ-чат</translation>
+    </message>
+    <message>
+        <source>Get the virtual machine back online</source>
+        <translation>Верни виртуальной машине доступ к сети</translation>
     </message>
     <message>
         <source>Github Page</source>
@@ -4058,6 +4134,10 @@ URL эндпоинта пуст.</translation>
         <translation>Используется</translation>
     </message>
     <message>
+        <source>In use for conversations</source>
+        <translation>Используется в беседах</translation>
+    </message>
+    <message>
         <source>In {where}.</source>
         <translation>Где: {where}.</translation>
     </message>
@@ -4128,6 +4208,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>It has {n} conversations.</source>
         <translation>Чатов в ней: {n}.</translation>
+    </message>
+    <message>
+        <source>It stops and lets you know only when it needs you: a password, a payment, something done by hand, or an action the approval table marks "Asks you" (on All auto, not even then). Your next message carries on with the same task.</source>
+        <translation>Он останавливается и сообщает вам, только когда вы нужны: пароль, оплата, что-то, что нужно сделать руками, или действие, помеченное в таблице «Спросит» (при «Всё» — даже тогда нет). Ваше следующее сообщение продолжает ту же задачу.</translation>
     </message>
     <message>
         <source>It was downloaded, but the MLX runtime in this Broccoli cannot run it.</source>
@@ -4322,12 +4406,20 @@ URL эндпоинта пуст.</translation>
         <translation>Ведущий</translation>
     </message>
     <message>
+        <source>Lead decides: {vote}</source>
+        <translation>Решение ведущего: {vote}</translation>
+    </message>
+    <message>
         <source>Lead: {name}</source>
         <translation>Ведущий: {name}</translation>
     </message>
     <message>
         <source>Lead: {name} ({how})</source>
         <translation>Ведущий: {name} ({how})</translation>
+    </message>
+    <message>
+        <source>Leads (otherwise the roles name a lead)</source>
+        <translation>Ведущий (иначе выберут роли)</translation>
     </message>
     <message>
         <source>Leads the team: scope, priorities, and the call when the others cannot agree.</source>
@@ -4378,6 +4470,10 @@ URL эндпоинта пуст.</translation>
         <translation>{key} слева</translation>
     </message>
     <message>
+        <source>Let a conversation keep going, round after round, until what you asked for is done.</source>
+        <translation>Чат продолжает работу раунд за раундом, пока не будет сделано то, о чём вы просили.</translation>
+    </message>
+    <message>
         <source>Let go and keep speaking, click to end</source>
         <translation>Отпустить и говорить, клик — стоп</translation>
     </message>
@@ -4396,10 +4492,6 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Let other people send tasks to this Mac</source>
         <translation>Разрешить другим людям отправлять задачи на этот Mac</translation>
-    </message>
-    <message>
-        <source>Let tasks run without anyone at the screen: every action is approved, after a backup.</source>
-        <translation>Позволять задачам выполняться, когда у экрана никого нет: каждое действие одобряется после резервной копии.</translation>
     </message>
     <message>
         <source>Let the AI read from and act in the apps you connect, through the built-in Open Connector.</source>
@@ -4524,6 +4616,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Long press on the circle</source>
         <translation>Долгое нажатие на кружок</translation>
+    </message>
+    <message>
+        <source>Longest run</source>
+        <translation>Макс. время работы</translation>
     </message>
     <message>
         <source>Looked up {asked} missing items directly: {filled} found.</source>
@@ -5118,10 +5214,6 @@ URL эндпоинта пуст.</translation>
         <translation>В Заметках Apple создана новая заметка «{title}».</translation>
     </message>
     <message>
-        <source>New profile</source>
-        <translation>Новый профиль</translation>
-    </message>
-    <message>
         <source>New quick command</source>
         <translation>Новая экспресс-команда</translation>
     </message>
@@ -5238,6 +5330,10 @@ URL эндпоинта пуст.</translation>
         <translation>Копия «{name}» не сохранена, поэтому это изменение нельзя отменить.</translation>
     </message>
     <message>
+        <source>No count of rounds, steps or commands stops it. The same action again with nothing changed since only gives back what it gave before, so it is told to try another way; when two rounds in a row bring nothing new, it stops and says what is still missing. The longest run below is only a safety net: there it pauses, and your next message carries on.</source>
+        <translation>Никакое число раундов, шагов или команд его не останавливает. То же действие снова, когда с тех пор ничего не изменилось, вернёт лишь прежний результат, поэтому ему говорят попробовать иначе; если два раунда подряд не дают ничего нового, он останавливается и говорит, чего ещё не хватает. Максимальное время ниже — только страховка: тогда он ставится на паузу, а ваше следующее сообщение продолжает работу.</translation>
+    </message>
+    <message>
         <source>No current flow</source>
         <translation>Нет текущей схемы процесса</translation>
     </message>
@@ -5314,6 +5410,10 @@ URL эндпоинта пуст.</translation>
         <translation>Импортированные страницы пока не обнаружены.</translation>
     </message>
     <message>
+        <source>No limit</source>
+        <translation>Без ограничения</translation>
+    </message>
+    <message>
         <source>No location matches — nothing is blocked.</source>
         <translation>Ни одно местоположение не совпадает — ничего не заблокировано.</translation>
     </message>
@@ -5348,10 +5448,6 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>No previous screenshot region found. Take one region screenshot first.</source>
         <translation>Предыдущая область снимка экрана не найдена. Сначала сделайте один снимок области.</translation>
-    </message>
-    <message>
-        <source>No profile</source>
-        <translation>Нет профиля</translation>
     </message>
     <message>
         <source>No questions yet.</source>
@@ -5482,6 +5578,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>None</source>
         <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Normal conversation</source>
+        <translation>Обычный чат</translation>
     </message>
     <message>
         <source>Not an address: {text}</source>
@@ -5672,6 +5772,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>За этот период писать не о чем.</translation>
     </message>
     <message>
+        <source>Nothing waits for you: every action is done at once, sudo, sending and payments too. What can be copied is copied first, and the review still sends a clearly wrong approach back to the model.</source>
+        <translation>Ничто не ждёт вас: каждое действие выполняется сразу, включая sudo, отправку и оплату. Что можно скопировать, сначала копируется, а проверка по-прежнему возвращает модели явно неверный подход.</translation>
+    </message>
+    <message>
         <source>Nothing was heard.</source>
         <translation>Ничего не услышано.</translation>
     </message>
@@ -5686,6 +5790,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Now: Working</source>
         <translation>Сейчас: работает</translation>
+    </message>
+    <message>
+        <source>Number of bars</source>
+        <translation>Число индикаторов</translation>
     </message>
     <message>
         <source>OK</source>
@@ -5714,6 +5822,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Off by default. When on, each parallel step is reviewed after every round and runs up to 3 rounds; between rounds the steps see each other's result sheets, and a value one step finds for another step's item goes into that step's sheet. Costs roughly 2-3x more model calls per parallel group.</source>
         <translation>По умолчанию выключено. Когда включено, каждый параллельный шаг проверяется после каждого раунда и выполняется до 3 раундов; между раундами шаги видят таблицы результатов друг друга, а значение, которое один шаг нашёл для пункта другого шага, попадает в таблицу того шага. Требует примерно в 2–3 раза больше вызовов модели на параллельную группу.</translation>
+    </message>
+    <message>
+        <source>Off in General › Browser Use</source>
+        <translation>Отключён в разделе Основные › Browser Use</translation>
     </message>
     <message>
         <source>Off in General › Code execution</source>
@@ -5766,6 +5878,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>On by default. While the editor is open, its open files (current, incl. unsaved text) are attached to @web / @localhost / @terminal requests so those targets can propose edits. Turn off if you do not want editor files leaving for unrelated @ requests.</source>
         <translation>По умолчанию включено. Пока редактор открыт, его открытые файлы (в текущем виде, включая несохранённый текст) прикладываются к запросам @web / @localhost / @terminal, чтобы эти цели могли предлагать правки. Выключите, если не хотите, чтобы файлы редактора уходили с посторонними запросами @.</translation>
+    </message>
+    <message>
+        <source>On for every conversation that chose no roles</source>
+        <translation>Включена для каждого чата без своих ролей</translation>
     </message>
     <message>
         <source>On-device</source>
@@ -6052,6 +6168,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
         <translation>Открывает инструмент снимка экрана, чтобы выбрать часть экрана.</translation>
     </message>
     <message>
+        <source>Opens this conversation’s By role page</source>
+        <translation>Открывает страницу «По ролям» этого чата</translation>
+    </message>
+    <message>
         <source>Opens this layer of the round button's grid.</source>
         <translation>Открывает этот слой сетки круглой кнопки.</translation>
     </message>
@@ -6086,6 +6206,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
     <message>
         <source>Orange</source>
         <translation>Оранжевый</translation>
+    </message>
+    <message>
+        <source>Ordinary changes</source>
+        <translation>Обычные правки</translation>
     </message>
     <message>
         <source>Organize now</source>
@@ -6272,6 +6396,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN=...</translation>
         <translation>Выберите там инструмент — абзац, который вы напишете после него, будет выполнен этим инструментом; нужные ему данные заполнит модель.</translation>
     </message>
     <message>
+        <source>Picks {option}</source>
+        <translation>Выбирает «{option}»</translation>
+    </message>
+    <message>
         <source>Pin window position</source>
         <translation>Закрепить положение окна</translation>
     </message>
@@ -6434,6 +6562,14 @@ Goal: {goal}</source>
         <translation>Проба не удалась; будет повтор</translation>
     </message>
     <message>
+        <source>Process</source>
+        <translation>Ход работы</translation>
+    </message>
+    <message>
+        <source>Process box height</source>
+        <translation>Высота блока хода работы</translation>
+    </message>
+    <message>
         <source>Product manager</source>
         <translation>Продакт-менеджер</translation>
     </message>
@@ -6500,6 +6636,10 @@ Goal: {goal}</source>
         <translation>Промпты ({count}): {names}</translation>
     </message>
     <message>
+        <source>Proposes</source>
+        <translation>Предлагает</translation>
+    </message>
+    <message>
         <source>Protocol: {version}</source>
         <translation>Протокол: {version}</translation>
     </message>
@@ -6548,8 +6688,8 @@ Goal: {goal}</source>
         <translation>Вопрос</translation>
     </message>
     <message>
-        <source>Question History</source>
-        <translation>История вопросов</translation>
+        <source>Question History (default: in order, no branch)</source>
+        <translation>История вопросов (по умолчанию: по порядку, без ветки)</translation>
     </message>
     <message>
         <source>Question branches</source>
@@ -6718,6 +6858,10 @@ Goal: {goal}</source>
     <message>
         <source>Reading a file</source>
         <translation>Чтение файла</translation>
+    </message>
+    <message>
+        <source>Reading a web page</source>
+        <translation>Чтение веб-страницы</translation>
     </message>
     <message>
         <source>Reading an earlier step's output</source>
@@ -7114,10 +7258,6 @@ Reason: {reason}</source>
         <translation>Сбой запроса: %s</translation>
     </message>
     <message>
-        <source>Requesting Terminal command approval</source>
-        <translation>Запрос одобрения команды терминала</translation>
-    </message>
-    <message>
         <source>Researcher</source>
         <translation>Исследователь</translation>
     </message>
@@ -7256,6 +7396,10 @@ Query: {query}</source>
         <translation>Профиль проверки: {profile}</translation>
     </message>
     <message>
+        <source>Review unsure, failed</source>
+        <translation>Проверка не уверена</translation>
+    </message>
+    <message>
         <source>Reviewer</source>
         <translation>Рецензент</translation>
     </message>
@@ -7298,6 +7442,14 @@ Query: {query}</source>
     <message>
         <source>Roles are discussing</source>
         <translation>Роли обсуждают</translation>
+    </message>
+    <message>
+        <source>Round 1: checked the network settings and the proxy.</source>
+        <translation>Раунд 1: проверил настройки сети и прокси.</translation>
+    </message>
+    <message>
+        <source>Round 2: turned the proxy off and connected again.</source>
+        <translation>Раунд 2: отключил прокси и переподключился.</translation>
     </message>
     <message>
         <source>Round {n}</source>
@@ -7384,8 +7536,8 @@ Query: {query}</source>
         <translation>Выполнить команду</translation>
     </message>
     <message>
-        <source>Run every conversation autonomously</source>
-        <translation>Выполнять все чаты автономно</translation>
+        <source>Run every conversation to the end</source>
+        <translation>Доводить каждый чат до конца</translation>
     </message>
     <message>
         <source>Run independent steps in parallel automatically</source>
@@ -7400,8 +7552,24 @@ Query: {query}</source>
         <translation>Выполнить сейчас</translation>
     </message>
     <message>
-        <source>Run this group's conversations autonomously</source>
-        <translation>Выполнять чаты этой группы автономно</translation>
+        <source>Run this command in Terminal and send me what it prints.</source>
+        <translation>Выполните эту команду в Терминале и пришлите мне вывод.</translation>
+    </message>
+    <message>
+        <source>Run this group's conversations to the end</source>
+        <translation>Доводить чаты этой группы до конца</translation>
+    </message>
+    <message>
+        <source>Run to the end</source>
+        <translation>До конца</translation>
+    </message>
+    <message>
+        <source>Run to the end carries a request through by itself: it plans, does the steps, checks the result against what you asked for, and goes another round until it is done. Its actions are approved as in the Auto column, after a backup, even when the approval table is on Ask me.</source>
+        <translation>«До конца» сам доводит запрос до конца: планирует, выполняет шаги, сверяет результат с вашей просьбой и идёт на новый раунд, пока всё не будет готово. Его действия одобряются как в столбце «Авто» (после резервной копии), даже если в таблице выбрано «Спросить».</translation>
+    </message>
+    <message>
+        <source>Run to the end, round {n}: planning the next steps</source>
+        <translation>До конца, раунд {n}: планирую следующие шаги</translation>
     </message>
     <message>
         <source>Running @{alias}...</source>
@@ -7540,10 +7708,6 @@ Query: {query}</source>
         <translation>Сохранить результат как</translation>
     </message>
     <message>
-        <source>Save profile (keep Settings open)</source>
-        <translation>Сохранить профиль (не закрывать Настройки)</translation>
-    </message>
-    <message>
         <source>Save screenshots locally</source>
         <translation>Сохранять снимки экрана локально</translation>
     </message>
@@ -7578,10 +7742,6 @@ Query: {query}</source>
     <message>
         <source>Saved memory</source>
         <translation>Сохранённая память</translation>
-    </message>
-    <message>
-        <source>Saved profiles</source>
-        <translation>Сохранённые профили</translation>
     </message>
     <message>
         <source>Saved prompts</source>
@@ -7906,6 +8066,10 @@ Query: {query}</source>
     <message>
         <source>Sending memory to write URL...</source>
         <translation>Отправка памяти на URL записи...</translation>
+    </message>
+    <message>
+        <source>Sending out, paying</source>
+        <translation>Отправка, оплата</translation>
     </message>
     <message>
         <source>Sending prompt to @{alias}...</source>
@@ -8502,6 +8666,10 @@ Goal: {goal}</source>
         <translation>Остановлено · нажмите здесь, чтобы посмотреть</translation>
     </message>
     <message>
+        <source>Stops and waits for you</source>
+        <translation>Останавливается и ждёт вас</translation>
+    </message>
+    <message>
         <source>Storage engine switches…</source>
         <translation>Переключатели механизма хранения…</translation>
     </message>
@@ -8664,6 +8832,10 @@ Goal: {goal}</source>
     <message>
         <source>Takes a screenshot of the same place as the last one.</source>
         <translation>Делает снимок экрана того же места, что и в прошлый раз.</translation>
+    </message>
+    <message>
+        <source>Takes {step}</source>
+        <translation>Берёт {step}</translation>
     </message>
     <message>
         <source>Talking</source>
@@ -8984,6 +9156,10 @@ Goal: {goal}</source>
         <translation>Ответ становится текстом сообщения, а созданные при запуске файлы прикладываются. Если запуск завершился ошибкой или остановился, чтобы что-то у вас спросить, приходит короткое сообщение. Ежедневные, еженедельные и ежемесячные отчёты самого Broccoli отправляются так же.</translation>
     </message>
     <message>
+        <source>The answers of {model} could not be read — switching to {next}</source>
+        <translation>Ответы {model} не удалось прочитать — переход на {next}</translation>
+    </message>
+    <message>
         <source>The app password is the one your mailbox makes for other programs (some call it an authorization code), in its security settings. It is not your sign-in password. Broccoli keeps it in the keychain of this Mac.</source>
         <translation>Пароль приложения — тот, что ваш почтовый сервис создаёт для других программ (иногда его называют кодом авторизации) в настройках безопасности. Это не ваш пароль для входа. Broccoli хранит его в связке ключей этого Mac.</translation>
     </message>
@@ -9124,8 +9300,8 @@ Goal: {goal}</source>
         <translation>Файлы из лотка отправляются вместе с вопросом. Нажмите: не в этот раз.</translation>
     </message>
     <message>
-        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); with this switch off, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
-        <translation>Файлы, названные проверкой, сначала копируются в папку резервных копий — по папке на каждый чат (в manifest.json указано, откуда взят каждый файл); если этот переключатель выключен — после того как вы нажмёте «Разрешить». Нажатия, ввод текста и то, что отправляется вовне, скопировать нельзя: каждая проверка — это строка в log.jsonl чата. Задачи с вашего iPhone или другого Mac обрабатываются так же.</translation>
+        <source>The files the review names are copied into the backup folder first, one folder per conversation (manifest.json says where each came from); on Ask me, after you click Allow. Clicks, typing and what is sent elsewhere cannot be copied: every review is a line in the conversation's log.jsonl. Tasks from your iPhone or another Mac are handled the same way.</source>
+        <translation>Файлы, названные проверкой, сначала копируются в папку резервных копий — по папке на каждый чат (в manifest.json указано, откуда взят каждый файл); при «Спросить» — после того как вы нажмёте «Разрешить». Нажатия, ввод текста и то, что отправляется вовне, скопировать нельзя: каждая проверка — это строка в log.jsonl чата. Задачи с вашего iPhone или другого Mac обрабатываются так же.</translation>
     </message>
     <message>
         <source>The fixed Browser Use Chrome instance is already reachable. Open or select the page you want, then run a /browser use task.</source>
@@ -9214,6 +9390,10 @@ Goal: {goal}</source>
     <message>
         <source>The model’s answer could not be read. Tonight’s pass will try again.</source>
         <translation>Не удалось прочитать ответ модели. Сегодня ночью будет ещё одна попытка.</translation>
+    </message>
+    <message>
+        <source>The next question goes under “{question}”. Ticked questions sent with it: {n}</source>
+        <translation>Следующий вопрос встанет под «{question}». Отмеченных вопросов отправится вместе с ним: {n}</translation>
     </message>
     <message>
         <source>The notifications for “answer ready”, “run failed” and “waiting for you” use the system notification sound. Focus modes keep them silent.</source>
@@ -9428,10 +9608,6 @@ Goal: {goal}</source>
         <translation>Дневной квоты нет: провайдеры считают 5-часовое окно и недельное. «Авто» показывает более заполненное из двух с пометкой «5 ч» или «нед.». Провайдер без выбранного окна показывает то, которое у него есть. Если выше ничего не выбрано, показываются первые провайдеры, включённые в CodexBar.</translation>
     </message>
     <message>
-        <source>There is no saved profile to delete.</source>
-        <translation>Нет сохранённого профиля для удаления.</translation>
-    </message>
-    <message>
         <source>There is no terminal text to share.</source>
         <translation>Нет текста терминала, которым можно поделиться.</translation>
     </message>
@@ -9458,10 +9634,6 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 Оригиналы архивируются, а не удаляются. Их можно восстановить в разделе «Настройки › Основные › Архив и удаление истории».</translation>
-    </message>
-    <message>
-        <source>They carry a task through to the end on their own: every action is approved automatically (after a backup), and they stop only for what needs you, such as a password. A conversation's own switch (right-click its tag) wins over this.</source>
-        <translation>Они доводят задачу до конца самостоятельно: каждое действие одобряется автоматически (после резервного копирования), а останавливаются они только там, где нужны вы, например для ввода пароля. Собственный переключатель чата (правый щелчок по его тегу) важнее этого.</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9580,6 +9752,10 @@ With headphones this does not happen.</source>
     <message>
         <source>This conversation runs on {device}: what you change here goes there with your next question.</source>
         <translation>Этот чат выполняется на {device}: то, что вы измените здесь, уйдёт туда вместе с вашим следующим вопросом.</translation>
+    </message>
+    <message>
+        <source>This conversation uses its own roles</source>
+        <translation>У этого чата свои роли</translation>
     </message>
     <message>
         <source>This copy of Broccoli does not include CodexBar.</source>
@@ -9702,6 +9878,10 @@ With headphones this does not happen.</source>
         <translation>Чт</translation>
     </message>
     <message>
+        <source>Tick the role to see the model it runs on.</source>
+        <translation>Отметьте роль, чтобы увидеть модель, на которой она действительно будет работать.</translation>
+    </message>
+    <message>
         <source>Tidy instructions (the ticked one is used)</source>
         <translation>Инструкции вычитки (используется отмеченная)</translation>
     </message>
@@ -9782,6 +9962,10 @@ With headphones this does not happen.</source>
 {lang}</source>
         <translation>На язык:
 {lang}</translation>
+    </message>
+    <message>
+        <source>Too big to copy</source>
+        <translation>Слишком большое</translation>
     </message>
     <message>
         <source>Too large to back up automatically (more than {size}). Approve to run without a backup.</source>
@@ -10108,6 +10292,10 @@ With headphones this does not happen.</source>
         <translation>Лимит исчерпан</translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation>Использовать</translation>
+    </message>
+    <message>
         <source>Use "{preview}"</source>
         <translation>Использовать «{preview}»</translation>
     </message>
@@ -10152,8 +10340,16 @@ With headphones this does not happen.</source>
         <translation>Использовать поиск по памяти</translation>
     </message>
     <message>
+        <source>Use the default roles</source>
+        <translation>Роли по умолчанию</translation>
+    </message>
+    <message>
         <source>Use this Chrome window to open pages, sign in, and prepare background tabs. When "Open each task in a new Chrome tab/window" is off, Browser Use will continue from this instance.</source>
         <translation>Используйте это окно Chrome, чтобы открывать страницы, входить в учётные записи и готовить фоновые вкладки. Если параметр «Открывать каждую задачу в новой вкладке/окне Chrome» выключен, Browser Use продолжит с этого экземпляра.</translation>
+    </message>
+    <message>
+        <source>Use this profile for conversations</source>
+        <translation>Использовать этот профиль для бесед</translation>
     </message>
     <message>
         <source>Used for</source>
@@ -10188,8 +10384,16 @@ With headphones this does not happen.</source>
         <translation>Инструкция пользователя применена</translation>
     </message>
     <message>
+        <source>Uses group “{name}”’s roles</source>
+        <translation>Использует роли группы «{name}»</translation>
+    </message>
+    <message>
         <source>Uses the external CuaDriver.app in standalone mode. Broccoli only displays installation guidance and never runs the installer. Target display limits window selection; it does not move or launch windows there. If no matching window exists, the task stops instead of controlling another screen.</source>
         <translation>Использует внешнее приложение CuaDriver.app в автономном режиме. Broccoli только показывает инструкции по установке и никогда не запускает установщик. Целевой дисплей ограничивает выбор окон; окна туда не перемещаются и не запускаются там. Если подходящего окна нет, задача останавливается, а не управляет другим экраном.</translation>
+    </message>
+    <message>
+        <source>Using a page in Chrome</source>
+        <translation>Работа со страницей в Chrome</translation>
     </message>
     <message>
         <source>Using isolated Browser Use Chrome profile slot {slot} for concurrent automation</source>
@@ -10288,8 +10492,16 @@ With headphones this does not happen.</source>
         <translation>Голосование</translation>
     </message>
     <message>
+        <source>Votes for {option}</source>
+        <translation>Голосует за «{option}»</translation>
+    </message>
+    <message>
         <source>Voting</source>
         <translation>Идёт голосование</translation>
+    </message>
+    <message>
+        <source>Wait for the summary</source>
+        <translation>Ждать сводку</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10338,6 +10550,14 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting: “{title}” is changing {files}</source>
         <translation>Ожидание: «{title}» изменяет {files}</translation>
+    </message>
+    <message>
+        <source>Wants it checked</source>
+        <translation>Просит проверить</translation>
+    </message>
+    <message>
+        <source>Wants {step} stopped</source>
+        <translation>Просит остановить {step}</translation>
     </message>
     <message>
         <source>Watch</source>
@@ -10452,6 +10672,10 @@ With headphones this does not happen.</source>
         <translation>Что принимает:</translation>
     </message>
     <message>
+        <source>What the review finds fine is copied first and then done without asking; the rows marked "Asks you" still wait for your click.</source>
+        <translation>То, что проверка сочла безопасным, сначала копируется и выполняется без вопросов; строки «Спросит» по-прежнему ждут вашего нажатия.</translation>
+    </message>
+    <message>
         <source>What this role looks after</source>
         <translation>За что отвечает эта роль</translation>
     </message>
@@ -10524,6 +10748,10 @@ With headphones this does not happen.</source>
         <translation>Может ли модель запускать код и какой исполнитель обрабатывает каждый язык.</translation>
     </message>
     <message>
+        <source>Which actions wait for your click, and which Broccoli does by itself after a backup.</source>
+        <translation>Какие действия ждут вашего нажатия, а какие Broccoli выполняет сам после резервной копии.</translation>
+    </message>
+    <message>
         <source>Which profile handles chat, planning, embeddings and each specialized step.</source>
         <translation>Какой профиль отвечает за чат, планирование, эмбеддинги и каждый специализированный шаг.</translation>
     </message>
@@ -10534,6 +10762,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Which {name} conversation should @{alias} continue?</source>
         <translation>Какой разговор {name} должен продолжить @{alias}?</translation>
+    </message>
+    <message>
+        <source>While Broccoli works, its steps show in a glass box in the conversation. This is how many lines the box shows; anything longer scrolls inside the box, and everything from the start can be scrolled back to.</source>
+        <translation>Пока Broccoli работает, шаги показываются в стеклянном блоке в разговоре. Здесь задаётся, сколько строк он показывает; остальное прокручивается внутри блока, и всё можно пролистать с самого начала.</translation>
     </message>
     <message>
         <source>While a file is open in the Editor</source>
@@ -10566,6 +10798,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Window &amp; startup</source>
         <translation>Окно и запуск</translation>
+    </message>
+    <message>
+        <source>Word / PPT scripts</source>
+        <translation>Скрипты Word / PPT</translation>
     </message>
     <message>
         <source>Word document</source>
@@ -10964,8 +11200,8 @@ With headphones this does not happen.</source>
         <translation>другая программа только что изменила файл</translation>
     </message>
     <message>
-        <source>applies from the next question</source>
-        <translation>действует со следующего вопроса</translation>
+        <source>applies now</source>
+        <translation>применяется сразу</translation>
     </message>
     <message>
         <source>audio</source>
@@ -11096,6 +11332,10 @@ With headphones this does not happen.</source>
         <translation>доказательства:</translation>
     </message>
     <message>
+        <source>exit code {n}</source>
+        <translation>код выхода {n}</translation>
+    </message>
+    <message>
         <source>external target</source>
         <translation>внешняя цель</translation>
     </message>
@@ -11200,12 +11440,20 @@ With headphones this does not happen.</source>
         <translation>в последнем ответе, пока не сохранено</translation>
     </message>
     <message>
+        <source>in {folder}</source>
+        <translation>в {folder}</translation>
+    </message>
+    <message>
         <source>inject_note must be a non-empty string</source>
         <translation>inject_note должен быть непустой строкой</translation>
     </message>
     <message>
         <source>interactive</source>
         <translation>интерактивный</translation>
+    </message>
+    <message>
+        <source>is thinking</source>
+        <translation>думает</translation>
     </message>
     <message>
         <source>it could not write to iCloud Drive</source>
@@ -11342,6 +11590,10 @@ With headphones this does not happen.</source>
     <message>
         <source>no JSON object in the model reply</source>
         <translation>в ответе модели нет объекта JSON</translation>
+    </message>
+    <message>
+        <source>no output</source>
+        <translation>нет вывода</translation>
     </message>
     <message>
         <source>no password is kept for it</source>
@@ -11952,6 +12204,10 @@ With headphones this does not happen.</source>
         <translation>{level} (отключено для этой модели)</translation>
     </message>
     <message>
+        <source>{level} (the service ignores it)</source>
+        <translation>{level} (сервис это игнорирует)</translation>
+    </message>
+    <message>
         <source>{low}–{high}, default {default}</source>
         <translation>{low}–{high}, по умолчанию {default}</translation>
     </message>
@@ -12036,8 +12292,16 @@ With headphones this does not happen.</source>
         <translation>{n} ч назад</translation>
     </message>
     <message>
+        <source>{n} hours</source>
+        <translation>{n} ч</translation>
+    </message>
+    <message>
         <source>{n} item{s} · {label}</source>
         <translation>Объектов: {n} · {label}</translation>
+    </message>
+    <message>
+        <source>{n} lines</source>
+        <translation>строк: {n}</translation>
     </message>
     <message>
         <source>{n} messages detected</source>
@@ -12046,6 +12310,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} min ago</source>
         <translation>{n} мин назад</translation>
+    </message>
+    <message>
+        <source>{n} minutes</source>
+        <translation>{n} мин</translation>
     </message>
     <message>
         <source>{n} more · type to search all</source>
@@ -12090,6 +12358,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} skipped: a task started</source>
         <translation>Пропущено {n}: началась задача</translation>
+    </message>
+    <message>
+        <source>{n} steps</source>
+        <translation>шагов: {n}</translation>
     </message>
     <message>
         <source>{p} pages · {b} batch{es}</source>
@@ -12332,6 +12604,10 @@ With headphones this does not happen.</source>
         <translation>С тех пор файл «{name}» снова переименован или перемещён, поэтому это изменение нельзя отменить.</translation>
     </message>
     <message>
+        <source>… earlier output omitted …</source>
+        <translation>… более ранний вывод опущен …</translation>
+    </message>
+    <message>
         <source>… {n} more conversation{s} (nothing deleted · search finds all · limit adjustable in Settings)</source>
         <translation>… ещё чатов: {n} (ничего не удалено · поиск находит все · лимит меняется в Настройках)</translation>
     </message>
@@ -12358,6 +12634,14 @@ With headphones this does not happen.</source>
     <message>
         <source>→ {app}…</source>
         <translation>→ {app}…</translation>
+    </message>
+    <message>
+        <source>↓ {n} new</source>
+        <translation>↓ новых: {n}</translation>
+    </message>
+    <message>
+        <source>↩ replies to {name}</source>
+        <translation>↩ отвечает: {name}</translation>
     </message>
     <message>
         <source>↳ detail</source>
