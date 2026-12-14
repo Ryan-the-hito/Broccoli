@@ -26,8 +26,10 @@
 #   BroccoliLocalModels.spec + mlx_runtime/ (2026-12-06: the process those models run in, built as
 #   Contents/Helpers/BroccoliLocalModels.app — see "Local models (MLX)" below).
 # A missing one stops the build (REQUIRED below) instead of shipping an app without it.
-# (Last synced from the source folder 2026-12-14, Broccoli_26new-676 = 2.0.25, unreleased (releases/latest =
-#  v2.0.24, built from 650). 676: only the floating prompt editor is as wide as the attachment tray (nothing new to ship). 657-675: no round / step cap on "Run to the end" (a run-time setting instead); roles and
+# (Last synced from the source folder 2026-12-14, Broccoli_26new-677 = 2.0.25, unreleased (releases/latest =
+#  v2.0.24, built from 650). 677: a question a task asks a model is answered inside the task (no new conversation);
+#  "Show on all Spaces" reaches other apps' full-screen Spaces (windows made and marked before the Dock icon, put back
+#  when the system drops them). Only Broccoli.py changed (nothing new to ship). 676: only the floating prompt editor is as wide as the attachment tray (nothing new to ship). 657-675: no round / step cap on "Run to the end" (a run-time setting instead); roles and
 #  the Models panel; the step cards (glass, per step, from the bar); Profiles is the first page of Settings › General;
 #  roles for every conversation; the Discussion page as a chat; used-up models go last and switching has no cap; the
 #  agent's own web-page tool (broccoli_browser_page) = browser_use_worker.py --pages, which also imports cdp_use

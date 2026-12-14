@@ -11186,6 +11186,107 @@ def set_dock_icon_visible(visible: bool, activate: bool = False) -> bool:
         return False
 
 
+# "Show on all Spaces" over other apps' full-screen Spaces (Ryan 2026-12-14: 「连打包版都没法在全屏界面上显示」).
+# macOS lets a window onto them only if its marks were put on while the app had no Dock icon ("accessory"); marks put
+# on before that stay on the window and do nothing. The start marked the windows first and hid the Dock icon last, so
+# the main window, the shelf and the circle were on the ordinary desktop only — in the installed app too (declared
+# LSBackgroundOnly, which is not that state). Now, with the switch on: no Dock icon → windows made and marked → the
+# icon as the person has it. Not before the QApplication exists: that turned Tomato's glass black (2026-11-28).
+def start_before_windows(all_spaces: bool) -> bool:
+    if not all_spaces or sys.platform != 'darwin' or QGuiApplication.platformName().lower() != 'cocoa':
+        return False
+    return set_dock_icon_visible(False)
+
+
+ALL_SPACES_LOOK_MS = 250          # after a switch of Space / a show: the system has placed the windows by then
+ALL_SPACES_REMARK_MS = 300        # the marks off for this long: put back at once they do nothing (measured 2026-12-14)
+
+
+def spaces_window_misses(ns_window) -> list:
+    """The Spaces of its screen that a window marked for every Space is not on. [] = none, not marked, not known."""
+    try:
+        marks = app_desktop._SPACE_MARKS
+        on = set(app_desktop.window_spaces(ns_window) or [])
+        if not on or int(ns_window.collectionBehavior()) & marks != marks:
+            return []
+        api = app_desktop._spaces_api()
+        screens = [{int(space['ManagedSpaceID']) for space in screen['Spaces']}
+                   for screen in api['CGSCopyManagedDisplaySpaces'](api['CGSMainConnectionID']())]
+        mine = [screen for screen in screens if screen & on]
+        if not mine or any(screen <= on for screen in mine):
+            return []
+        return sorted(max(mine, key=lambda screen: len(screen & on)) - on)
+    except Exception:
+        return []
+
+
+class AllSpacesKeeper(QObject):
+    """The main window, the shelf and the circle stay on every Space while "Show on all Spaces" is on (2026-12-14).
+    In the installed app, up for hours, all three were found marked yet on the ordinary desktop only; what takes them
+    off is not known (shared/app_desktop.py has seen it when another window left full screen). Asked after each
+    switch of Space and each show; a window that misses some gets its marks off and, a moment later, on again. With
+    a Dock icon that would lose the Spaces for good, so there the system's own call puts it back."""
+
+    def __init__(self, main):
+        super().__init__(main)
+        self._main = main
+        self._busy = set()
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(ALL_SPACES_LOOK_MS)
+        self._timer.timeout.connect(self.look)
+        self._token = None
+        if AppKit is not None and QGuiApplication.platformName().lower() == 'cocoa':
+            try:
+                self._token = AppKit.NSWorkspace.sharedWorkspace().notificationCenter().addObserverForName_object_queue_usingBlock_(
+                    'NSWorkspaceActiveSpaceDidChangeNotification', None, AppKit.NSOperationQueue.mainQueue(),
+                    lambda _note: self.look_soon())
+            except Exception:
+                logging.exception('Switches of Space cannot be followed.')
+
+    def look_soon(self):
+        try:
+            self._timer.start()
+        except RuntimeError:
+            pass          # (the window is gone: Broccoli is quitting)
+
+    def windows(self) -> list:
+        main = self._main
+        return [(label, widget) for label, widget in (
+            ('Main window', main), ('Conversation shelf', getattr(main, 'agent_conversation_shelf', None)),
+            ('Circle', getattr(main, '_circle_window', None))) if widget is not None and widget.isVisible()]
+
+    def look(self):
+        if not getattr(self._main, '_show_on_all_spaces', False) or QGuiApplication.platformName().lower() != 'cocoa':
+            return
+        for label, widget in self.windows():
+            window = _broccoli_own_ns_window(widget)
+            missing = spaces_window_misses(window) if window is not None and label not in self._busy else []
+            if not missing:
+                continue
+            logging.warning('%s was not on every Space any more (missing %s): put back.', label, missing)
+            if NSApp is not None and int(NSApp.activationPolicy()) == 0:
+                app_desktop.put_on_spaces(window, missing)
+                continue
+            self._busy.add(label)
+            window.setCollectionBehavior_(int(window.collectionBehavior()) & ~app_desktop._SPACE_MARKS)
+            QTimer.singleShot(ALL_SPACES_REMARK_MS, lambda label=label, window=window: self._mark_again(label, window))
+
+    def _mark_again(self, label, window):
+        self._busy.discard(label)
+        if getattr(self._main, '_show_on_all_spaces', False):     # (not switched off meanwhile)
+            app_desktop.mark_for_every_space(window)
+
+
+def start_all_spaces_marks(main) -> None:
+    """While there is no Dock icon: the windows that live as long as Broccoli get their system windows and marks."""
+    glass_kit.keep_out_of_stage_manager(main)     # (changing a mark once the icon is there loses the Spaces again)
+    main.apply_show_on_all_spaces_settings(True)
+    circle = getattr(main, '_circle_window', None)
+    if circle is not None:
+        circle.mark_at_birth(True)
+
+
 ANSI_KEYCODES = {
     'a': 0, 's': 1, 'd': 2, 'f': 3, 'h': 4, 'g': 5, 'z': 6, 'x': 7, 'c': 8, 'v': 9,
     'b': 11, 'q': 12, 'w': 13, 'e': 14, 'r': 15, 'y': 16, 't': 17, '1': 18, '2': 19,
@@ -20418,12 +20519,16 @@ def list_mcp_source_tools(source: dict) -> list[dict]:
     return []
 
 
-def call_mcp_source_tool(source: dict, tool_name: str, arguments: dict | None = None) -> dict:
+def call_mcp_source_tool(source: dict, tool_name: str, arguments: dict | None = None, *,
+                         person_text: str = '', stop_event=None) -> dict:
+    """person_text: what the person wrote for the task that calls; stop_event: that task's Stop."""
     if isinstance(source.get('app_connector'), dict):
         if source['app_connector'].get('in_process'):        # Broccoli's own tools (broccoli_self_tool_source)
             tools = broccoli_self_tools()
             if tools is None:
                 raise RuntimeError("Broccoli's own tools are not ready.")
+            if tool_name == 'create_question' and not question_may_open_conversation(arguments, person_text):
+                return tools.answer_inside_task(arguments or {}, stop_event=stop_event)
             return tools.host.call_tool(tool_name, arguments or {})
         return call_mcp_http_tool(app_connector_ready_source(source), tool_name, arguments)
     source_type = str(source.get('type', '') or '').strip().lower()
@@ -20969,6 +21074,53 @@ def broccoli_self_tools(window=None):
     return _BROCCOLI_SELF['tools']
 
 
+# 2026-12-14 (Ryan: "如果用户没有主动开对话，他自己新开对话是很危险的；你应该把它变成内部步骤，而不是新开一个对话"): a
+# photo step that could not see its picture asked Broccoli about it with create_question — twice — and two
+# conversations nobody had opened stood in the history. A task of Broccoli's own now gets its answer inside the
+# task; a conversation is opened only when the person's own message asks for one. The program checks the words
+# the model quotes; when in doubt the answer stays inside the task. Other AI apps (over the service) are as before.
+NEW_CONVERSATION_WORDS = (
+    '对话', '對話', '会话', '會話', '聊天', '会話', 'チャット', 'スレッド', 'conversation', 'chat', 'thread', '대화', '채팅',
+    'conversación', 'conversacion', 'conversa', 'unterhaltung', 'gespräch', 'conversazione', 'sohbet', 'konuşma',
+    'разговор', 'бесед', 'чат', 'диалог', 'สนทนา', 'แชท', 'แชต')
+OWN_TASK_QUESTION_TOOL = {
+    'description': (
+        'Asks a model one question inside this task and returns its answer at once (no request_id, no waiting with '
+        'read_question_answer). Use it to have a picture or file looked at that you cannot see yourself, or for a '
+        'second opinion. It opens NO conversation. attachments: files the model gets with the question (pictures of '
+        'any format, PDFs, text, Office files). profile: the model profile to ask (list_profiles); leave it out for '
+        'the usual one. Only when the person\'s own message asks for a new conversation: new_conversation_words = '
+        'their exact words that ask for it — the question then starts in a new conversation (title, group) and you '
+        'get a request_id. conversation_id: only when the person wants it asked in that existing conversation.'),
+    'new_conversation_words': 'The person\'s exact words, copied from their message, that ask for a new conversation. '
+                              'Leave it out otherwise.',
+}
+
+
+def question_may_open_conversation(arguments, person_text: str = '') -> bool:
+    """May this create_question of Broccoli's own Agent go into a conversation? Into an existing one it names:
+    yes. Into a new one: only with the person's own words that ask for a conversation."""
+    arguments = arguments if isinstance(arguments, dict) else {}
+    if str(arguments.get('conversation_id', '') or '').strip():
+        return True
+    flat = lambda value: ''.join(str(value or '').split()).casefold()
+    words, said = flat(arguments.get('new_conversation_words')), flat(person_text)
+    return bool(words) and words in said and any(flat(word) in words for word in NEW_CONVERSATION_WORDS)
+
+
+def own_task_tool_list(listed: list) -> list:
+    """The tools as Broccoli's own Agent sees them: create_question answers inside the task."""
+    out = []
+    for tool in listed or []:
+        if tool.get('name') == 'create_question':
+            tool = copy.deepcopy(tool)
+            tool['description'] = OWN_TASK_QUESTION_TOOL['description']
+            tool['inputSchema'].setdefault('properties', {})['new_conversation_words'] = {
+                'type': 'string', 'description': OWN_TASK_QUESTION_TOOL['new_conversation_words']}
+        out.append(tool)
+    return out
+
+
 def broccoli_self_tool_source() -> dict | None:
     """Broccoli's own tools for its own Agent: an app-connector source that is called in this process."""
     tools = _BROCCOLI_SELF['tools']
@@ -20978,7 +21130,7 @@ def broccoli_self_tool_source() -> dict | None:
         'id': BROCCOLI_SELF_SOURCE_ID, 'type': 'mcp_http', 'name': NAME, 'enabled': True,
         'endpoint': 'http://127.0.0.1/', 'transport': 'streamable_http', 'auth_token': '', 'headers': '',
         'read_only': False, 'auto_context': False, 'use_in_tool_runtime': True,
-        'app_connector': {'id': BROCCOLI_BUNDLE_ID, 'file': '', 'tools': tools.host._tool_list(), 'launch': {},
+        'app_connector': {'id': BROCCOLI_BUNDLE_ID, 'file': '', 'tools': own_task_tool_list(tools.host._tool_list()), 'launch': {},
                           'running': True, 'in_process': True},
     }
 
@@ -21419,6 +21571,64 @@ class BroccoliSelfTools:
         self.requests[request_id] = {'path': target, 'at': time.time()}
         return {'request_id': request_id, 'conversation_id': conversation_id_from_path(target), 'status': status,
                 'next': 'read_question_answer with this request_id (it can wait up to 25 s per call).'}
+
+    def answer_inside_task(self, a, stop_event=None) -> dict:
+        """create_question of a task of Broccoli's own: the model is asked here and its answer is the tool's
+        result. No conversation, no run, nothing in the history. Called on the task's worker thread."""
+        try:
+            question = str(a.get('question', '') or '').strip()
+            if not question:
+                raise SelfToolError('question is empty.')
+            store = load_settings_store()
+            name = str(a.get('profile', '') or '').strip()
+            profile = get_profile_from_store_by_name(store, name) if name else None
+            if name and profile is None:
+                raise SelfToolError(f'No usable model profile named {name!r} (list_profiles).')
+            if profile is None:
+                profile = next(iter(model_failover_profiles('final_answer')), None)
+            if profile is None:
+                raise SelfToolError('Broccoli has no model profile with an API key yet (Settings › Models).')
+            content, unread = [], []
+            for path in self._attachment_paths(a):
+                encoded = _encode_attachment_file(path)
+                parts = [item for item in (encoded if isinstance(encoded, list) else [encoded]) if isinstance(item, dict)]
+                if not parts:
+                    unread.append(os.path.basename(path))
+                for item in parts:
+                    if item.get('kind') == 'image':
+                        content.append({'type': 'image_url', 'image_url': {
+                            'url': 'data:%s;base64,%s' % (item['mime'], item['b64'])}})
+                    else:
+                        content.append({'type': 'text', 'text': '[Attached file: %s]\n%s' % (
+                            item.get('name', ''), item.get('content', ''))})
+            if unread:
+                raise SelfToolError('These files cannot be given to a model: ' + ', '.join(unread))
+            content.append({'type': 'text', 'text': question})
+            used = {}
+
+            def ask(chosen):
+                used['name'] = str(chosen.get('name', '') or chosen.get('model', '') or '')
+                return self.w._run_profile_chat_completion(chosen, [{'role': 'user', 'content': content}])
+
+            box, done = {}, threading.Event()
+
+            def work():
+                try:
+                    box['answer'] = run_with_model_failover('final_answer', profile, ask)
+                except BaseException as exc:
+                    box['error'] = exc
+                done.set()
+            threading.Thread(target=work, name='task-question', daemon=True).start()
+            while not done.wait(0.25):
+                if stop_event is not None and stop_event.is_set():
+                    raise SelfToolError('The task was stopped.')
+            if 'error' in box:
+                raise box['error']
+            value = {'status': 'completed', 'answered_by': used.get('name', ''),
+                     'answer': _self_tool_text(box.get('answer', ''), 20000)}
+            return app_mcp_host._text_result(json.dumps(value, ensure_ascii=False, indent=1))
+        except Exception as exc:
+            return app_mcp_host._text_result('%s: %s' % (type(exc).__name__, exc), error=True)
 
     def read_question_answer(self, a):
         request_id = re.sub(r'[^A-Za-z0-9._-]+', '_', str(a.get('request_id', '') or '').strip())[:80]
@@ -60027,7 +60237,10 @@ class AsyncChatThread(threading.Thread):
                             result_text = _agent_terminal_result_text(str(result.get('output', '') or ''))
                     elif self._request_mcp_tool_permission(tool_meta, arguments):
                         try:
-                            result = call_mcp_source_tool(tool_meta['source'], tool_meta['tool_name'], arguments)
+                            result = call_mcp_source_tool(
+                                tool_meta['source'], tool_meta['tool_name'], arguments,
+                                person_text=str(self.config.get('question_text', '') or ''),
+                                stop_event=getattr(self, '_stop_event', None))
                             result_text = _mcp_tool_result_to_text(result)
                             note_mcp_sources_used(self.config.get('run_id', ''), [tool_meta.get('source_name', '')])
                             if tool_meta.get('connector'):
@@ -94446,6 +94659,14 @@ class CollapsedCircleWindow(QWidget):
         except Exception:
             pass
 
+    def mark_at_birth(self, enabled: bool):
+        """Its system window is made and marked now, at the start (start_all_spaces_marks)."""
+        self._all_spaces = bool(enabled)
+        self.winId()
+        window = _broccoli_own_ns_window(self)
+        if window is not None:
+            self._apply_space_behavior(window)
+
     def sync_shadow(self, glass_active=None):
         """No window shadow under the glass: the system draws it from the opaque pixels, and see-through
         glass is opaque only at its rim (a hard, offset crescent came out). The plain white circle
@@ -124256,6 +124477,14 @@ class MyWidget(QWidget):  # 主窗口
         circle = getattr(self, '_circle_window', None)
         if circle is not None:
             circle.set_all_spaces(self._show_on_all_spaces)   # it goes where the main window goes
+        self._look_at_all_spaces()        # (switched on while running: the marks alone may not reach full-screen Spaces)
+
+    def _look_at_all_spaces(self):
+        """Are the main window, the shelf and the circle still on every Space? Asked in a moment."""
+        keeper = getattr(self, '_all_spaces_keeper', None)
+        if keeper is None:
+            keeper = self._all_spaces_keeper = AllSpacesKeeper(self)
+        keeper.look_soon()
 
     def sync_show_on_all_spaces_action(self, enabled: bool):
         action = globals().get('action7')
@@ -124485,6 +124714,7 @@ class MyWidget(QWidget):  # 主窗口
         # done to a window that is not marked for every Space, is on its Spaces, or was never shown.
         if QGuiApplication.platformName().lower() == 'cocoa':     # (the Mac's real screen only)
             app_desktop.keep_window_on_its_spaces(self._native_ns_window(), 'Main window')
+            self._look_at_all_spaces()
         self._connect_main_window_handle_screen_signal()
 
     def apply_edge_auto_hide_settings(self, enabled: bool | None = None):
@@ -138867,7 +139097,8 @@ class MyWidget(QWidget):  # 主窗口
             if refused:
                 return refused
             try:
-                result = _mcp_tool_result_to_text(call_mcp_source_tool(meta['source'], meta['tool_name'], arguments))
+                result = _mcp_tool_result_to_text(call_mcp_source_tool(
+                    meta['source'], meta['tool_name'], arguments, stop_event=stop_event))
                 note_mcp_sources_used(run_id, [meta.get('source_name', '')])
             except Exception as exc:
                 return 'app_tool %s · %s failed: %s' % (meta.get('source_name', 'App'), meta['tool_name'], exc)
@@ -146673,6 +146904,7 @@ end run'''"""
             circle.setWindowOpacity(0.0 if fade_ms > 0 else 1.0)
             circle.present()
             circle.set_all_spaces(bool(getattr(self, '_show_on_all_spaces', False)))
+            self._look_at_all_spaces()
             self._collapsed_hover_since = None
             self._collapsed_hover_need_leave = self._pointer_over_collapsed_button()
             if fade_ms > 0:
@@ -198906,6 +199138,7 @@ if __name__ == '__main__':
         migrate_conversation_flags_on_startup()
     except Exception:
         logging.exception('Moving the conversation settings off the profiles failed.')
+    _WINDOWS_BORN_FOR_ALL_SPACES = start_before_windows(action7.isChecked())
     w1 = window_about()  # about
     w2 = window_update()  # update
     w3 = MyWidget()
@@ -198943,7 +199176,9 @@ if __name__ == '__main__':
     action8.triggered.connect(w3.showhidedock)
     action10.triggered.connect(w3.toggle_start_on_login)
     w3.apply_show_on_all_spaces_settings(action7.isChecked())
-    set_dock_icon_visible(action8.isChecked())
+    if _WINDOWS_BORN_FOR_ALL_SPACES:
+        start_all_spaces_marks(w3)
+    set_dock_icon_visible(action8.isChecked())     # the Dock icon only now: after the windows were made and marked
     btna4.triggered.connect(w3.pin_a_tab)
     btna_same_position_screenshot.triggered.connect(w3.capture_same_position_screenshot_and_send)
     hotkey_manager.ui_hotkey_pressed.connect(w3.pin_a_tab)
