@@ -572,6 +572,10 @@ It will not use the AI model open in this web page.</source>
         <translation>+ Сайт</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>Добавлять содержимое экрана к вопросу, только если оно увидено за последние</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>Добавлено из чата «{title}» (передано координатором Broccoli): {note}</translation>
     </message>
@@ -722,10 +726,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Все целиком: {path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>После всех профилей</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>Разрешить инструменты MCP в чате (с подтверждением записи)</translation>
     </message>
@@ -816,6 +816,14 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>Ответ другой задаче через координатора</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>Разговор в Antigravity</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>Antigravity не удалил этот разговор: он открыт в другом окне. Закройте его там и попробуйте снова.</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>Чтобы начать, задайте вопрос, вставьте текст или перетяните файл.</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>Лучше спросить после этого ответа</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>Фоновое зрение</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>Профили фонового зрения</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>Промпт фонового зрения</translation>
     </message>
@@ -1288,6 +1296,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Being changed by “{title}”</source>
         <translation>Сейчас это изменяет «{title}»</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>Под окном: модели, которые может использовать текущая работа, по порядку (1, 2, 3 …), та, что используется сейчас, и сила рассуждения, с которой она вызывается. Когда у модели кончается лимит или она даёт сбой и дальше работает следующая, панель сообщает об этом. Нажмите, чтобы выбрать модели разговора. Выключено: кнопка 🧠 Models снова над ♻️ View.</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ Broccoli запустит отдельное окно Chrome с этим про�
         <translation>Нажмите микрофон справа в поле ввода и говорите; нажмите ещё раз, чтобы остановить. Ваша речь превращается в текст на этом Mac, одновременно только на одном языке. Вариант «Автоматически» слушает на первом языке из раздела «Настройки → Языки».</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>Нажмите, чтобы выбрать модели этого разговора.</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>Щелчок: вкл. / выкл. · Правый щелчок: настройки</translation>
     </message>
@@ -2200,6 +2216,10 @@ Broccoli запустит отдельное окно Chrome с этим про�
         <translation>Правила из опыта Computer Use</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>Правила Computer Use</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>Понятие</translation>
     </message>
@@ -2274,6 +2294,10 @@ Broccoli запустит отдельное окно Chrome с этим про�
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>Чат перемещён на {device}. Теперь он хранится и выполняется там.</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>Сводки бесед, сокращение длинных прошлых сообщений, ежедневная память, Wiki, еженедельная уборка, обучение на ваших правках, онлайн-память.</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ URL эндпоинта пуст.</translation>
         <translation>Макс. символов истории</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>Не отправлять снимок, почти такой же, как предыдущий</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Документ</translation>
     </message>
@@ -3096,6 +3124,10 @@ URL эндпоинта пуст.</translation>
         <translation>Редактор</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>Редактор и снимки экрана</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>Правка в редакторе не применена</translation>
     </message>
@@ -3228,6 +3260,10 @@ URL эндпоинта пуст.</translation>
         <translation>Каждое действие, которое что-то меняет, ждёт вашего нажатия.</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>Каждый день не смотреть с</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>Все модели ваших подписок уже добавлены как профили.</translation>
     </message>
@@ -3304,6 +3340,10 @@ URL эндпоинта пуст.</translation>
         <translation>Форматирование внешнего ответа завершено</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>Внешние ответы</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>Внешний контекст и MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Extra headers</source>
         <translation>Дополнительные заголовки</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>Очень высокий</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ URL эндпоинта пуст.</translation>
         <translation>Завершение ответа по результатам инструментов MCP</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>После первого профиля</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>Первый вопрос: {text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>Следует обычным шагам группы «{name}». После изменения здесь они станут собственными шагами этого чата.</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>Для полей ввода самого Broccoli: нажатие (или сочетание клавиш), завершающее прослушивание, сразу и отправляет. Ничего не отправляется, если ничего не было услышано, произошла ошибка, вы изменили текст во время речи или перешли в другой разговор или на другую страницу. Выключено: текст остаётся в поле; если нажать «Отправить» во время речи, сначала распознаются последние слова.</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ URL эндпоинта пуст.</translation>
         <translation>Давать каждому параллельному браузерному шагу свой Chrome</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>Лучше передать текущей работе сейчас</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>Давать новым чатам короткие названия (только вашими словами)</translation>
     </message>
@@ -3976,6 +4024,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Horizontal Paging</source>
         <translation>Горизонтальное листание</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>Час</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ URL эндпоинта пуст.</translation>
         <translation>Главный переключатель: зарегистрировать это устройство в общей папке iCloud и обмениваться задачами, событиями и файлами с другими вашими Broccoli. Нужен для всего, что ниже. (M3 · BROCCOLI_M3_TRANSPORT)</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>Макс.</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>Макс. записей JSON</translation>
     </message>
@@ -4776,6 +4832,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Memory</source>
         <translation>Память</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>Память и сводки</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ URL эндпоинта пуст.</translation>
         <translation>Перемещение заблокировано: {blockers}.</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>Минимум</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>Свернуть карточки</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>Минимальное косинусное сходство (0–1), которого должна достичь запись, чтобы попасть в контекст. 0 = без порога (берутся лучшие совпадения по рангу). Выше = строже: записей меньше, но они релевантнее.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Минута</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>Вызовов модели на один ответ (потом роли только наблюдают)</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>По умолчанию модели</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ URL эндпоинта пуст.</translation>
     <message>
         <source>Model: {model} (user override)</source>
         <translation>Модель: {model} (задана пользователем)</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>Модель: {name} — выбирается в Настройки › Модели › Модели для побочных задач › Просмотр экрана.</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ URL эндпоинта пуст.</translation>
         <translation>Назначают роли</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>Названия и следующий вопрос</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>Имена, люди и идеи из ваших чатов и где они упоминались.</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>Названия бесед и следующий вопрос, предлагаемый после ответа.</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ URL эндпоинта пуст.</translation>
         <translation>Ничего не подошло? Угостите кофе~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>Не меньше двух просмотров. Неизменившийся экран считается увиденным заново.</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Создать</translation>
     </message>
@@ -5142,12 +5230,12 @@ URL эндпоинта пуст.</translation>
         <translation>Новая история API</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>Новый Claude Code</translation>
+        <source>New Antigravity</source>
+        <translation>Новый Antigravity</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>Новый Claude TUI</translation>
+        <source>New Claude Code</source>
+        <translation>Новый Claude Code</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ URL эндпоинта пуст.</translation>
         <translation>Нет подходящих моделей, которые могут работать здесь.</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>Столько времени нет ни движения мыши, ни ввода. Как только вы вернётесь, снова смотрит.</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>Источник онлайн-памяти не выбран.</translation>
     </message>
@@ -5602,6 +5694,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Not available on this Mac</source>
         <translation>Недоступно на этом Mac</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>Не удалено</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Goal: {goal}</source>
         <translation>Источники профилей: нет</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>Режим ожидания профилей</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>Профиль: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Goal: {goal}</source>
     <message>
         <source>Queued</source>
         <translation>В очереди</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>Новый запрос поставлен в очередь; он выполнится после завершения этого ответа.</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Reason: {reason}</source>
         <translation>Отчёты</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>Отчёты и форматы</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>Отчёты пишутся моделью по умолчанию на основе вопросов и ответов за этот день. Они показываются под приветственным текстом на странице агента.</translation>
     </message>
@@ -7720,6 +7812,10 @@ Query: {query}</source>
         <translation>Сохранить навык «{name}» в «Настройки › Навыки»?</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>Сохранить в файл…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>Сохранить в постоянную память</translation>
     </message>
@@ -7810,6 +7906,10 @@ Query: {query}</source>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>Запланированные задачи после запуска</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>Просмотр экрана</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Query: {query}</source>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>Отправьте номер, чтобы выбрать, или введите свой ответ.</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>Отправлять сразу, как я договорю</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Query: {query}</source>
         <translation>Показывать свёрнутую кнопку, пока открыто главное окно</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>Показывать панель моделей под окном</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>Показать поле ввода веб-страницы</translation>
     </message>
@@ -8322,6 +8430,10 @@ Query: {query}</source>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>Показывает или скрывает круглую кнопку, пока открыто главное окно.</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>Модели для побочных задач</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Goal: {goal}</source>
         <translation>Остановить</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>Остановить и отправить</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>Остановить загрузку</translation>
     </message>
@@ -8648,6 +8764,14 @@ Goal: {goal}</source>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>Остановить эту запись сейчас и выбросить её: ничего не вводится, не копируется и не сохраняется</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>Останавливать при бездействии дольше</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>Останавливать, пока экран заблокирован или спит</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Goal: {goal}</source>
         <translation>Если выключено, для этого отправителя этот Mac отображается как не в сети, а отправленное им ждёт в iCloud, пока вы снова не включите.</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>Переключения в этом запуске:</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>Синхронизировать текущий веб-чат с API</translation>
     </message>
@@ -8910,6 +9038,10 @@ Goal: {goal}</source>
     <message>
         <source>Task reasoning</source>
         <translation>Рассуждение над задачей</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>Отчёты задач, ответ, переписанный в формате задачи, Task Capsules.</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Goal: {goal}</source>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>Во вкладке @{alias} сейчас открыт:</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>ИИ в редакторе (поиск ошибок, схемы, объяснения, правки), глубокий разбор снимков экрана, экспорт в Заметки Apple.</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Goal: {goal}</source>
         <translation>Решил ведущий</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>Просмотр экрана в фоне (Настройки › Основные › Фоновое зрение).</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>Главное окно открывает историю, ссылки, настройки и другое с полосок вдоль своих краёв. Если включено, при задержке указателя на полоске она показывается стеклянной, с небольшой подписью о том, что она открывает.</translation>
     </message>
@@ -9380,8 +9520,16 @@ Goal: {goal}</source>
         <translation>Модель вернула пустой ответ.</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>Модель, проверяющая каждую команду, выбирается в Настройки › Модели › Модели для побочных задач › Модель проверки.</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>Модель, которую эта роль использует в каждом чате, где для неё не выбрана другая.</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>Модели для того, что Broccoli делает попутно. Ничего не выбрано = модель Чат по умолчанию, та, что отвечает.</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 Оригиналы архивируются, а не удаляются. Их можно восстановить в разделе «Настройки › Основные › Архив и удаление истории».</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>Рассуждение: {level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ With headphones this does not happen.</source>
         <translation>При уборке хранить дословно</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>Приведение в порядок ответа, взятого с веб-страницы (@ ChatGPT, Gemini и т. п.): лишнее со страницы убрано, вёрстка исправлена, содержание без изменений.</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>Приведение в порядок услышанного и перевод во время речи.</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>Вычитка сказанного, затем отправка… Нажмите, чтобы отправить как есть.</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>Вычитка сказанного…</translation>
     </message>
@@ -10036,6 +10200,10 @@ With headphones this does not happen.</source>
         <translation>Перевод страницы %d…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>Перевод выделенного текста, снимка экрана или страницы PDF.</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>Перевод...</translation>
     </message>
@@ -10102,6 +10270,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>Преобразовать сказанное в этом файле в текст — отдельным чатом.</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>Превращение каждого правила опыта Computer Use (Настройки › Основные › Правила из опыта Computer Use) в шаги, которым он следует.</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ With headphones this does not happen.</source>
         <translation>Зрение</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>Голос</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>Голосовой ввод</translation>
     </message>
@@ -10500,8 +10676,16 @@ With headphones this does not happen.</source>
         <translation>Идёт голосование</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>Ждать другую беседу</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>Ждать сводку</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>Ожидание результата другой беседы</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>Ожидание вывода терминальной цели...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>Ожидание результата «{title}»: он нужен для этого ответа</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ With headphones this does not happen.</source>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>Когда отслеживаемый файл меняется, модель читает изменение (вместе с инструкцией, если вы её написали) и делит его на задачи: каждая задача — отдельный чат в этой группе. Они выполняются одновременно, если не меняют одни и те же файлы и одной не нужен результат другой — иначе они ждут друг друга. То, что записывают задачи, не считается новым изменением; изменение, которое вы внесёте во время их работы, будет учтено, когда они закончат. Задачи останавливаются на одобрениях, если не включено автоматическое одобрение.</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>Если для ответа нужно то, что другая беседа сейчас записывает или меняет, он ждёт её завершения и использует её результат. По истечении этого времени работа продолжается с тем, что уже известно, с пометкой, что остальное ещё записывается.</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ With headphones this does not happen.</source>
         <translation>в последнем ответе, пока не сохранено</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>используется</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>в {folder}</translation>
     </message>
@@ -11486,6 +11682,10 @@ With headphones this does not happen.</source>
     <message>
         <source>its saved move state is damaged</source>
         <translation>сохранённое состояние перемещения повреждено</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>только что ошиблась: минуту пробуется последней</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ With headphones this does not happen.</source>
     <message>
         <source>not applied</source>
         <translation>не применено</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>недоступна</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ With headphones this does not happen.</source>
         <translation>комментарий ко времени</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>до</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>недоступен</translation>
     </message>
@@ -11966,6 +12174,18 @@ With headphones this does not happen.</source>
     <message>
         <source>untitled</source>
         <translation>без названия</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>используется первой</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>лимит исчерпан</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>лимит исчерпан в этом запуске</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ With headphones this does not happen.</source>
         <translation>{label} ({role}, {width}×{height} в точке ({x}, {y}))</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label} — следующий вопрос использует эти модели в этом порядке</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height} в точке ({x}, {y}) — {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} messages detected</source>
         <translation>Обнаружено сообщений: {n}</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n} мин</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ With headphones this does not happen.</source>
         <translation>«{a}» — освобождено: {files}</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>«{a}»: получен результат «{b}» (ожидание {s} с)</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>«{a}» — в очереди на {file} после «{b}»</translation>
     </message>
@@ -12480,8 +12712,16 @@ With headphones this does not happen.</source>
         <translation>«{a}» — запуск после {s} с ожидания</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>«{a}» ждёт результат «{b}»</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>«{a}» ждёт «{b}» ({files})</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>«{a}»: продолжено после {s} с ожидания, «{b}» ещё не закончена</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ With headphones this does not happen.</source>
         <translation>↳ подробности</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · Будет задан после этого ответа</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ Ответ на «{question}» · {detail} · нажмите здесь, чтобы вернуться</translation>
     </message>
@@ -12784,10 +13028,6 @@ With headphones this does not happen.</source>
         <translation>✗ {account}: {reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ Заметка</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 Проверить обновления</translation>
     </message>
@@ -12828,6 +13068,10 @@ With headphones this does not happen.</source>
         <translation>💬 Ответить</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · Решается: для текущей работы или вопрос на потом…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 Общие таблицы результатов · %d найдено · %d расходится · %d отсутствует</translation>
     </message>
@@ -12844,8 +13088,12 @@ With headphones this does not happen.</source>
         <translation>📝 Ваша заметка дошла до выполняемого шага: {notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 В очередь</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · Передано текущей работе</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · Текущая работа это прочитала</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ With headphones this does not happen.</source>
         <translation>🔺 Поделиться</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 Сохранить</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ Запускать при входе</translation>
     </message>
@@ -12882,10 +13126,6 @@ With headphones this does not happen.</source>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 Модели</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 В очередь</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

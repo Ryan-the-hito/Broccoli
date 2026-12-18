@@ -28,7 +28,7 @@ I built the first Broccoli in three days in February 2023. Version 2.0.8 (2026) 
 
 1. **There are more and more AIs, and they are scattered everywhere**
 
-   ChatGPT, Claude and Gemini on the web, each provider's API, Claude Code and Codex on the command line, plus your own terminal: each lives in its own window, and you keep copying questions and answers between them. Broccoli puts them in one floating window. The **Agent** tab uses your own API models. The **Web** tab opens the web AIs directly and keeps you signed in. The **Terminal** tab runs Claude Code and Codex. Type `@` in the prompt to send the same question to any web AI and bring its answer back.
+   ChatGPT, Claude and Gemini on the web, each provider's API, Claude Code and Codex on the command line, plus your own terminal: each lives in its own window, and you keep copying questions and answers between them. Broccoli puts them in one floating window. The **Agent** tab uses your own API models. The **Web** tab opens the web AIs directly and keeps you signed in. The **Terminal** tab runs Claude Code, Codex and Antigravity. Type `@` in the prompt to send the same question to any web AI and bring its answer back.
 
 2. **AIs talk but don't act, and when they act they get in each other's way**
 
@@ -66,14 +66,15 @@ I built the first Broccoli in three days in February 2023. Version 2.0.8 (2026) 
 - **Agent**: chat, plan and run tasks with your own models (API).
 - **Web**: use claude.ai, chatgpt.com, gemini.google.com and other web AIs directly; you stay signed in. Broccoli's own prompt bar sits on top of the page, so Translate, Polish and the other modes work on web pages too.
 - **Localhost**: preview the dev servers you run on your Mac.
-- **Terminal**: a built-in terminal that runs Claude Code and Codex, with levels (Strict / Balanced / Auto) that decide what they must ask you about first.
+- **Terminal**: a built-in terminal that runs Claude Code, Codex and Antigravity, with levels (Strict / Balanced / Auto) that decide what they must ask you about first.
 
 ### Agent: plan first, then act
 
 - A request is split into steps. The plan panel shows how far each step has got and which model runs it. You can Hold, Run now, Skip or Retry any step, and add Compare or Verify branches so another model does it again.
 - **Step cards**: in the conversation each step is a small glass card that says which step it is, which tool is used, what for, and what came of it. A finished step folds into one line, "✓ step name · time"; click it for the full text. Change the card height in Settings › General › Window & startup › Process box height.
 - Capabilities (type `/` to pick one): `/task reasoning` `/web search` `/read web page` `/browser use` `/computer use` `/terminal command` `/image generation` `/video generation` `/text to speech` `/speech to text` `/video to text`.
-- Want to add something while a task is running? Use **Add note**: browser, computer-use and terminal steps that are already running will read it.
+- **Send while it answers**: type in the prompt and press 🔺 Send at any time. The model decides whether your words go to the work going on now or are asked after this answer (after, when it is not sure). They are listed under the answer with what will happen to them; one click changes it, and a waiting question can be deleted. Browser, computer-use and terminal steps that are already running read what you add. With the prompt empty the button is ⛔️ Stop; what was not used yet goes back into the prompt.
+- **Earlier answers keep their layout**: while an answer is written, the typeset conversation stays above and the new question continues right below it, in one scroll; when it is done it is typeset in place.
 - Every command or change is reviewed by a model before it asks you. Approval has three levels, side by side in one table in Settings: **Ask me**; **Auto** (what the review finds fine is backed up and then done, while admin rights, erasing disks, changing system files and sending things out still ask you first); **All auto** (nothing is asked; what can be copied is copied first, and everything is logged).
 - **Run to the end** (formerly Autonomous mode) keeps going until what you asked for can be handed over, with no cap on rounds or steps; when the same thing is tried again with no progress, it changes course or stops and says what is still missing. Choose the Longest run in Settings › General › Run to the end (2 hours at first; reaching it pauses the run). The same page shows how it differs from a normal conversation with an example.
 - After an answer, Broccoli guesses your next question and shows it in grey in the prompt; press Return to fill it in (not shown while you are in a branch).
@@ -85,6 +86,7 @@ I built the first Broccoli in three days in February 2023. Version 2.0.8 (2026) 
 - **Roles**: tick a few roles on the By role page of the "🧠 Models" panel (built in: Content editor, Designer, Reviewer, Researcher, Product manager — rewrite them or add your own) and they take on the conversation's questions together in place of the planner: they send out searches while they talk, vote where they disagree, and one main model writes the answer. The plan panel's Discussion page shows what they said and decided. The Discussion page reads like a chat, one color per role, and shows who answers whom. Groups can have roles too; tick none and nothing changes.
 - **Roles for every conversation**: rest the pointer on the faint circle at the left of the Agent page and it splits into a column of role circles: click one to turn the role on or off, right-click it for its settings. Roles that are on are used in every conversation that chose no roles of its own (not in scheduled tasks or requests from other apps).
 - **One thinking effort**: the top row of the By capability page sets one effort (Low / Medium / High) for the whole conversation (or group); the plan panel shows which one was really sent.
+- **Model bar**: a row of small capsules below the window with the models this work may use. The lit one is in use now; what it is doing stands on the left, the thinking effort on the right, and when a model is used up you see the light slide to the next. Click it to open the 🧠 Models panel. To hide it, untick "Show the model bar below the window" in Settings › General › Usage.
 - **Nothing found is lost**: a tool's result is saved the moment it arrives; a step that fails or a model that drops out goes on with what was already found; an unreadable check does not count as passed, and "not found" values are looked up again.
 - **Out of quota, on to the next model**: a model whose quota is used up goes to the end of the line for the rest of the task and the next one takes over, as many times as needed.
 
@@ -93,6 +95,7 @@ I built the first Broccoli in three days in February 2023. Version 2.0.8 (2026) 
 - A coordinator sits above all conversations. Before a plan runs, the files it will change are reserved. If a file it needs is being changed by another task, it waits, and the plan panel shows ⏸ and whom it is waiting for.
 - When two tasks collide, the planner model decides: wait, run alongside, hand the request over, drop a duplicate, or re-plan.
 - Tasks share one pool of information: every conversation can see what the others are doing, have changed and have found, and can ask another task a question through the coordinator.
+- **Conversations wait for each other's results**: when a task needs what another conversation is making (a food summary that needs today's meals recorded first), it waits, takes the result and then starts. What one task writes into an app such as Tomato is passed on to the others at once. Choose the longest wait on the first page of Settings › General, "Wait for another conversation" (15 minutes by default).
 - The plan panel has two columns: plans on the left and an overview on the right, with the files in use, recent changes and the coordinator's log. Right-click a change to undo just that change.
 
 ### Web AIs and command-line AIs plug in too
@@ -132,8 +135,9 @@ Broccoli does not work with everything. The sites and programs below are special
 
 | Program | How far it is supported |
 |---|---|
-| Claude Code | Two ways to open it: Broccoli's own conversation view, or the original terminal interface (Claude TUI). Files it wants to change go through Broccoli's review before they are written; you are told when it waits for your approval and when it is done; it can be an `@` target, and its answers are read from its own records. The packaged app includes Claude Code. |
-| Codex | Broccoli's own conversation view; otherwise as above. The packaged app includes Codex. |
+| Claude Code | Terminal tab, "＋ › New Claude Code". Files it wants to change go through Broccoli's review before they are written; you are told when it waits for your approval and when it is done; it can be an `@` target, and its answers are read from its own records. The packaged app includes Claude Code. |
+| Codex | Terminal tab, "＋ › New Codex"; otherwise as above. The packaged app includes Codex. |
+| Antigravity (`agy`) | Terminal tab only: start one, see its past conversations, go on with one, delete one. It cannot be an `@` target, a model profile or a role. Broccoli does not include it: install `agy` and sign in yourself. It manages its own file changes and approvals; they do not go through Broccoli's review. |
 | Other command-line programs (Gemini CLI, OpenCode, …) | Run as usual in a plain terminal, but without special support: no review by Broccoli, no approval alerts; they can be `@` targets, but answers can only be read from the screen output. |
 | Plain terminal | Runs any command. For commands sent by Broccoli's agent, the Strict / Balanced / Auto levels decide which ones ask you first. |
 
@@ -162,7 +166,8 @@ The sliders button in the Agent tab's bottom bar (it opens the mode and language
 
 - A **profile** is a name + an endpoint + an API key + a model. You can have many; any service with an OpenAI-compatible API works.
 - **Settings › Models › Model roles** decides who handles default chat, planning, the sub agent, embeddings and each tool (web search, speech, images, video, terminal commands, Browser Use, Computer Use).
-- You can also set models for one conversation or one group: click 🧠 Models in View's hover column, the history right-click menu or the group settings. A scheduled task gets a group of the same name in History as soon as it is created, so you can pick its models in the group settings before its first run.
+- **Settings › Models › Side-job models** picks a model for each thing Broccoli does on the side: voice tidy-up, screen vision, names and next question, translation, memory and summaries, reports and formats, editor and screenshots, external answers (tidying up what @ brings back from a web page), Computer Use rules, and the review model that checks every command. A row left alone follows Default chat's model.
+- You can also set models for one conversation or one group: click the model bar below the window, or 🧠 Models in the history right-click menu or the group settings. A scheduled task gets a group of the same name in History as soon as it is created, so you can pick its models in the group settings before its first run.
 - The 🧠 Models panel also has a **By step** page: the steps a conversation usually takes, learned from its answers, each with its own model and effort (two Browser Use steps can run on different models), plus steps you add yourself, such as a review at the end. The group settings' Models page has the same, for the whole group. A change on the By capability, By step or By role page of this panel takes effect at once, in the answer being worked on too.
 - **Models on this Mac**: "Search models…" in Settings › Models › Local models searches Hugging Face for MLX chat and speech-to-text models and downloads the one you pick; once downloaded it is run once and, if it runs, becomes a profile by itself. The models run in a process of their own (Apple silicon), never hold up the window, and end after ten idle minutes to give the memory back.
 - **Profiles page**: the first page of Settings › General lists every profile in one table, edited right below it and saved at once. Use makes a profile the one in use (marked ✓); each row can be tested to see whether it still answers (Test / Test all), with the results kept per Mac; sharing and importing profiles is here too.
@@ -229,15 +234,16 @@ A single click waits for the double-click interval before it acts, because Brocc
 
 ### Voice input
 
-- The Agent, Web and Localhost prompt bars and the circle's input box each have a microphone on the right: click to start listening, click again to stop. Recognition runs on this Mac, and nothing is sent automatically when you finish.
+- The Agent, Web and Localhost prompt bars and the circle's input box each have a microphone on the right: click to start listening, click again to stop. Recognition runs on this Mac, and by default nothing is sent when you finish.
+- **Send when you finish speaking**: switch on "Send as soon as I finish speaking" in Settings › General › Voice input, and the click that ends the listening also sends. Nothing is sent when nothing was heard, something went wrong, you changed the text while speaking, or you have moved to another conversation. With it off, pressing Send while you speak still waits for the last words first. Dictating into other apps from the circle and long recordings never send by themselves.
 - Long-press the microphone on the Agent tab for a long recording. The recording is saved on your Mac and also captures what the Mac is playing (the other side of an online meeting, for example); the text is labelled "Me" and "Them". An audio file dragged into the main window can be turned into text too.
 - Long-press the circle with the left button to dictate into other apps (see the section above).
-- The default chat model can tidy up what was heard, with tidy-up prompts you write yourself. Dictation learns from your corrections: a word you fixed is fixed automatically next time.
+- A model can tidy up what was heard (Default chat's model unless you pick another under Side-job models › Voice), with tidy-up prompts you write yourself. Dictation learns from your corrections: a word you fixed is fixed automatically next time.
 - Besides Apple's built-in recognizer, you can download the Qwen3, SenseVoice and Whisper speech models (as MLX models) or find others on Hugging Face. The speech and chat models on this Mac are listed in Settings › Models › Local models.
 - While you dictate with a long press on the circle, the card has three small choosers at the bottom: how the text is tidied, the language you speak, and which speech model listens. A change is used at once: what you have already said is heard again with the new language or model and the words on the card are replaced, so you never have to say it again; changing the tidy-up while the words are being tidied starts the tidy-up again with the new one. The row ends with a "Cancel" button: one click stops the recording at once and drops all of it — nothing typed into the app in front, copied or kept; it works while the words are being tidied too.
 - The dictated words on the card can be edited right there: click into them and type (the fainter words still being spoken can be changed once they are final), then ✓ or ⌘↩ to finish, Esc to take it back. Clicked into before the words went in, they wait for ✓ and then go in as edited; edited after they went in, the copy on the clipboard and the dictation history follow, and the app they went into keeps what it got. Every finished edit teaches Broccoli its small corrections ("Learned corrections"), so the same mistake is fixed by itself next time. An AI answer on the card still cannot be edited.
 - With a downloaded model (Qwen3, SenseVoice, Whisper), the sound is treated before it is recognized. Settings › General › Voice input has three switches: find the speech with a voice detector (on by default), make quiet sound louder (on by default), and remove noise such as typing (off by default). Quiet or far-away speech is still heard, and typing alone no longer turns into words. Apple Speech listens by itself and is not affected by these switches.
-- **Translated once it is written down**: turn on the round button at the top right of the circle's dictation card, and dictation and long recordings are translated once after they are written down (default chat model). The circle's translation appears in a card of the same size above the dictation card, with the language picked at its bottom (by default it follows Settings › Languages); a long recording's translation goes into the same conversation. The app in front still gets the original. Settings › General › Voice input has the same switch.
+- **Translated once it is written down**: turn on the round button at the top right of the circle's dictation card, and dictation and long recordings are translated once after they are written down (by the same model as the tidy-up). The circle's translation appears in a card of the same size above the dictation card, with the language picked at its bottom (by default it follows Settings › Languages); a long recording's translation goes into the same conversation. The app in front still gets the original. Settings › General › Voice input has the same switch.
 
 ### And more
 
@@ -286,7 +292,7 @@ Each person's things are in `Users/<user>/` inside it (yours is `Users/owner/`):
 - `CustomPrompt.txt`, `lang.txt`: plain-text copies of your saved prompts and your language list, so you can read them outside the app. To change them, use Settings › Prompts and Settings › Languages: both files are rewritten from the settings every time.
 - `Wiki/`, `Retrieval/`, `Editor/`…: the small Wiki, the search index, the editor's history and so on.
 
-To save a conversation, rest the pointer on **View**: **🔻 Save** writes a Markdown file, and **🔺 Share** offers Full Markdown, Task Capsule or Screenshot.
+To save a conversation, rest the pointer on **View**: click **🔺 Share**, then choose Save to file… (Markdown), Full Markdown, Task Capsule or Screenshot.
 
 When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/Library/Application Support/Broccoli` is moved here the first time Broccoli opens, with a backup kept first.
 
@@ -473,8 +479,10 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
 ## How to use
 
 1. **The window**: click the blue bar at the top and the window shrinks into the circle. Below it are the four tabs: Agent, Web, Localhost, Terminal. The bottom bar, from left to right: ☷ (opens the plan panel), the sliders button (mode and language), **View**, the prompt, **Send**. The shortcut for Send is ⌘↩.
-   - Rest the pointer on **View**: 🔻 Save, 🔺 Share, 📸 Shot, 🧠 Models and more.
-   - Rest the pointer on **Send**: 🔸 New, ➕ Add note, 🧾 Queue, 🔹 Again.
+   - Rest the pointer on **View**: 🔺 Share (Save to file… is in there), 📸 Shot, 🌐 Chrome.
+   - The model bar below the window: click it to choose the models of this conversation.
+   - Rest the pointer on **Send**: 🎛️ Move to, 🔸 New, 🔹 Again.
+   - While an answer is written, the button is Send when there is text in the prompt and Stop when it is empty.
 
 2. **Setting up models**:
    1. Open Profiles, the first page of Settings › General, and make a profile: name, endpoint, API key and model (saved as you go). Then click Use to make it the one in use.
@@ -505,8 +513,8 @@ When you upgrade from an old version, whatever is in `~/BroccoliAppPath` and `~/
    In Settings you also decide separately whether your other Macs, your iPhone and other people may send tasks to this Mac.
 
 8. **Browser scripts**: install [Tampermonkey](https://www.tampermonkey.net/) in your browser, then click a link below and Tampermonkey opens its install page. Both scripts need Broccoli to be running.
-   - [Broccoli Bridge](https://github.com/Ryan-the-hito/Broccoli/raw/main/userscripts/broccoli-bridge.user.js): a 🥦 button appears in the bottom-right corner of web pages. Select some text (or not), click 🥦, write your question in the small box, then click "Send to Broccoli" or press ⌘↩. The title, address, selected text and question go into the prompt of Broccoli's current tab and are sent. "Sent to Broccoli ✓" means it went through; "Broccoli not running" means Broccoli isn't open.
-   - [Broccoli WebFetch](https://github.com/Ryan-the-hito/Broccoli/raw/main/userscripts/broccoli-webfetch.user.js): a round button appears on web pages. Open it to "➕ Add Current Page", "📄 Export JSON" or "🗑 Clear All" (the same three are in the Tampermonkey menu). First, in Broccoli's Settings › General › Web & files, set "WebFetch download folder" to your browser's download folder. As soon as an exported file lands there, Broccoli takes it into the WebFetch panel at the top of the Agent tab; tick the pages you want and your next question takes them along.
+   - [Broccoli Bridge](https://github.com/Ryan-the-hito/Broccoli/raw/main/userscripts/broccoli-bridge.user.js): a 🥦 button appears in the bottom-right corner of web pages. Select some text (or not), click 🥦, write your question in the small box, then click "Send to Broccoli" or press ⌘↩. The title, address, selected text and question go into the prompt of Broccoli's current tab and are sent. "Sent to Broccoli ✓" means it went through; "Broccoli not running" means Broccoli isn't open. If the 🥦 is in the way, drag it elsewhere; each site keeps its own place.
+   - [Broccoli WebFetch](https://github.com/Ryan-the-hito/Broccoli/raw/main/userscripts/broccoli-webfetch.user.js): a round button appears on web pages. Open it to "➕ Add Current Page", "📄 Export JSON" or "🗑 Clear All" (the same three are in the Tampermonkey menu). First, in Broccoli's Settings › General › Web & files, set "WebFetch download folder" to your browser's download folder. As soon as an exported file lands there, Broccoli takes it into the WebFetch panel at the top of the Agent tab; tick the pages you want and your next question takes them along. The round button can be dragged out of the way too; each site keeps its own place.
 
 9. **The circle**: what a left click, right click, long press and drag each do is in the table under "The circle (the collapsed button)" above. The two you will use most: left click = bring out or fold the main window; right click = drip the input box and ask right there.
 

@@ -572,6 +572,10 @@ It will not use the AI model open in this web page.</source>
         <translation>ウェブを追加</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>この時間内に見た画面の内容だけを質問に添える：</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>会話「{title}」から（Broccoli の総合調整が引き継ぎ）：{note}</translation>
     </message>
@@ -722,10 +726,6 @@ Authorization と読み取り専用ヘッダーは上の欄から自動生成さ
         <translation>全文：{path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>すべてのプロファイルが完了後</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>チャット中に MCP ツールを許可（書き込み系の呼び出しは確認）</translation>
     </message>
@@ -816,6 +816,14 @@ Authorization と読み取り専用ヘッダーは上の欄から自動生成さ
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>総合調整を通じてほかのタスクに回答しています</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>Antigravity の会話</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>Antigravity はこの会話を削除しませんでした。別のウインドウで開いています。そちらで閉じてから、もう一度削除してください。</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Authorization と読み取り専用ヘッダーは上の欄から自動生成さ
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>質問をする、テキストを貼り付ける、またはファイルをドロップして始めましょう。</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>この回答のあとで聞くことにする</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Authorization と読み取り専用ヘッダーは上の欄から自動生成さ
         <translation>バックグラウンドビジョン</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>バックグラウンドビジョンのプロファイル</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>バックグラウンドビジョンのプロンプト</translation>
     </message>
@@ -1288,6 +1296,10 @@ Authorization と読み取り専用ヘッダーは上の欄から自動生成さ
     <message>
         <source>Being changed by “{title}”</source>
         <translation>「{title}」が変更中</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>ウインドウの下に、進行中の作業が使えるモデルとその順番（1、2、3 …）、いま使っているモデル、送っている思考の強さを表示します。モデルが使用量切れや失敗で次のモデルに替わると、バーでお知らせします。クリックでこの会話のモデルを設定できます。オフにすると、🧠 Models ボタンが ♻️ View の上に戻ります。</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ Broccoli はこのプロファイルで別の Chrome ウィンドウを起動し
         <translation>入力欄の右にあるマイクをクリックして話し、もう一度クリックすると止まります。話した内容はこの Mac 上で文字になり、一度に聞き取れる言語は 1 つです。「自動」は 設定 → Languages の先頭の言語で聞き取ります。</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>クリックでこの会話のモデルを設定</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>クリック：オン / オフ · 右クリック：設定</translation>
     </message>
@@ -2200,6 +2216,10 @@ Broccoli はこのプロファイルで別の Chrome ウィンドウを起動し
         <translation>Computer Use 経験ルール</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>Computer Use のルール</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>概念</translation>
     </message>
@@ -2274,6 +2294,10 @@ Broccoli はこのプロファイルで別の Chrome ウィンドウを起動し
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>会話を {device} に移動しました。今後はそちらで保存・実行されます。</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>会話の要約、以前の長いメッセージの短縮、毎日の記憶、Wiki、毎週の整理、あなたの編集からの学習、オンライン記憶。</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ Endpoint URL is empty.</source>
         <translation>表示履歴の最大文字数</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>前回とほぼ同じ画面は送らない</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>書類</translation>
     </message>
@@ -3096,6 +3124,10 @@ Endpoint URL is empty.</source>
         <translation>エディタ</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>エディタとスクリーンショット</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>AI の編集は適用されませんでした</translation>
     </message>
@@ -3228,6 +3260,10 @@ Endpoint URL is empty.</source>
         <translation>何かを変える操作はすべて、あなたのクリックを待ちます。</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>毎日見ない時間：</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>サインイン済みのモデルはすべてプロファイルになっています。</translation>
     </message>
@@ -3304,6 +3340,10 @@ Endpoint URL is empty.</source>
         <translation>外部回答の整形が完了</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>外部の回答</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>外部コンテキストと MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Extra headers</source>
         <translation>追加ヘッダー</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>最高</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ Endpoint URL is empty.</source>
         <translation>MCP ツールの結果から回答を仕上げ中</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>最初のプロファイルが完了後</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>最初の質問：{text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>グループ「{name}」のいつものステップに従っています。ここで変えると、この会話自身のものになります。</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>Broccoli 自身の入力欄で使います。クリック（またはショートカット）で聞き取りを終えると、そのまま送信します。何も聞き取れなかったとき、エラーが起きたとき、話している間に入力欄の文字を変えたとき、別の会話やページに移ったときは送信せず、文字は入力欄に残ります。オフのとき：話した内容は入力欄に残ります。話している途中で送信を押した場合も、最後の言葉が出そろってから送信します。</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ Endpoint URL is empty.</source>
         <translation>並列のブラウザステップごとに別の Chrome を起動</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>いま進行中の作業に渡すことにする</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>新しい会話に短い名前を付ける（あなた自身の言葉だけ）</translation>
     </message>
@@ -3976,6 +4024,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Horizontal Paging</source>
         <translation>横方向のページめくり</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>時</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ Endpoint URL is empty.</source>
         <translation>マスタースイッチ：このデバイスを共有 iCloud フォルダに登録し、他のデバイスの Broccoli とタスク・イベント・ファイルをやり取りします。以下の機能はすべてこれが必要です。（M3 · BROCCOLI_M3_TRANSPORT）</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>最大</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>JSON レコードの最大数</translation>
     </message>
@@ -4776,6 +4832,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Memory</source>
         <translation>メモリ</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>記憶と要約</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ Endpoint URL is empty.</source>
         <translation>移動できません：{blockers}。</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>最小</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>カードをしまう</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>コンテキストに含めるために記録が満たすべき最小コサイン類似度（0–1）。0 = しきい値なし（順位どおり上位を使用）。高いほど厳格：件数は減りますがより関連性の高い記録になります。</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>分</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>1 回の回答でのモデル呼び出し回数（超えたら役割は見守るだけ）</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>モデル既定</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Model: {model} (user override)</source>
         <translation>モデル：{model}（ユーザー指定）</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>モデル：{name} — 設定 › モデル › 付随タスクのモデル › 画面認識 で選びます。</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ Endpoint URL is empty.</source>
         <translation>役割が推薦</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>名前と次の質問</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>会話に出てきた名前・人物・概念と、それが登場した会話。</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>会話の名前付けと、回答後に提案する次の質問。</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ Endpoint URL is empty.</source>
         <translation>ほかの方法でコーヒーをおごる~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>最短でも 2 回分の間隔です。変わっていない画面も見直したものとして扱います。</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>新規</translation>
     </message>
@@ -5142,12 +5230,12 @@ Endpoint URL is empty.</source>
         <translation>新しいエージェント会話として保存</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>新しい Claude Code</translation>
+        <source>New Antigravity</source>
+        <translation>新しい Antigravity</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>新しい Claude TUI</translation>
+        <source>New Claude Code</source>
+        <translation>新しい Claude Code</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ Endpoint URL is empty.</source>
         <translation>この Mac で動かせるモデルは見つかりませんでした。</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>マウスもキーボードもこの時間使われていない状態。戻るとすぐにまた見始めます。</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>オンラインメモリのソースが選択されていません。</translation>
     </message>
@@ -5602,6 +5694,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Not available on this Mac</source>
         <translation>この Mac では使えません</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>削除されませんでした</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Goal: {goal}</source>
         <translation>プロファイルのソース: なし</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>プロファイル待機モード</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>プロファイル: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Goal: {goal}</source>
     <message>
         <source>Queued</source>
         <translation>待機中</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>新しいリクエストをキューに追加しました。この回答の完了後に実行されます。</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Reason: {reason}</source>
         <translation>レポート</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>レポートと形式</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>レポートはデフォルトのモデルで、その日の質問と回答から作成され、エージェントページの歓迎メッセージの下に表示されます。</translation>
     </message>
@@ -7720,6 +7812,10 @@ Query: {query}</source>
         <translation>スキル「{name}」を 設定 › Skills に保存しますか？</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>ファイルに保存…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>永続メモリに保存</translation>
     </message>
@@ -7810,6 +7906,10 @@ Query: {query}</source>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>定期タスクの実行後</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>画面認識</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Query: {query}</source>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>番号を送って選ぶか、答えを入力して送信してください。</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>話し終えたらすぐ送信</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Query: {query}</source>
         <translation>メインウィンドウ表示中も最小化ボタンを表示</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>ウインドウの下にモデルバーを表示</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>ウェブページの質問欄を表示</translation>
     </message>
@@ -8322,6 +8430,10 @@ Query: {query}</source>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>メインウインドウを開いている間、丸ボタンを表示／非表示にします。</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>付随タスクのモデル</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Goal: {goal}</source>
         <translation>停止</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>停止して送信</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>ダウンロードを中止</translation>
     </message>
@@ -8648,6 +8764,14 @@ Goal: {goal}</source>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>この録音を今すぐ止めて破棄します：入力もコピーも保存もしません</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>使っていない時間がこれを超えたら停止：</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>画面のロック中・スリープ中は停止</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Goal: {goal}</source>
         <translation>オフにした相手からはこの Mac がオフラインに見え、送られたものはオンに戻すまで iCloud で待ちます。</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>この実行での切り替え：</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>現在のウェブ会話を API に同期</translation>
     </message>
@@ -8910,6 +9038,10 @@ Goal: {goal}</source>
     <message>
         <source>Task reasoning</source>
         <translation>タスク推論</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>タスクのレポート、タスクの形式で書き直す回答、Task Capsule。</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Goal: {goal}</source>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>@{alias} タブで今開いているのは：</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>エディタの AI（バグ探し、図、説明、修正）、スクリーンショットの深掘り、メモへの書き出し。</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Goal: {goal}</source>
         <translation>リーダーが決定</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>バックグラウンドでの画面の確認（設定 › 一般 › バックグラウンドビジョン）。</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>メインウィンドウの端にある帯から、履歴・リンク・設定などを開けます。オンにすると、帯にポインタを置いたときに帯がガラスで表示され、何が開くかを小さなラベルで示します。</translation>
     </message>
@@ -9380,8 +9520,16 @@ Goal: {goal}</source>
         <translation>モデルが空の回答を返しました。</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>すべてのコマンドを審査するモデルは 設定 › モデル › 付随タスクのモデル › 審査モデル で選びます。</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>この役割にモデルを選んでいない会話では、すべてこのモデルを使います。</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>Broccoli がついでに行う処理に使うモデル。未選択＝既定のチャットのモデル（回答するモデル）。</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 元の会話はアーカイブされるだけで、削除されません。設定 › 一般 ›「アーカイブと履歴の完全削除」から復元できます。</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>思考：{level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ With headphones this does not happen.</source>
         <translation>自動整理で原文のまま残す期間:</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>Web ページから取得した回答の整理（@ ChatGPT、Gemini など）：ページの余計な文字を除き、レイアウトを整え、内容は変えない。</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>聞き取った文字の整理と、話している間の翻訳。</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>話した内容を整えてから送信します… クリックするとそのまま送信します。</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>話した内容を整えています…</translation>
     </message>
@@ -10036,6 +10200,10 @@ With headphones this does not happen.</source>
         <translation>%d ページを翻訳中…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>選択したテキスト、スクリーンショット、PDF ページの翻訳。</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>翻訳中…</translation>
     </message>
@@ -10102,6 +10270,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>このファイルの音声を文字にして、ひとつの会話として保存します。</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>Computer Use の各経験ルール（設定 › 一般 › Computer Use 経験ルール）を、従う手順に変換する。</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ With headphones this does not happen.</source>
         <translation>ビジョン</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>音声</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>音声入力</translation>
     </message>
@@ -10500,8 +10676,16 @@ With headphones this does not happen.</source>
         <translation>投票中</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>別の会話を待つ時間</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>要約の更新を待つ時間</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>別の会話の結果を待っています</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>ターミナルターゲットの出力を待機中...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>「{title}」の結果待ち：この回答に必要です</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ With headphones this does not happen.</source>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>監視中のファイルが変わると、モデルが変更内容（説明があればそれも）を読んでタスクに分けます。各タスクはこのグループの会話の一つです。同じファイルを変更する場合や、ほかのタスクの結果が必要な場合を除き、同時に進みます（その場合は互いに待ちます）。タスク自身が書き込んだ内容は新しい変更として扱いません。タスクの実行中にあなたが加えた変更は、それらが終わってから処理します。自動承認がオフなら、タスクは承認のところで止まって待ちます。</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>別の会話がいま記録・変更している内容が回答に必要なときは、その会話が終わるのを待って結果を取り入れます。この時間を過ぎたら、そのとき分かっている内容で先へ進み、残りはまだ記録中であることを伝えます。</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ With headphones this does not happen.</source>
         <translation>直近の回答のもの（まだ残していません）</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>使用中</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>{folder} で</translation>
     </message>
@@ -11486,6 +11682,10 @@ With headphones this does not happen.</source>
     <message>
         <source>its saved move state is damaged</source>
         <translation>保存された移動状態が壊れています</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>直前に失敗：1 分間は最後に試す</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ With headphones this does not happen.</source>
     <message>
         <source>not applied</source>
         <translation>未適用</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>使用不可</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ With headphones this does not happen.</source>
         <translation>タイムコメント</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>〜</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>取得できません</translation>
     </message>
@@ -11966,6 +12174,18 @@ With headphones this does not happen.</source>
     <message>
         <source>untitled</source>
         <translation>無題</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>最初に使用</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>使用量切れ</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>この実行で使用量切れ</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ With headphones this does not happen.</source>
         <translation>{label}（{role}、{width}×{height}、位置 ({x}, {y})）</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label}：次の質問はこの順にモデルを使います</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height}（位置 ({x}, {y})）— {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} messages detected</source>
         <translation>{n} 件のメッセージを検出</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n} 分</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ With headphones this does not happen.</source>
         <translation>「{a}」が {files} を解放</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>「{a}」が「{b}」の結果を受け取りました（{s} 秒待ち）</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>「{a}」が「{b}」の次に {file} を待っています</translation>
     </message>
@@ -12480,8 +12712,16 @@ With headphones this does not happen.</source>
         <translation>「{a}」が {s} 秒待ってから開始</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>「{a}」が「{b}」の結果を待っています</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>「{a}」が「{b}」を待っています（{files}）</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>「{a}」は {s} 秒待って先へ進みました：「{b}」はまだ終わっていません</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ With headphones this does not happen.</source>
         <translation>↳ 詳細</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · この回答のあとで聞きます</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ 回答中「{question}」· {detail} · クリックで戻る</translation>
     </message>
@@ -12784,10 +13028,6 @@ With headphones this does not happen.</source>
         <translation>✗ {account}：{reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ 追加指示</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 アップデートを確認</translation>
     </message>
@@ -12828,6 +13068,10 @@ With headphones this does not happen.</source>
         <translation>💬 回答</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · 判断中：いま進行中の作業へのものか、終わってから聞く質問か…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 共有の結果表 · %d 項目取得 · %d 項目で値が相違 · %d 項目未取得</translation>
     </message>
@@ -12844,8 +13088,12 @@ With headphones this does not happen.</source>
         <translation>📝 追加したメモを実行中のステップに届けました：{notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 予約</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · 進行中の作業に渡しました</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · 進行中の作業が読みました</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ With headphones this does not happen.</source>
         <translation>🔺 共有</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 保存</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ ログイン時に起動</translation>
     </message>
@@ -12882,10 +13126,6 @@ With headphones this does not happen.</source>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 モデル</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 予約</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

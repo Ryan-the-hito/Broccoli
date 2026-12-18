@@ -1039,6 +1039,7 @@ class DictationIntoEdit(QObject):
         self._first_write = True
         self._over = False
         self._touched = False           # the user edited inside the dictated text
+        self._box_changed = False       # … or anywhere in the box (forget_box_changes starts it anew)
         session.partial.connect(lambda text: self._write(text, final=False))
         session.final.connect(lambda text: self._write(text, final=True))
         if getattr(session, 'rewritten', None) is not None:
@@ -1077,6 +1078,7 @@ class DictationIntoEdit(QObject):
             return True
         if not current and self._last_doc and self._wrote_any:
             return False                                   # emptied: the prompt was sent
+        self._box_changed = True
         at, old_end, new_end = _edit_between(self._last_doc, current)
         delta = new_end - old_end
         if old_end <= self._origin:                        # changed before this dictation
@@ -1250,6 +1252,23 @@ class DictationIntoEdit(QObject):
         self._last_doc = current
         return _u16(current)[self._origin * 2:self._end * 2].decode('utf-16-le', 'replace')
 
+    def forget_box_changes(self):
+        """What was changed in the box up to now does not count any more (Send was pressed: it is meant)."""
+        current = self._editor_for().toPlainText()
+        if self._reconcile(current):
+            self._last_doc = current
+        self._box_changed = False
+
+    def box_now(self) -> tuple:
+        """(the box's whole text, what this dictation put there still stands in it, the user changed the
+        box while it went on) — what decides whether it may be sent (VoiceInputController)."""
+        current = self._editor_for().toPlainText()
+        if not self._reconcile(current):
+            return '', False, True
+        self._last_doc = current
+        heard = _u16(current)[self._origin * 2:self._end * 2].decode('utf-16-le', 'replace')
+        return current, bool(self._wrote_any and heard.strip()), self._box_changed
+
     def mark_all(self, on: bool):
         """Draw the whole dictation grey (it may still change: it is being tidied) / stop."""
         self._marking_all = bool(on)
@@ -1288,10 +1307,25 @@ class VoiceInputController(QObject):
     level = pyqtSignal(float)
     tone = pyqtSignal(float)            # how high the voice is, 0–1 (not every kind of session tells)
     asset = pyqtSignal(str, float)      # the language's model: ('downloading', 0–1) / ('ready', 1.0)
+    send_now = pyqtSignal()             # the words are complete (and tidied) and are to be sent
 
     def __init__(self, helper_path_for, locale_for, editor_for, device_for=None, dark_for=None,
-                 refresh_highlight=None, tidy_for=None, session_for=None, shadows_for=None, parent=None):
+                 refresh_highlight=None, tidy_for=None, session_for=None, shadows_for=None,
+                 auto_send_for=None, place_for=None, parent=None):
         super().__init__(parent)
+        # Sent when the speaking is over (2026-12-15, Ryan: "想让语音输入之后立即进入工作流，不是还需要再点一个发送";
+        # style book 5.1.14). Two ways, both end in send_now once the last words are final and the tidy-up
+        # (a setting of its own, neither touches the other) is through:
+        #   auto_send_for() → True: the user's own stop (the mark, the shortcut) also sends;
+        #   send_when_done(): Send was pressed while it listens — that ends the listening and sends.
+        # place_for() → where the words would be sent to (the conversation, the page): when it is another one
+        # by then, nothing is sent. Nothing is sent either after an error, when nothing was heard, or when
+        # the user changed the box meanwhile: the words stay in the box.
+        self._auto_send_for = auto_send_for
+        self._place_for = place_for
+        self._place = None
+        self._send_auto = False         # this listening was ended by the user and the setting is on
+        self._send_asked = False        # Send was pressed during this listening
         # shadows_for() → more (hidden) boxes that get the same words, written the same way, but never
         # the user's edits: the circle's card keeps "the words as the recognizer gave them" (what a
         # correction is learned against) and "the words as they were before this edit" (Esc) in them
@@ -1338,13 +1372,74 @@ class VoiceInputController(QObject):
         if self._state == 'idle':
             self.start()
         elif self._state in ('starting', 'listening'):
+            self._send_auto = self.sends_itself()
             self.stop()
         elif self._state == 'tidying':
             self.cancel()               # keep the words as they were heard
 
+    def sends_itself(self) -> bool:
+        """The setting "send as soon as I finish speaking" holds for this box and is on."""
+        try:
+            return bool(self._auto_send_for is not None and self._auto_send_for())
+        except Exception:
+            return False
+
+    def sends_after(self) -> bool:
+        """What is being finished now is sent when it is complete."""
+        return self._send_auto or self._send_asked
+
+    def send_when_done(self) -> bool:
+        """Send was pressed. True = a listening (or its tidy-up) is going on: it is finished first and
+        sent then (send_now), the caller sends nothing. False = nothing is going on here: send as ever.
+        Pressed again while it is tidied: sent at once, as it was heard."""
+        if self._state == 'idle' or self._writer is None:
+            return False
+        again = self.sends_after()
+        self._send_asked = True
+        try:
+            self._writer.forget_box_changes()
+        except RuntimeError:
+            pass
+        if self._state in ('starting', 'listening'):
+            self.stop()
+        elif self._state == 'tidying':
+            if again:
+                self.cancel()
+            else:
+                self.state_changed.emit(self._state)    # (the mark says what a click does now)
+        return True
+
+    def _place_now(self):
+        try:
+            return self._place_for() if self._place_for is not None else None
+        except Exception:
+            return None
+
+    def _to_be_sent(self, writer, failed: bool) -> bool:
+        """Asked once at the very end of a listening, before its writer goes."""
+        asked, auto = self._send_asked, self._send_auto
+        self._send_asked = self._send_auto = False
+        if not (asked or auto) or writer is None or failed:
+            return False
+        try:
+            text, heard, changed = writer.box_now()
+        except RuntimeError:                # the box is gone
+            return False
+        if not text.strip() or changed or (not asked and not heard):
+            return False
+        return self._place_now() == self._place
+
+    def _tell_send(self):
+        try:
+            self.send_now.emit()
+        except RuntimeError:
+            pass
+
     def start(self):
         if self._state != 'idle':
             return
+        self._send_auto = self._send_asked = False
+        self._place = self._place_now()
         session = None
         if self._session_for is not None:
             try:
@@ -1407,6 +1502,7 @@ class VoiceInputController(QObject):
                 tidy = None
             raw = writer.dictated_text() if tidy is not None else ''
         if tidy is None or not raw.strip():
+            send = self._to_be_sent(writer, bool(session._failed) or self._cancelled)
             self._watch.stop()
             self._writer = None
             for shadow in self._shadow_writers:
@@ -1416,6 +1512,8 @@ class VoiceInputController(QObject):
                     pass
             self._shadow_writers = []
             self._set_state('idle')
+            if send:
+                QTimer.singleShot(0, self._tell_send)   # (after everyone who heard that it is over)
             return
         self._tidy_raw = raw
         writer.mark_all(True)
@@ -1534,6 +1632,7 @@ class VoiceInputController(QObject):
                 pass
         self._shadow_writers = []
         writer, self._writer = self._writer, None
+        send = self._to_be_sent(writer, False)
         if writer is not None:
             try:
                 writer.mark_all(False)
@@ -1542,3 +1641,5 @@ class VoiceInputController(QObject):
             writer.deleteLater()
         self._set_state('idle')
         self.tidied.emit(bool(replaced))
+        if send:
+            QTimer.singleShot(0, self._tell_send)

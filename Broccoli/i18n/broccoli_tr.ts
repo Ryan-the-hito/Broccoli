@@ -572,6 +572,10 @@ Bu web sayfasında açık olan yapay zekâ modelini kullanmaz.</translation>
         <translation>Web ekle</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>Ekrandakini bir soruya yalnızca şu süre içinde görüldüyse ekle:</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>“{title}” sohbetinden eklendi (Broccoli’nin koordinatörü aktardı): {note}</translation>
     </message>
@@ -722,10 +726,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Tamamı: {path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>Tüm profiller bitince</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>Sohbette MCP araçlarına izin ver (salt okunur olmayan çağrılarda sor)</translation>
     </message>
@@ -816,6 +816,14 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>Koordinatör üzerinden başka bir görev yanıtlanıyor</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>Antigravity sohbeti</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>Antigravity bu sohbeti silmedi: başka bir pencerede açık. Orada kapatıp yeniden deneyin.</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>Başlamak için bir soru sorun, metin yapıştırın veya bir dosya bırakın.</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>Bunun yerine bu yanıttan sonra sor</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
         <translation>Arka planda görme</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>Arka planda görme profilleri</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>Arka planda görme istemi</translation>
     </message>
@@ -1288,6 +1296,10 @@ Authorization ve salt okunur başlıklar yukarıdaki alanlardan üretilir.</tran
     <message>
         <source>Being changed by “{title}”</source>
         <translation>“{title}” tarafından değiştiriliyor</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>Pencerenin altında: süren işin kullanabileceği modeller sırasıyla (1, 2, 3 …), şu an kullanılan ve ona gönderilen düşünme gücü. Bir model tükenir ya da başarısız olur ve sıradaki devralırsa çubuk bunu söyler. Sohbetin modellerini seçmek için tıklayın. Kapalı: 🧠 Models düğmesi yeniden ♻️ View üzerinde.</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ Broccoli bu profille ayrı bir Chrome penceresi başlatacak. Orada bir kez giri�
         <translation>Bir giriş kutusunun sağındaki mikrofona tıklayıp konuşun; durdurmak için yeniden tıklayın. Söyledikleriniz bu Mac’te, her seferinde tek bir dilde metne dönüştürülür. “Otomatik”, Ayarlar → Diller bölümündeki ilk dilde dinler.</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>Bu sohbetin modellerini seçmek için tıklayın.</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>Tıkla: aç / kapat · Sağ tıkla: ayarlar</translation>
     </message>
@@ -2200,6 +2216,10 @@ Broccoli bu profille ayrı bir Chrome penceresi başlatacak. Orada bir kez giri�
         <translation>Computer Use deneyim kuralları</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>Computer Use kuralları</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>Kavram</translation>
     </message>
@@ -2274,6 +2294,10 @@ Broccoli bu profille ayrı bir Chrome penceresi başlatacak. Orada bir kez giri�
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>Sohbet {device} aygıtına taşındı. Artık orada duruyor ve orada çalışıyor.</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>Sohbet özetleri, uzun eski mesajları kısaltma, günlük bellek, Wiki, haftalık düzenleme, düzenlemelerinden öğrenme, çevrim içi bellek.</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Geçmişte en çok karakter</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>Bir öncekiyle neredeyse aynı görüntüyü gönderme</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Belge</translation>
     </message>
@@ -3096,6 +3124,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Düzenleyici</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>Düzenleyici ve ekran görüntüleri</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>Düzenleyici değişikliği uygulanmadı</translation>
     </message>
@@ -3228,6 +3260,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Bir şeyi değiştiren her eylem tıklamanızı bekler.</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>Her gün şu saatler arasında bakma:</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>Giriş yaptığınız hesapların tüm modelleri zaten birer profil.</translation>
     </message>
@@ -3304,6 +3340,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Dış yanıtın biçimlendirmesi tamamlandı</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>Harici yanıtlar</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>Dış bağlam ve MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Extra headers</source>
         <translation>Ek başlıklar</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>Çok yüksek</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ Uç nokta URL’si boş.</translation>
         <translation>Yanıt, MCP araç sonuçlarından tamamlanıyor</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>İlk profil bitince</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>İlk soru: {text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>“{name}” grubunun olağan adımlarına uyar. Burada yapılan bir değişiklik onları bu sohbetin kendi adımları yapar.</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>Broccoli’nin kendi giriş kutuları için: dinlemeyi bitiren tıklama (veya kısayol) aynı zamanda gönderir. Hiçbir şey duyulmadıysa, bir hata olduysa, konuşurken metni değiştirdiyseniz ya da başka bir sohbete veya sayfaya geçtiyseniz gönderilmez. Kapalı: metin kutuda bekler; konuşurken Gönder’e basarsanız önce son sözcükler tamamlanır.</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Her paralel tarayıcı adımına kendi Chrome’unu ver</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>Bunun yerine şimdi süren işe ver</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>Yeni sohbetlere kısa adlar ver (yalnızca kendi sözlerinle)</translation>
     </message>
@@ -3976,6 +4024,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Horizontal Paging</source>
         <translation>Yatay sayfalama</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>Saat</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Ana anahtar: bu aygıtı paylaşılan iCloud klasörüne kaydeder ve diğer Broccoli’lerinizle görev, olay ve dosya alışverişi yapar. Aşağıdaki her şey bunu gerektirir. (M3 · BROCCOLI_M3_TRANSPORT)</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>Maks.</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>En çok JSON kaydı</translation>
     </message>
@@ -4776,6 +4832,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Memory</source>
         <translation>Bellek</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>Bellek ve özetler</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ Uç nokta URL’si boş.</translation>
         <translation>Taşımayı engelleyen: {blockers}.</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>En az</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>Kartları küçült</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>Bir kaydın bağlam olarak eklenmesi için ulaşması gereken en düşük kosinüs benzerliği (0–1). 0 = eşik yok (en iyi eşleşmeler sıralandığı gibi kullanılır). Yüksek değer = daha sıkı: daha az ama daha ilgili kayıt.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Dakika</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>Bir yanıt için model çağrısı sayısı (sonra roller yalnızca izler)</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>Model varsayılanı</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ Uç nokta URL’si boş.</translation>
     <message>
         <source>Model: {model} (user override)</source>
         <translation>Model: {model} (kullanıcı belirledi)</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>Model: {name} — Ayarlar › Modeller › Yan iş modelleri › Ekranı görme bölümünde seçilir.</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ Uç nokta URL’si boş.</translation>
         <translation>Rollerin seçtiği</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>Adlar ve sonraki soru</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>Sohbetlerinizdeki adlar, kişiler ve fikirler ile bunların nerede geçtiği.</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>Sohbetlere ad verme ve yanıttan sonra önerilen sonraki soru.</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ Uç nokta URL’si boş.</translation>
         <translation>İkisi de yok mu? Bana kahve ısmarlayın~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>Asla iki bakıştan az değil. Değişmeyen ekran yeniden görülmüş sayılır.</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Yeni</translation>
     </message>
@@ -5142,12 +5230,12 @@ Uç nokta URL’si boş.</translation>
         <translation>Yeni API geçmişi</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>Yeni Claude Code</translation>
+        <source>New Antigravity</source>
+        <translation>Yeni Antigravity</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>Yeni Claude TUI</translation>
+        <source>New Claude Code</source>
+        <translation>Yeni Claude Code</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ Uç nokta URL’si boş.</translation>
         <translation>Burada çalışabilen eşleşen bir model yok.</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>O kadar süre fare hareketi ve yazma yok. Döner dönmez yeniden bakar.</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>Çevrimiçi bellek kaynağı seçilmedi.</translation>
     </message>
@@ -5602,6 +5694,10 @@ Web araması biçimi: Bearer anahtarıyla POST {endpoint}/api/web_search (örn. 
     <message>
         <source>Not available on this Mac</source>
         <translation>Bu Mac’te kullanılamıyor</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>Silinmedi</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Amaç: {goal}</translation>
         <translation>Profil kaynakları: yok</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>Profil bekleme modu</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>Profil: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Amaç: {goal}</translation>
     <message>
         <source>Queued</source>
         <translation>Kuyrukta</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>Yeni bir istek kuyruğa alındı; bu yanıt bitince çalışacak.</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Neden: {reason}</translation>
         <translation>Raporlar</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>Raporlar ve biçimler</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>Raporlar, o günün soru ve yanıtlarından varsayılan modelle yazılır. Ajan sayfasındaki karşılama metninin altında görünür.</translation>
     </message>
@@ -7720,6 +7812,10 @@ Sorgu: {query}</translation>
         <translation>“{name}” becerisi Ayarlar › Beceriler bölümüne kaydedilsin mi?</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>Dosyaya kaydet…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>Kalıcı belleğe kaydet</translation>
     </message>
@@ -7810,6 +7906,10 @@ Sorgu: {query}</translation>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>Zamanlanmış görevler, her çalıştırmadan sonra</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>Ekranı görme</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Sorgu: {query}</translation>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>Seçmek için bir sayı gönderin veya yanıtınızı yazın.</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>Konuşmam biter bitmez gönder</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Sorgu: {query}</translation>
         <translation>Ana pencere açıkken daraltılmış düğmeyi göster</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>Pencerenin altında model çubuğunu göster</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>Web giriş kutusunu göster</translation>
     </message>
@@ -8322,6 +8430,10 @@ Sorgu: {query}</translation>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>Ana pencere açıkken yuvarlak düğmeyi gösterir veya gizler.</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>Yan iş modelleri</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Amaç: {goal}</translation>
         <translation>Durdur</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>Durdur ve gönder</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>İndirmeyi durdur</translation>
     </message>
@@ -8648,6 +8764,14 @@ Amaç: {goal}</translation>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>Bu kaydı şimdi durdur ve at: hiçbir şey yazılmaz, kopyalanmaz veya saklanmaz</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>Kullanılmadığında durdur:</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>Ekran kilitliyken veya uykudayken durdur</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Amaç: {goal}</translation>
         <translation>Kapalıyken bu Mac o gönderene çevrimdışı görünür ve gönderdikleri, siz yeniden açana kadar iCloud’da bekler.</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>Bu çalıştırmadaki geçişler:</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>Geçerli web sohbetini API’ye eşzamanla</translation>
     </message>
@@ -8910,6 +9038,10 @@ Amaç: {goal}</translation>
     <message>
         <source>Task reasoning</source>
         <translation>Görev akıl yürütmesi</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>Görev raporları, görevinin biçiminde yeniden yazılan yanıt, Task Capsules.</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Amaç: {goal}</translation>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>@{alias} sekmesi şimdi şunu gösteriyor:</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>Düzenleyicideki yapay zekâ (hata bulma, diyagramlar, açıklama, düzeltme), ekran görüntüsünü derinlemesine inceleme, Apple Notlar'a aktarma.</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Amaç: {goal}</translation>
         <translation>Lider karar verdi</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>Arka planda ekrana bakma (Ayarlar › Genel › Arka planda görme).</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>Ana pencere; Geçmiş, Bağlantılar, Ayarlar ve daha fazlasını kenarlarındaki şeritlerden açar. Bu açıkken imleci bir şeridin üzerinde beklettiğinizde şerit cam görünümüyle ve ne açtığını belirten küçük bir etiketle gösterilir.</translation>
     </message>
@@ -9380,8 +9520,16 @@ Amaç: {goal}</translation>
         <translation>Model boş bir yanıt döndürdü.</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>Her komutu inceleyen model Ayarlar › Modeller › Yan iş modelleri › İnceleme modeli bölümünde seçilir.</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>Bu rolün, kendisi için model seçmeyen her sohbette kullandığı model.</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>Broccoli'nin yan işlerde kullandığı modeller. Seçim yok = Varsayılan sohbet modeli, yanıt veren model.</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 Asılları silinmez, arşivlenir. Bunları Ayarlar › Genel › Arşiv ve geçmişi silme bölümünden geri yükleyebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>Düşünme: {level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Toparlarken aynen kalan süre</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>Bir web sayfasından alınan yanıtı toparlama (@ ChatGPT, Gemini ve benzerleri): sayfa kalabalığı çıkarılır, düzen düzeltilir, içerik değişmez.</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>Duyulanı düzenleme ve konuşurken çeviri.</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>Söyledikleriniz toparlanıp gönderilecek… Olduğu gibi göndermek için tıklayın.</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>Söyledikleriniz toparlanıyor…</translation>
     </message>
@@ -10036,6 +10200,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Sayfa %d çevriliyor…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>Seçili metni, bir ekran görüntüsünü veya bir PDF sayfasını çevirme.</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>Çevriliyor...</translation>
     </message>
@@ -10102,6 +10270,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>Bu dosyada söylenenleri ayrı bir sohbet olarak yazıya döker.</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>Computer Use'un her deneyim kuralını (Ayarlar › Genel › Computer Use deneyim kuralları) izlediği adımlara dönüştürme.</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Görme</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>Ses</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>Sesli giriş</translation>
     </message>
@@ -10500,8 +10676,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>Oylanıyor</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>Başka sohbeti bekleme</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>Özeti bekleme</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>Başka bir sohbetin sonucu bekleniyor</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>Terminal hedefinin çıktısı bekleniyor...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>“{title}” sonucu bekleniyor: bu yanıt için gerekli</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>İzlenen bir dosya değiştiğinde model değişikliği okur (yazdıysanız yönergeyle birlikte) ve görevlere böler: her görev bu grupta ayrı bir sohbettir. Aynı dosyaları değiştirmedikleri ve biri diğerinin sonucuna gerek duymadığı sürece aynı anda çalışırlar — aksi hâlde birbirlerini beklerler. Görevlerin yazdıkları yeni bir değişiklik sayılmaz; onlar çalışırken yaptığınız bir değişiklik, bittiklerinde ele alınır. Otomatik onay açık değilse görevler onaylarda durur.</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>Bir yanıt, başka bir sohbetin o anda kaydettiği veya değiştirdiği bir şeye ihtiyaç duyduğunda o sohbetin bitmesini bekler ve sonucunu kullanır. Bu süre dolunca o ana kadar bilinenlerle devam eder ve kalanın hâlâ kaydedildiğini belirtir.</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>son yanıtta, henüz saklanmadı</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>şu an kullanılıyor</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>{folder} içinde</translation>
     </message>
@@ -11486,6 +11682,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>its saved move state is damaged</source>
         <translation>kayıtlı taşıma durumu hasarlı</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>az önce başarısız: bir dakika boyunca en son denenir</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>not applied</source>
         <translation>uygulanmadı</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>kullanılamıyor</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>zamanlı yorum</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>–</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>kullanılamıyor</translation>
     </message>
@@ -11966,6 +12174,18 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>untitled</source>
         <translation>adsız</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>önce kullanılır</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>tükendi</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>bu çalıştırmada tükendi</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>{label} ({role}, {width}×{height}, konum ({x}, {y}))</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label} — sonraki soru bu modelleri bu sırayla kullanır</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height}, konum ({x}, {y}) — {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>{n} messages detected</source>
         <translation>{n} ileti algılandı</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n} dk</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>“{a}” şunları geri verdi: {files}</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>“{a}”, “{b}” sonucunu aldı ({s} sn bekledi)</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>“{a}”, {file} için “{b}” görevinden sonra sırada</translation>
     </message>
@@ -12480,8 +12712,16 @@ Kulaklıkla bu olmaz.</translation>
         <translation>“{a}” {s} sn bekledikten sonra başladı</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>“{a}”, “{b}” sonucunu bekliyor</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>“{a}”, “{b}” görevini bekliyor ({files})</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>“{a}” {s} sn bekledikten sonra devam etti: “{b}” henüz bitmedi</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>↳ ayrıntı</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · Bu yanıttan sonra sorulacak</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ “{question}” yanıtlanıyor · {detail} · geri dönmek için buraya tıklayın</translation>
     </message>
@@ -12784,10 +13028,6 @@ Kulaklıkla bu olmaz.</translation>
         <translation>✗ {account}: {reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ Not ekle</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 Güncellemeleri denetle</translation>
     </message>
@@ -12828,6 +13068,10 @@ Kulaklıkla bu olmaz.</translation>
         <translation>💬 Yanıtla</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · Karar veriliyor: süren iş için mi, yoksa sonrası için bir soru mu…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 Paylaşılan sonuç tabloları · %d bulundu · %d farklı · %d eksik</translation>
     </message>
@@ -12844,8 +13088,12 @@ Kulaklıkla bu olmaz.</translation>
         <translation>📝 Notunuz çalışan adıma ulaştı: {notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 Kuyruk</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · Süren işe verildi</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · Süren iş bunu okudu</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ Kulaklıkla bu olmaz.</translation>
         <translation>🔺 Paylaş</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 Kaydet</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ Girişte başlat</translation>
     </message>
@@ -12882,10 +13126,6 @@ Kulaklıkla bu olmaz.</translation>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 Modeller</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 Kuyruk</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

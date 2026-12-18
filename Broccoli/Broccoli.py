@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import functools
+import itertools
 import sys
 # Started by another AI app as its MCP server (shared/APP_MCP_SPEC.md, 2026-11-24): no window, only the bridge
 # that forwards to the tools of the family's apps on this Mac (Broccoli's own among them). Before anything
@@ -3607,7 +3608,7 @@ USER_GLOBAL_SETTING_KEYS = frozenset({
     'suggest_next_question',
     'external_context_enabled', 'external_context_use_embedding', 'external_context_max_chars',
     'external_context_sources', 'prefer_displayed_history_context', 'display_history_context_max_chars',
-    'history_wait_seconds',
+    'history_wait_seconds', 'task_wait_minutes',
 })
 
 # --- Per-@target strictness tiers (codex / claude-code) ---------------------
@@ -10347,6 +10348,21 @@ CODEX_SESSION_INDEX_PATH = os.path.join(str(Path.home()), '.codex', 'session_ind
 CODEX_SESSIONS_DIR = os.path.join(str(Path.home()), '.codex', 'sessions')
 CLAUDE_HISTORY_PATH = os.path.join(str(Path.home()), '.claude', 'history.jsonl')
 CLAUDE_PROJECTS_DIR = os.path.join(str(Path.home()), '.claude', 'projects')
+# Antigravity's command line `agy` (Google), on the Terminal page beside Codex and Claude Code since 2026-12-15 (Ryan:
+# "只做把 agy 加进 Terminal 页"). Its conversation list is a SQLite file it keeps itself (read here, never written);
+# each conversation's text is brain/<id>/.system_generated/logs/transcript.jsonl; deleting one goes through its own
+# `agy conversations clean`.
+ANTIGRAVITY_CLI_DIR = os.path.join(str(Path.home()), '.gemini', 'antigravity-cli')
+ANTIGRAVITY_SUMMARIES_DB = os.path.join(ANTIGRAVITY_CLI_DIR, 'conversation_summaries.db')
+ANTIGRAVITY_BRAIN_DIR = os.path.join(ANTIGRAVITY_CLI_DIR, 'brain')
+ANTIGRAVITY_EXTENSION_AGY = os.path.join(str(Path.home()), '.gemini', 'bin', 'agy')   # the copy its VS Code extension keeps
+# The Terminal page is always dark (style book 5.8); agy picks its text colors from its own setting, and set to "light"
+# its answers were dark grey on the dark page, unreadable. Given for the tab's session only: agy does not save it.
+ANTIGRAVITY_TAB_SETTINGS = '{"colorScheme":"dark"}'
+# The Terminal page's tabs that run an AI command line, the ones with a history list, and their names.
+AGENT_CLI_TAB_KINDS = ('codex', 'claude', 'claude_tui', 'antigravity')
+AGENT_CLI_HISTORY_KINDS = ('codex', 'claude', 'antigravity')
+AGENT_CLI_NAMES = {'codex': 'Codex', 'claude': 'Claude Code', 'claude_tui': 'Claude Code', 'antigravity': 'Antigravity'}
 AGENT_QUICK_ANNOTATIONS = [
     {'label': 'Error', 'color': '#FF3B30'},
     {'label': 'Correct', 'color': '#34C759'},
@@ -10376,7 +10392,7 @@ BACKGROUND_EMBEDDING_REQUEUE_SECONDS = 30
 BACKGROUND_EMBEDDING_TERMINAL_SCAN_LIMIT = 40
 _BACKGROUND_EMBEDDING_LOCAL = threading.local()
 AGENT_CONVERSATION_BADGES_PATH = os.path.join(BROCCOLI_USER_DATA_DIR, 'agent_conversation_badges.json')
-AGENT_AUTOMATION_PORT = 49153
+AGENT_AUTOMATION_PORT = 46153          # (until 2026-12-18: 49153 — LEGACY_AGENT_AUTOMATION_PORT, see BROWSER_BRIDGE_PORT)
 AGENT_AUTOMATION_INFO_PATH = os.path.join(BROCCOLI_APP_DATA_DIR, 'agent_automation_server.json')
 AGENT_REQUEST_DEBUG_ENABLED = False
 AGENT_LAST_REQUEST_DEBUG_PATH = os.path.join(BROCCOLI_APP_DATA_DIR, 'agent_last_request_debug.json')
@@ -10500,6 +10516,27 @@ DEFAULT_BACKGROUND_VISION_INTERVAL_SECONDS = 30
 DEFAULT_BACKGROUND_VISION_COMPLETION_DELAY_SECONDS = 5
 DEFAULT_BACKGROUND_VISION_TOAST_SECONDS = 12
 DEFAULT_BACKGROUND_VISION_MAX_WORKERS = 1
+# When the look at the screen rests (2026-12-17). Ryan: "定时，每天几点到几点那个时间段，它不去做这个屏幕视觉；或者……
+# 鼠标……(一直没动)超过多少时间之后，这个屏幕视觉就可以停止了。这样子的话可以节省很多很多的算力"; chosen with them:
+# it also rests while the screen is locked or asleep, a picture almost the same as the last one is not sent, and a
+# description older than a few minutes is not added to questions. Each is a setting (Settings › General ›
+# Background vision); it looks again by itself when the reason is gone (checked every few seconds).
+DEFAULT_BACKGROUND_VISION_QUIET_START = '23:00'
+DEFAULT_BACKGROUND_VISION_QUIET_END = '08:00'
+DEFAULT_BACKGROUND_VISION_IDLE_MINUTES = 5
+DEFAULT_BACKGROUND_VISION_FRESH_MINUTES = 5
+BACKGROUND_VISION_MINUTES_CHOICES = (1, 2, 5, 10, 15, 30, 60)
+BACKGROUND_VISION_PAUSE_CHECK_SECONDS = 3.0
+# "almost the same": both pictures made 160 × 100 grey; at most 0.3 % of those points differ by more than 12 of 255
+# (a clock, a blinking caret, a line typed somewhere pass; a page scrolled, another window, another app do not)
+BACKGROUND_VISION_SAME_SIZE = (160, 100)
+BACKGROUND_VISION_SAME_STEP = 12
+BACKGROUND_VISION_SAME_SHARE = 0.003
+# the settings of when it rests: saved the moment one is changed (not with Save)
+BACKGROUND_VISION_REST_KEYS = ('background_vision_quiet_enabled', 'background_vision_quiet_start',
+                               'background_vision_quiet_end', 'background_vision_idle_enabled',
+                               'background_vision_idle_minutes', 'background_vision_pause_locked',
+                               'background_vision_skip_same', 'background_vision_fresh_minutes')
 DEFAULT_BACKGROUND_VISION_MAX_HISTORY_MESSAGES = 8
 DEFAULT_BACKGROUND_VISION_MAX_RECORDS = 120
 DEFAULT_BACKGROUND_VISION_CONTEXT_MAX_CHARS = 6000
@@ -11748,11 +11785,6 @@ def normalize_background_vision_schedule_mode(value) -> str:
     return mode if mode in {'fixed_interval', 'after_completion'} else 'fixed_interval'
 
 
-def normalize_background_vision_wait_mode(value) -> str:
-    mode = str(value or '').strip()
-    return mode if mode in {'first_done', 'all_done'} else 'all_done'
-
-
 def normalize_background_vision_image_format(value) -> str:
     fmt = str(value or '').strip()
     return fmt if fmt in {'png', 'webp_lossless'} else 'png'
@@ -12271,12 +12303,10 @@ def default_background_vision_settings() -> dict:
     return {
         'background_vision_enabled': False,
         'background_vision_show_overlay': True,
-        'background_vision_profile_names': [],
         'background_vision_schedule_mode': 'fixed_interval',
         'background_vision_interval_sec': DEFAULT_BACKGROUND_VISION_INTERVAL_SECONDS,
         'background_vision_completion_delay_sec': DEFAULT_BACKGROUND_VISION_COMPLETION_DELAY_SECONDS,
         'background_vision_toast_sec': DEFAULT_BACKGROUND_VISION_TOAST_SECONDS,
-        'background_vision_multi_target_wait_mode': 'all_done',
         'background_vision_max_workers': DEFAULT_BACKGROUND_VISION_MAX_WORKERS,
         'background_vision_image_format': 'png',
         'background_vision_keep_history_context': False,
@@ -12285,6 +12315,14 @@ def default_background_vision_settings() -> dict:
         'background_vision_save_captures': False,
         'background_vision_capture_dir': BACKGROUND_VISION_CAPTURE_DIR,
         'background_vision_max_records': DEFAULT_BACKGROUND_VISION_MAX_RECORDS,
+        'background_vision_quiet_enabled': False,
+        'background_vision_quiet_start': DEFAULT_BACKGROUND_VISION_QUIET_START,
+        'background_vision_quiet_end': DEFAULT_BACKGROUND_VISION_QUIET_END,
+        'background_vision_idle_enabled': True,
+        'background_vision_idle_minutes': DEFAULT_BACKGROUND_VISION_IDLE_MINUTES,
+        'background_vision_pause_locked': True,
+        'background_vision_skip_same': True,
+        'background_vision_fresh_minutes': DEFAULT_BACKGROUND_VISION_FRESH_MINUTES,
     }
 
 
@@ -12295,9 +12333,6 @@ def normalize_background_vision_settings(raw: dict | None) -> dict:
     settings.update({
         'background_vision_enabled': bool(source.get('background_vision_enabled', defaults['background_vision_enabled'])),
         'background_vision_show_overlay': bool(source.get('background_vision_show_overlay', defaults['background_vision_show_overlay'])),
-        'background_vision_profile_names': normalize_background_vision_profile_names(
-            source.get('background_vision_profile_names', defaults['background_vision_profile_names'])
-        ),
         'background_vision_schedule_mode': normalize_background_vision_schedule_mode(
             source.get('background_vision_schedule_mode', defaults['background_vision_schedule_mode'])
         ),
@@ -12318,9 +12353,6 @@ def normalize_background_vision_settings(raw: dict | None) -> dict:
             DEFAULT_BACKGROUND_VISION_TOAST_SECONDS,
             1,
             300,
-        ),
-        'background_vision_multi_target_wait_mode': normalize_background_vision_wait_mode(
-            source.get('background_vision_multi_target_wait_mode', defaults['background_vision_multi_target_wait_mode'])
         ),
         'background_vision_max_workers': _coerce_int(
             source.get('background_vision_max_workers', defaults['background_vision_max_workers']),
@@ -12351,8 +12383,112 @@ def normalize_background_vision_settings(raw: dict | None) -> dict:
             10,
             1000,
         ),
+        'background_vision_quiet_enabled': bool(source.get('background_vision_quiet_enabled', False)),
+        'background_vision_quiet_start': normalize_hhmm(source.get('background_vision_quiet_start'),
+                                                        DEFAULT_BACKGROUND_VISION_QUIET_START),
+        'background_vision_quiet_end': normalize_hhmm(source.get('background_vision_quiet_end'),
+                                                      DEFAULT_BACKGROUND_VISION_QUIET_END),
+        'background_vision_idle_enabled': bool(source.get('background_vision_idle_enabled', True)),
+        'background_vision_idle_minutes': _coerce_int(source.get('background_vision_idle_minutes'),
+                                                      DEFAULT_BACKGROUND_VISION_IDLE_MINUTES, 1, 1440),
+        'background_vision_pause_locked': bool(source.get('background_vision_pause_locked', True)),
+        'background_vision_skip_same': bool(source.get('background_vision_skip_same', True)),
+        'background_vision_fresh_minutes': _coerce_int(source.get('background_vision_fresh_minutes'),
+                                                       DEFAULT_BACKGROUND_VISION_FRESH_MINUTES, 1, 1440),
     })
     return settings
+
+
+def normalize_hhmm(value, default: str) -> str:
+    """'7:5' → no; '07:05' / '7:05' → '07:05'; anything else → default."""
+    match = re.fullmatch(r'(\d{1,2}):(\d{2})', str(value or '').strip())
+    if match and int(match.group(1)) < 24 and int(match.group(2)) < 60:
+        return '%02d:%s' % (int(match.group(1)), match.group(2))
+    return default
+
+
+def _hhmm_minutes(text: str) -> int:
+    hours, minutes = str(text).split(':')
+    return int(hours) * 60 + int(minutes)
+
+
+def background_vision_in_quiet_hours(settings: dict, now=None) -> bool:
+    """Inside the daily time when it does not look (may run past midnight: 23:00 → 08:00). Start = end: never."""
+    if not settings.get('background_vision_quiet_enabled'):
+        return False
+    start = _hhmm_minutes(settings['background_vision_quiet_start'])
+    end = _hhmm_minutes(settings['background_vision_quiet_end'])
+    if start == end:
+        return False
+    now = now or datetime.datetime.now()
+    minute = now.hour * 60 + now.minute
+    return start <= minute < end if start < end else (minute >= start or minute < end)
+
+
+_SCREEN_LOCK_PROBE = None       # tests put a stand-in here (→ True / False)
+
+
+def screen_locked_or_asleep():
+    """The Mac's screen is locked or its display sleeps (a read-only system query); None when it cannot be known."""
+    probe = _SCREEN_LOCK_PROBE
+    if callable(probe):
+        try:
+            return bool(probe())
+        except Exception:
+            return None
+    if sys.platform != 'darwin':
+        return None
+    try:
+        import Quartz
+        info = Quartz.CGSessionCopyCurrentDictionary() or {}
+        if bool(info.get('CGSSessionScreenIsLocked', False)):
+            return True
+        return bool(Quartz.CGDisplayIsAsleep(Quartz.CGMainDisplayID()))
+    except Exception:
+        return None
+
+
+def background_vision_pause_reason(settings: dict, now=None) -> str:
+    """'' = look now; else why it rests now: 'quiet' (the daily time), 'locked' (the screen locked or asleep),
+    'idle' (no mouse or keyboard for the minutes set)."""
+    if background_vision_in_quiet_hours(settings, now):
+        return 'quiet'
+    if settings.get('background_vision_pause_locked', True) and screen_locked_or_asleep():
+        return 'locked'
+    if settings.get('background_vision_idle_enabled', True):
+        idle = autonomy_user_idle_seconds()
+        if idle is not None and idle >= int(settings.get('background_vision_idle_minutes', 5) or 5) * 60:
+            return 'idle'
+    return ''
+
+
+def screen_thumbnail(image) -> bytes:
+    """A whole-screen picture made small and grey, to tell whether the screen changed."""
+    from PIL import Image as _PILImage
+    return image.convert('L').resize(BACKGROUND_VISION_SAME_SIZE, _PILImage.BILINEAR).tobytes()
+
+
+def screens_almost_same(first: bytes, second: bytes) -> bool:
+    if not first or not second or len(first) != len(second):
+        return False
+    step = BACKGROUND_VISION_SAME_STEP
+    changed = sum(1 for a, b in zip(first, second) if abs(a - b) > step)
+    return changed <= len(first) * BACKGROUND_VISION_SAME_SHARE
+
+
+# the screen was looked at again and was still the one last described (no new picture sent): that description is
+# current up to then (time.time())
+_BACKGROUND_VISION_STILL_SEEN = {'at': 0.0}
+
+
+def background_vision_still_seen(at: float | None = None) -> None:
+    _BACKGROUND_VISION_STILL_SEEN['at'] = float(at or time.time())
+
+
+def background_vision_fresh_seconds(settings: dict) -> int:
+    """How old a description may be and still go with a question: the minutes set, never less than two looks."""
+    return max(int(settings.get('background_vision_fresh_minutes', DEFAULT_BACKGROUND_VISION_FRESH_MINUTES) or 1) * 60,
+               2 * int(settings.get('background_vision_interval_sec', DEFAULT_BACKGROUND_VISION_INTERVAL_SECONDS) or 1))
 
 
 def _compact_background_vision_text(text: str, limit: int = DEFAULT_BACKGROUND_VISION_CONTEXT_MAX_CHARS) -> str:
@@ -12472,7 +12608,7 @@ def append_activity_feed(kind: str, text: str, at: str = '', folder: str | None 
         return False
 
 
-def load_latest_background_vision_context() -> str:
+def load_latest_background_vision_context(now: float | None = None) -> str:
     payload = load_background_vision_records()
     records = payload.get('records', [])
     if not isinstance(records, list):
@@ -12495,6 +12631,15 @@ def load_latest_background_vision_context() -> str:
     if not context_text:
         return ''
     captured = str(chosen.get('completed_at') or chosen.get('created_at') or '').strip()
+    # not one from before a rest: only while it is fresh (described, or seen unchanged since, within the time set)
+    try:
+        described = datetime.datetime.fromisoformat(captured).timestamp() if captured else 0.0
+    except ValueError:
+        described = 0.0
+    seen = max(described, _BACKGROUND_VISION_STILL_SEEN['at'] if described else 0.0)
+    settings = normalize_background_vision_settings(load_settings_store().get('globals', {}))
+    if not seen or (now if now is not None else time.time()) - seen > background_vision_fresh_seconds(settings):
+        return ''
     header = 'Background vision context'
     if captured:
         header += f' ({captured})'
@@ -12810,7 +12955,17 @@ def auto_approve_backup_max_bytes() -> int:
 # explanation, which paths exist, how big they are — and adds one stricter-only rule: a command
 # that says sudo / su / doas / "with administrator privileges" always asks. The review applies
 # with "Approve every action automatically" on and off alike.
-APPROVAL_REVIEW_CANDIDATES_KEY = 'approval_review'   # Settings › Automatic approval › Review model (ranked)
+APPROVAL_REVIEW_CANDIDATES_KEY = 'approval_review'   # Settings › Models › Side-job models › Review model (ranked)
+# the rows of Settings › Models › Side-job models (SIDE_JOB_ROWS; 2026-12-17)
+SIDE_JOB_VOICE = 'side_voice'
+SIDE_JOB_VISION = 'side_vision'
+SIDE_JOB_NAMES = 'side_names'
+SIDE_JOB_TRANSLATE = 'side_translate'
+SIDE_JOB_MEMORY = 'side_memory'
+SIDE_JOB_REPORTS = 'side_reports'
+SIDE_JOB_EDITOR = 'side_editor'
+SIDE_JOB_EXTERNAL = 'side_external'     # 2026-12-17 (691): Ryan 「外部回答的清理、电脑操作经验规则的整理 這個放進設置吧」
+SIDE_JOB_CU_RULES = 'side_cu_rules'
 APPROVAL_REVIEW_TIMEOUT_SECONDS = 30
 APPROVAL_REVIEW_MAX_FILES = 2
 APPROVAL_REVIEW_FILE_CHARS = 20000
@@ -20973,6 +21128,9 @@ SELF_TOOL_SETTINGS = {
                                        'the person when it ends. Works once the person has entered the addresses '
                                        'and a sender account in Settings › General › Completion alerts.'),
     'usage_bar_enabled': ('bool', 'usage_bar', 'The usage bars.'),
+    'model_strip_enabled': ('bool', 'model_strip', 'The model bar below the main window: the models the work going '
+                                                   'on may use in order, the one in use now, and its thinking '
+                                                   'strength (off = the 🧠 Models button above ♻️ View instead).'),
     'tools_in_slash_menu': ('bool', '', 'Also list the tools in the "/" list of the prompt box (picked there, the '
                                         'paragraph after it is done with that tool).'),
     'external_context_enabled': ('bool', '', 'Use the external context sources at all.'),
@@ -20989,6 +21147,9 @@ SELF_TOOL_SETTINGS = {
     'report_language': ('text', '', 'The language reports are written in ("" = the main language).'),
     'report_to_notes': ('bool', '', 'Also put reports into Apple Notes.'),
     'voice_input_tidy': ('bool', '', 'Tidy dictated text before it is put in.'),
+    'voice_input_send': ('bool', '', 'Voice input in Broccoli\'s own prompt boxes: send as soon as the person ends '
+                                     'the listening (after the tidy-up, when that is on). Not the words the circle '
+                                     'types into other apps, not long recordings.'),
     'voice_sound_detector': ('bool', '', 'Voice input: detect speech.'),
     'voice_sound_gain': ('bool', '', 'Voice input: make quiet speech louder.'),
     'voice_sound_denoise': ('bool', '', 'Voice input: remove noise.'),
@@ -21024,6 +21185,10 @@ SELF_TOOL_SETTINGS = {
     'history_wait_seconds': (('int', 0, 600), '', 'Seconds a question waits for the conversation\'s summary to be '
                              'brought up to date; then it goes on with the summary as it was, and the update is '
                              'finished in the background (Settings › General, first page). 0 = no limit. Default 30.'),
+    # 2026-12-17 (TASK_WAIT_MINUTES_KEY): a conversation whose answer needs what another one is recording right now
+    'task_wait_minutes': (('int', 0, 1440), '', 'Minutes a conversation waits for another running conversation whose '
+                          'result its answer needs (a report while a meal is still being recorded); then it goes on '
+                          'with what is known so far (Settings › General, first page). 0 = no limit. Default 15.'),
     'step_card_lines': (('int', 3, 30), '', 'Lines of step text the process card in the conversation shows before it '
                                             'scrolls inside itself (Settings › Window & startup). Default 8.'),
 }
@@ -21141,9 +21306,9 @@ def broccoli_bridge_setup_json() -> str:
 
 
 def _self_tool_model_roles() -> tuple:
-    """The roles update_model_role may set: the conversation's roles, embedding and the background look —
-    not the model that reviews approvals."""
-    return tuple(slot for slot in MODEL_ROLE_SLOTS if slot != APPROVAL_REVIEW_CANDIDATES_KEY) + ('embedding', 'background_vision')
+    """The roles update_model_role may set: the conversation's roles, embedding and the side jobs' rows (Settings ›
+    Models › Side-job models) — not the model that reviews approvals."""
+    return tuple(slot for slot in MODEL_ROLE_SLOTS if slot != APPROVAL_REVIEW_CANDIDATES_KEY) + ('embedding',) + SIDE_JOB_SLOTS
 
 
 # Computer Use's experience rules (Settings › General › Computer Use): one way to make, change and delete one, for
@@ -21769,8 +21934,6 @@ class BroccoliSelfTools:
                     g[key] = ''
             specialized = normalize_specialized_profiles(g.get('specialized_profiles', {}))
             g['specialized_profiles'] = {k: ('' if v == name else v) for k, v in specialized.items()}
-            g['background_vision_profile_names'] = [
-                n for n in normalize_background_vision_profile_names(g.get('background_vision_profile_names', [])) if n != name]
             rules = normalize_model_location_rules(g.get('model_location_rules'))
             for location in rules['locations']:
                 location['blocked'] = [n for n in location['blocked'] if n != name]
@@ -22075,6 +22238,11 @@ class BroccoliSelfTools:
             return value
         if kind == 'text':
             return ' '.join(str(value).split())[:60]
+        if kind == 'hhmm':
+            text = normalize_hhmm(value, '')
+            if not text:
+                raise SelfToolError(f'{key} is a time of day written "HH:MM" (24 hours).')
+            return text
         if kind == 'shortcut':
             text = str(value or '').strip()
             if not text:
@@ -22234,6 +22402,10 @@ class BroccoliSelfTools:
                     w.apply_background_vision_settings()
                 elif name == 'usage_bar':
                     w.apply_usage_bar_settings(g)
+                elif name == 'model_strip':
+                    w.apply_model_strip_settings(g)
+                    if panel is not None and hasattr(panel, '_fill_model_strip_checkbox'):
+                        panel._fill_model_strip_checkbox(g.get(MODEL_STRIP_ENABLED_KEY, True))
                 elif name == 'hotkeys':
                     if panel is not None and getattr(panel, 'hotkey_manager', None) is not None:
                         panel.hotkey_manager.reload_shortcuts()
@@ -22275,10 +22447,10 @@ class BroccoliSelfTools:
         store = load_settings_store()
         g = store.get('globals') or {}
         chosen = get_specialized_profile_candidates_from_store(store)
-        roles = {slot: list(chosen.get(slot) or []) for slot in _self_tool_model_roles() if slot != 'background_vision'}
-        roles['background_vision'] = normalize_background_vision_profile_names(g.get('background_vision_profile_names', []))
+        roles = {slot: list(chosen.get(slot) or []) for slot in _self_tool_model_roles()}
         return {'roles': roles, 'profiles': [p.get('name', '') for p in store.get('profiles') or []],
-                'note': 'Each role lists its models in order: the first usable one is used, the next ones when it fails.'}
+                'note': 'Each role lists its models in order: the first usable one is used, the next ones when it fails. '
+                        'A side_… role with none chosen uses final_answer\'s.'}
 
     def update_model_role(self, a):
         self._refuse_while_settings_open('the models of the roles')
@@ -22299,9 +22471,6 @@ class BroccoliSelfTools:
 
         def change(store):
             g = store['globals']
-            if role == 'background_vision':
-                g['background_vision_profile_names'] = normalize_background_vision_profile_names(names)
-                return
             candidates = normalize_specialized_profile_candidates(g.get('specialized_profile_candidates'))
             if names:
                 candidates[role] = names
@@ -22324,7 +22493,7 @@ class BroccoliSelfTools:
         update_settings_store(change)
         if box.get('default'):
             sync_profile_to_legacy_files(box['default'], box['globals'])
-        if role == 'background_vision':
+        if role == SIDE_JOB_VISION:
             self.on_main(self.w.apply_background_vision_settings)
         self._settings_changed()
         return f'{role} now uses: {", ".join(names) or "(nothing chosen)"}.'
@@ -23994,7 +24163,7 @@ class BroccoliSelfTools:
                 setting_schema[key] = {'type': 'boolean', 'description': words}
             elif kind in ('lines',) or kind[0] == 'list':
                 setting_schema[key] = {'type': 'array', 'items': {'type': 'string'}, 'description': words}
-            elif kind in ('text', 'shortcut', 'color', 'profile') or kind[0] in ('folder', 'longtext'):
+            elif kind in ('text', 'shortcut', 'color', 'profile', 'hhmm') or kind[0] in ('folder', 'longtext'):
                 setting_schema[key] = text(words)
             elif kind[0] in ('int', 'int0', 'float'):
                 setting_schema[key] = number(f'{words} ({kind[1]}–{kind[2]}{" or 0" if kind[0] == "int0" else ""})')
@@ -24035,7 +24204,9 @@ class BroccoliSelfTools:
             obj(['language'], language={'type': 'string', 'enum': ['system'] + list(BROCCOLI_UI_LANGUAGE_CODES)}),
             self.set_ui_language, mutating=True, main_thread=True, timeout=40)
         add('list_model_roles', 'Which model profiles each role uses for all conversations (final_answer = the answers, '
-            'router = planning, web_search, speech_to_text, browser_use, embedding, background_vision …), in order of preference.',
+            'router = planning, web_search, speech_to_text, browser_use, embedding, side_voice, side_vision (the look at '
+            'the screen), side_names, side_translate, side_memory, side_reports, side_editor …; a side_… role with none '
+            'chosen uses final_answer\'s), in order of preference.',
             obj(), self.list_model_roles, **quick)
         add('update_model_role', 'Sets the models of one role for all conversations (one conversation: '
             'update_conversation_profile): profiles = names in order of preference, [] = none chosen.',
@@ -24877,6 +25048,9 @@ VOICE_INPUT_DEVICE_KEY = 'voice_input_device'              # the microphone's id
 VOICE_INPUT_DEVICE_NAME_KEY = 'voice_input_device_name'    # its name, shown while it is not connected
 VOICE_INPUT_LANGUAGE_KEY = 'voice_input_language'          # a language key ('chinese', 'japanese', …)
 VOICE_INPUT_TIDY_KEY = 'voice_input_tidy'                  # after listening, the default chat model tidies the text
+# 2026-12-15 (Ryan: "想让语音输入之后立即进入工作流，不是还需要再点一个发送"): in Broccoli's own prompt boxes the end of the
+# speaking is also Send. It and the tidy-up do not touch each other ("模型整理的开关和是否自动发的开关分开，彼此不影响")
+VOICE_INPUT_SEND_KEY = 'voice_input_send'
 # the sound before a DOWNLOADED model hears it (2026-11-21; local_speech.SoundTreatment)
 VOICE_SOUND_DETECTOR_KEY = 'voice_sound_detector'          # a voice detector finds the speech (not "louder than X")
 VOICE_SOUND_GAIN_KEY = 'voice_sound_gain'                  # quiet sound is made louder
@@ -26440,6 +26614,586 @@ class UsageStripWidget(QWidget):
     def leaveEvent(self, event):
         super().leaveEvent(event)
         self.hover_changed.emit(False)
+
+
+# ── the model bar below the main window (2026-12-15, style book 5.6.2) ───────────────────────────────────
+# Ryan: "把这个模型按钮移到主界面下方，添加一个胶囊型悬浮区域。仿照最上方显示用量的悬浮区域，把同样的 UI 放在界面最底下、
+# 窗口下方……悬浮窗里显示当前使用的模型情况，比如优先级第一、第二、第三，当前正在使用的是谁；一旦变化就立即更新并提示用户，
+# 还要显示当前思考强度……设置里要有开关，可以显示或关闭；点击后打开原来模型按钮关联的设置页面". The requests say which model
+# they use (note_model_activity); MyWidget keeps that per run and draws it here.
+MODEL_STRIP_ENABLED_KEY = 'model_strip_enabled'
+MODEL_STRIP_EFFORT_ORDER = ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max')    # up = the word rolls up
+MODEL_STRIP_STEP_SETTLE_SECONDS = 1.0       # a new step that has not asked a model yet takes the bar after this
+MODEL_STRIP_SWITCHES_KEPT = 8               # the switches of a run its hover text lists
+
+
+def model_effort_value_label(value: str) -> str:
+    """An effort value as it was sent to a model ('' = none sent: the model's own default)."""
+    value = str(value or '').strip().lower()
+    if not value:
+        return _tr('Model default')
+    return {'none': _tr('Off'), 'minimal': _tr('Minimal'), 'low': _tr('Low'), 'medium': _tr('Medium'),
+            'high': _tr('High'), 'xhigh': _tr('Extra high'), 'max': _tr('Max')}.get(value, value)
+
+
+def model_strip_work_label(capability: str) -> str:
+    """The name of a piece of work as the Models page names its row."""
+    capability = str(capability or '')
+    if capability == 'final_answer':
+        return _tr('Default chat')
+    if capability == 'router':
+        return _tr('Planner / Router')
+    return _tr(specialized_capability_label(capability))
+
+
+def model_strip_row(store, capability: str) -> list:
+    """The models a piece of this capability may use, in their order on the Models page: [{'profile', 'model',
+    'key'}]. A row with no model of its own uses Default chat's (as model_failover_profiles does)."""
+    out = []
+    try:
+        for slot in dict.fromkeys((str(capability or 'final_answer'), 'final_answer')):
+            for name in ordered_usable_profile_candidates(store, slot):
+                profile = get_profile_from_store_by_name(store, name)
+                if isinstance(profile, dict):
+                    out.append({'profile': name, 'model': str(profile.get('model', '') or '').strip(),
+                                'key': model_failover_key(profile)})
+            if out:
+                break
+    except Exception:
+        logging.exception('Reading the models of "%s" for the model bar failed.', capability)
+    return out
+
+
+def model_strip_items(row, active=None, used_up=(), resting=()) -> list:
+    """What the bar lists: the row's models numbered 1, 2, 3 … each with its state — 'active' (in use now), 'next'
+    (nothing runs: the one the next question uses first), 'used_up' (its allowance ran out in this run), 'resting'
+    (it just failed: tried last for a minute), 'waiting'. A model in use that is not in the row (the request moved
+    on to Default chat's) comes last, numbered 0. active = (address, model)."""
+    row = [item for item in (row or []) if isinstance(item, dict)]
+    used_up, resting = set(used_up or ()), set(resting or ())
+    names = [item.get('model') or item.get('profile') or '' for item in row]
+    hit = -1
+    if active:
+        address, model = str(active[0] or '').rstrip('/'), str(active[1] or '')
+        hit = next((i for i, item in enumerate(row) if tuple(item.get('key') or ()) == (address, model)), -1)
+        if hit < 0:
+            hit = next((i for i, item in enumerate(row) if item.get('model') == model), -1)
+    items = []
+    for index, item in enumerate(row):
+        key = tuple(item.get('key') or ())
+        name = item.get('profile') or names[index] if names.count(names[index]) > 1 else names[index]
+        if index == hit:
+            state = 'active'
+        elif ('model',) + key in used_up:
+            state = 'used_up'
+        elif key in resting:
+            state = 'resting'
+        else:
+            state = 'waiting'
+        items.append({'number': index + 1, 'name': name, 'state': state})
+    if active and hit < 0 and str(active[1] or ''):
+        items.append({'number': 0, 'name': str(active[1]), 'state': 'active'})
+    if not active:
+        first = next((item for item in items if item['state'] == 'waiting'), None)
+        if first is not None:
+            first['state'] = 'next'
+    return items
+
+
+def _strip_mix(a, b, t: float):
+    """Colour a → b."""
+    return QColor(*(int(u + (v - u) * t) for u, v in zip(a.getRgb(), b.getRgb())))
+
+
+def _strip_pill(rect):
+    path = QPainterPath()
+    path.addRoundedRect(rect, rect.height() / 2.0, rect.height() / 2.0)
+    return path
+
+
+class ModelStripReel(QObject):
+    """One word of the model bar that changes like a slot machine reel: the old one rolls out, the new one in, then
+    it stays in the accent colour for a second and fades back. The work name and the thinking strength are both one
+    of these (Ryan: "往上翻……反方向", "它应该和思考强度低、中、高切换的动画一样")."""
+
+    def __init__(self, owner, changed):
+        super().__init__(owner)
+        self.old = self.new = ''
+        self.direction = 1            # 1 = rolls up, -1 = rolls down
+        self.roll_t, self.flash_t = 1.0, 0.0
+        self._changed = changed
+        self.roll = QVariantAnimation(self)
+        self.roll.setDuration(380)
+        self.roll.setStartValue(0.0)
+        self.roll.setEndValue(1.0)
+        curve = QEasingCurve(QEasingCurve.Type.OutBack)
+        curve.setOvershoot(1.4)       # the little "clack" of the reel
+        self.roll.setEasingCurve(curve)
+        self.roll.valueChanged.connect(self._on_roll)
+        self.flash = QVariantAnimation(self)
+        self.flash.setDuration(1800)
+        self.flash.setKeyValueAt(0.0, 1.0)       # a second in the accent colour, then 0.8 s back to grey
+        self.flash.setKeyValueAt(0.55, 1.0)
+        self.flash.setKeyValueAt(1.0, 0.0)
+        self.flash.valueChanged.connect(self._on_flash)
+        self.roll.finished.connect(self.flash.start)
+
+    def show_word(self, word: str, direction: int = 1, animated: bool = True, rolling: bool = True):
+        """animated = it says that it changed; rolling False = only with the colour (Reduce motion)."""
+        if word == self.new and animated:
+            return
+        self.roll.stop()
+        self.flash.stop()
+        self.old, self.new, self.direction = self.new, word, direction
+        self.roll_t, self.flash_t = (0.0 if animated and rolling else 1.0), (1.0 if animated else 0.0)
+        if animated:
+            (self.roll if rolling else self.flash).start()
+
+    def _on_roll(self, t):
+        self.roll_t = float(t)
+        self._changed()
+
+    def _on_flash(self, t):
+        self.flash_t = float(t)
+        self._changed()
+
+    def paint(self, painter, box, align, rest, accent, fade: float = 0.0):
+        """In `box`; rest = its colour when nothing changes. With `fade`, a word wider than the box fades out there."""
+        painter.save()
+        painter.setClipRect(QRectF(box.left() - 2, 2, box.width() + 4, box.height() - 4))
+        height, t, way = box.height(), self.roll_t, self.direction
+        words = [(self.new, way * (1.0 - t) * height, _strip_mix(rest, accent, self.flash_t))]
+        if t < 1.0:
+            words.insert(0, (self.old, -way * t * height, rest))
+        for word, dy, color in words:
+            if fade and painter.fontMetrics().horizontalAdvance(word) > box.width():
+                shade = QLinearGradient(box.right() - fade, 0, box.right(), 0)
+                clear = QColor(color)
+                clear.setAlpha(0)
+                shade.setColorAt(0.0, color)
+                shade.setColorAt(1.0, clear)
+                painter.setPen(QPen(QBrush(shade), 1))
+            else:
+                painter.setPen(color)
+            painter.drawText(box.translated(0, dy), int(align | Qt.TextFlag.TextDontClip), word)
+        painter.restore()
+
+
+class ModelStripWidget(QWidget):
+    """The model bar below the main window (style book 5.6.2): the same glass capsule as the usage bars above it.
+    Left, small and faint, the kind of work of the step going on (Web search, "+1" = one more step side by side;
+    nothing while no answer is being made); then the models of its row in their order, as capsules; right the thinking
+    strength alone. In use = the accent colour, can still be used = plain text, can't (used up, just failed) = grey.
+    They all fit → side by side; they don't → like the scales of a fish, each over the next one: one long place with
+    the whole name (the one in use), short ones of one width with the beginning of the others' names. A switch moves
+    only the capsules that take part (Ryan: "第三个为什么在动？"), and the words at both ends keep a fixed room, so
+    the capsules never move with them ("宽度不固定，导致左边各种模型使用时不停像虫子一样扭动").
+    Hover a capsule = it opens to both sides over its still neighbours; the hover text has everything; click = the
+    🧠 Models panel of the conversation."""
+    clicked = pyqtSignal()
+    HEIGHT = 22
+    PAD = 14
+    CHIP_H = 16
+    CHIP_PAD = 7        # text inset in a capsule; where another one lies over it, its text starts after that
+    OVERLAP = 10
+    GAP = 4             # between capsules when they all fit
+    MIN_STEP = 24       # a shortened capsule shows at least this much, then the long place gives way (to half the room)
+    LABEL_MAX = 84      # the room of the work name: the longest one of this language, at most this
+    FADE = 12           # a name that is cut fades out at its end (letters and "…" would jump while it moves)
+    MOVE_MS, SWITCH_MS = 220, 460
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(self.HEIGHT)
+        self.setMouseTracking(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        # {'label', 'extra', 'items', 'effort' (the word), 'level' (the value sent: which way it rolls),
+        #  'source' (the conversation), 'tooltip'}
+        self._state = {}
+        self._liquid_glass_active = False
+        self._glass_foreground_pass = False
+        self._label_room_now = None
+        self._hover = None            # the capsule under the mouse
+        self._closing = None          # the one that was open until now: on top until it has closed
+        self._lead_before = None      # the one that had the long place before the switch going on
+        self._rects = []              # where the capsules are drawn now: (x, width, text inset left, right)
+        self._from_rects, self._to_rects = [], []
+        self._states_before = []      # the capsules' states before the switch going on (their text colours)
+        self._fill_from = self._fill_to = None      # the accent fill on its way: (x, width); None = not there
+        self._fill_t = 1.0
+        self._move = self._animation(self.MOVE_MS, self._on_move)
+        self._move.finished.connect(self._on_move_done)
+        self._switch = self._animation(self.SWITCH_MS, self._on_switch)
+        self._switch.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self._label_reel = ModelStripReel(self, self._frame)
+        self._effort_reel = ModelStripReel(self, self._frame)
+        self._leave_timer = QTimer(self)
+        self._leave_timer.setSingleShot(True)
+        self._leave_timer.timeout.connect(lambda: self._set_hover(None))
+
+    def _animation(self, duration, step):
+        animation = QVariantAnimation(self)
+        animation.setDuration(duration)
+        animation.setStartValue(0.0)
+        animation.setEndValue(1.0)
+        animation.valueChanged.connect(step)
+        return animation
+
+    # ── what it shows ──
+    def set_state(self, state):
+        state = dict(state or {})
+        if state == self._state:
+            return
+        old, self._state = self._state, state
+        self.setToolTip(str(state.get('tooltip', '') or ''))
+        self._label_room_now = None   # (the language may have changed)
+        # Another conversation on screen, or the bar just came: that is no change of model, so nothing moves.
+        shown = bool(old and state) and self.isVisible() and old.get('source') in ('', None, state.get('source'))
+        moving = shown and not council_motion_reduced()
+        before, items = self._items(old), self._items()
+        names_before, names = [i['name'] for i in before], [i['name'] for i in items]
+        # the same capsules, or one more at the end (a model that is not in this row took over)
+        same = bool(before) and names[:len(before)] == names_before and len(names) <= len(before) + 1
+        if not (same and moving and self._rects):
+            self._stop_moving()
+            if not same:
+                self._hover = None
+            self._rects = self._layout()
+            self._from_rects = self._to_rects = list(self._rects)
+        else:
+            if len(names) > len(before):     # it comes out from under the last one
+                x, width = self._rects[-1][:2]
+                self._rects.append((x + width - self.CHIP_H, float(self.CHIP_H), float(self.CHIP_PAD), float(self.CHIP_PAD)))
+                before = before + [{'name': names[-1], 'state': 'waiting'}]
+            active_before, active = self._active(before), self._active(items)
+            targets = self._layout()
+            if active_before != active:
+                self._fill_from = self._fill_now(active_before)
+                self._fill_to = targets[active][:2] if active is not None else None
+                self._states_before = [item['state'] for item in before]
+                self._lead_before = self._lead(before)
+                self._switch.stop()
+                self._fill_t = 0.0
+                self._switch.start()
+            self._go(targets)
+        word, label = str(state.get('effort', '') or ''), str(state.get('label', '') or '')
+        rank = lambda s: MODEL_STRIP_EFFORT_ORDER.index(s.get('level')) if s.get('level') in MODEL_STRIP_EFFORT_ORDER else -1  # noqa: E731
+        self._effort_reel.show_word(word, 1 if rank(state) >= rank(old) else -1, shown, moving)
+        self._label_reel.show_word(label, 1, shown, moving)       # a kind of work has no "higher" or "lower"
+        self.update()
+        glass = getattr(self, '_broccoli_inwindow_glass', None)
+        if glass is not None:
+            glass.sync()
+            glass.schedule_refresh()
+
+    def state(self) -> dict:
+        return dict(self._state)
+
+    def _items(self, state=None) -> list:
+        return [{'name': str(item.get('name', '') or ''), 'state': str(item.get('state', '') or '')}
+                for item in ((self._state if state is None else state).get('items') or []) if isinstance(item, dict)]
+
+    @staticmethod
+    def _active(items):
+        return next((i for i, item in enumerate(items) if item['state'] == 'active'), None)
+
+    @staticmethod
+    def _lead(items) -> int:
+        """The one that has the long place: the one in use, else the one the next question uses first."""
+        states = [item['state'] for item in items]
+        return next((states.index(wanted) for wanted in ('active', 'next', 'waiting') if wanted in states), 0)
+
+    def _glass_wanted(self) -> bool:
+        return bool(self._state) and self.isVisible()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if getattr(self, '_broccoli_inwindow_glass', None) is None and inwindow_glass_available():
+            QTimer.singleShot(120, lambda w=self: attach_inwindow_liquid_glass(
+                w, lambda w=w: w.height() / 2.0, lambda w=w: is_dark_theme(app),
+                wanted_for=lambda w=w: w._glass_wanted()) if w.isVisible() else None)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange):
+            self.update()
+            glass = getattr(self, '_broccoli_inwindow_glass', None)
+            if glass is not None:
+                glass.sync()
+                glass.schedule_refresh()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._stop_moving()
+        self._rects = self._layout()
+        self._from_rects = self._to_rects = list(self._rects)
+
+    # ── where everything is ──
+    @staticmethod
+    def _font(size: int):
+        font = PyQt6.QtGui.QFont('Helvetica Neue')
+        font.setPixelSize(size)
+        return font
+
+    def _label_room(self) -> float:
+        if self._label_room_now is None:
+            metrics = PyQt6.QtGui.QFontMetricsF(self._font(10))
+            kinds = ['final_answer', 'router'] + list(SPECIALIZED_CAPABILITY_REGISTRY)
+            self._label_room_now = min(float(self.LABEL_MAX), max(
+                metrics.horizontalAdvance(model_strip_work_label(kind)) for kind in kinds))
+        return self._label_room_now
+
+    def _middle(self) -> tuple:
+        """Where the capsules may be. The words at both ends always have the room of their longest one."""
+        metrics = PyQt6.QtGui.QFontMetricsF(self._font(11))
+        words = [model_effort_value_label(value) for value in ('',) + MODEL_STRIP_EFFORT_ORDER] + [_tr('By planner')]
+        return (self.PAD + self._label_room() + 10.0,
+                self.width() - self.PAD - 12.0 - max(metrics.horizontalAdvance(word) for word in words))
+
+    def _layout(self) -> list:
+        """[(x, width, text inset left, text inset right)]. They do not all fit → one long place (the longest name
+        fits in it) and n - 1 short ones of one width, whatever the names are: a switch from 1 to 2 only swaps the
+        places of these two."""
+        items = self._items()
+        n = len(items)
+        if not n:
+            return []
+        metrics = PyQt6.QtGui.QFontMetricsF(self._font(11))
+        wholes = [metrics.horizontalAdvance(item['name']) + 2 * self.CHIP_PAD for item in items]
+        left, right = self._middle()
+        room, pad, over = max(0.0, right - left), float(self.CHIP_PAD), float(self.OVERLAP)
+        out, x = [], left
+        if n == 1 or sum(wholes) + self.GAP * (n - 1) <= room:
+            for whole in wholes:
+                out.append((x, min(whole, room), pad, pad))
+                x += whole + self.GAP
+            return out
+        lead, hover = self._lead(items), self._hover
+        long = min(max(wholes), max(room - self.MIN_STEP * (n - 1), room / 2.0))
+        step = min((room - long) / float(n - 1), max(wholes))     # what is seen of a short one
+        for i in range(n):
+            if i == lead:
+                out.append((x, long, pad, pad))                   # on top of both neighbours
+                x += long - over
+            else:
+                under = over if i else 0.0                        # its left end lies under the one before it
+                width = step + over
+                out.append((x, width, pad + under, pad))
+                x += width - over
+        if hover is not None and 0 <= hover < n and hover != lead:
+            hx, hw = out[hover][:2]
+            width = min(max(hw, wholes[hover]), room)
+            out[hover] = (max(left, min(right - width, hx + hw / 2.0 - width / 2.0)), width, pad, pad)
+        return out
+
+    # ── moving ──
+    def _stop_moving(self):
+        self._move.stop()
+        self._switch.stop()
+        self._fill_from = self._fill_to = self._closing = None
+        self._fill_t = 1.0
+
+    def _go(self, targets: list):
+        if len(self._to_rects) == len(targets) and all(
+                abs(u - v) < 0.01 for a, b in zip(self._to_rects, targets) for u, v in zip(a, b)):
+            return                       # already there, or on the way there
+        self._from_rects, self._to_rects = list(self._rects), list(targets)
+        self._move.stop()
+        switching = self._fill_t < 1.0   # then the capsules and the accent fill start, move and stop together
+        self._move.setDuration(self.SWITCH_MS if switching else self.MOVE_MS)
+        self._move.setEasingCurve(QEasingCurve.Type.InOutCubic if switching else QEasingCurve.Type.OutCubic)
+        self._move.start()
+
+    def _fill_now(self, active):
+        """(x, width) of the accent fill at this moment, also in the middle of a slide."""
+        if self._fill_t < 1.0 and self._fill_from and self._fill_to:
+            return tuple(a + (b - a) * self._fill_t for a, b in zip(self._fill_from, self._fill_to))
+        return self._rects[active][:2] if active is not None and active < len(self._rects) else None
+
+    def _on_move(self, t):
+        t = float(t)
+        self._rects = [tuple(u + (v - u) * t for u, v in zip(a, b)) for a, b in zip(self._from_rects, self._to_rects)]
+        self._frame()
+
+    def _on_move_done(self):
+        self._closing = None
+        self._frame()
+
+    def _on_switch(self, t):
+        self._fill_t = float(t)
+        self._frame()
+
+    def _frame(self):
+        """One frame of a movement: drawn now, also into the glass's image."""
+        self.update()
+        glass = getattr(self, '_broccoli_inwindow_glass', None)
+        if glass is not None and self.isVisible():
+            glass.refresh_content()
+
+    # ── the mouse ──
+    def _set_hover(self, index):
+        if index == self._hover:
+            return
+        self._closing, self._hover = self._hover, index
+        targets = self._layout()
+        if council_motion_reduced():
+            self._stop_moving()
+            self._rects, self._from_rects, self._to_rects = list(targets), list(targets), list(targets)
+            self._frame()
+        else:
+            self._go(targets)
+
+    def _index_at(self, pos):
+        for i in reversed(self._paint_order()):            # the top one first
+            x, width = self._rects[i][:2]
+            if QRectF(x, (self.height() - self.CHIP_H) / 2.0, width, self.CHIP_H).contains(QPointF(pos)):
+                return i
+        return None
+
+    def mouseMoveEvent(self, event):
+        index = self._index_at(event.position())
+        if index is not None:
+            self._leave_timer.stop()
+            self._set_hover(index)
+        super().mouseMoveEvent(event)
+
+    def enterEvent(self, event):
+        self._leave_timer.stop()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        self._leave_timer.start(hover_leave_ms())
+        super().leaveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.clicked.emit()
+        super().mouseReleaseEvent(event)
+
+    # ── painting ──
+    def _paint_order(self) -> list:
+        """Bottom to top: later ones under earlier ones, the one with the long place above them, the open one on top."""
+        items = self._items()
+        order = list(range(min(len(items), len(self._rects))))[::-1]
+        lead = self._lead(items) if self._fill_t >= 0.5 else self._lead_before     # they change places halfway
+        for top in (lead, self._closing, self._hover):
+            if top is not None and top in order:
+                order.remove(top)
+                order.append(top)
+        return order
+
+    def paintEvent(self, event):
+        if self._liquid_glass_active and not self._glass_foreground_pass:
+            return   # the glass is the capsule; its image holds the text
+        dark = is_dark_theme(app)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+        if not self._liquid_glass_active:
+            capsule = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+            painter.setPen(QPen(QColor('#4A4B4F' if dark else '#ECECEC'), 1))
+            painter.setBrush(QColor('#2D2D2D' if dark else '#FFFFFF'))
+            painter.drawRoundedRect(capsule, capsule.height() / 2.0, capsule.height() / 2.0)
+        grey, accent, height = QColor('#8E8E93'), QColor(get_accent_color_hex()), float(self.height())
+        at_left = Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
+        # left: the kind of work
+        label_font, effort_font = self._font(10), self._font(11)
+        metrics = PyQt6.QtGui.QFontMetricsF(label_font)
+        faint = QColor(grey)
+        faint.setAlphaF(0.75)
+        painter.setFont(label_font)
+        extra = int(self._state.get('extra', 0) or 0)
+        more = ' +%d' % extra if extra and self._label_reel.new else ''
+        name_room = self._label_room() - metrics.horizontalAdvance(more)
+        self._label_reel.paint(painter, QRectF(self.PAD, 0, name_room, height), at_left, faint, accent, self.FADE)
+        if more:
+            painter.setPen(faint)
+            painter.drawText(QRectF(self.PAD + min(name_room, metrics.horizontalAdvance(self._label_reel.new)), 0, 40,
+                                    height), int(at_left), more)
+        # right: the thinking strength
+        painter.setFont(effort_font)
+        metrics = PyQt6.QtGui.QFontMetricsF(effort_font)
+        width = max(metrics.horizontalAdvance(self._effort_reel.old), metrics.horizontalAdvance(self._effort_reel.new))
+        self._effort_reel.paint(painter, QRectF(self.width() - self.PAD - width, 0, width, height),
+                                Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, grey, accent)
+        self._paint_capsules(painter, dark, accent)
+        painter.end()
+
+    def _paint_capsules(self, painter, dark: bool, accent):
+        items, order = self._items(), self._paint_order()
+        top = (self.height() - self.CHIP_H) / 2.0
+        # Translucent, no shadow: the glass shows through. Only the part of a capsule that is not covered is painted,
+        # so nothing doubles up under another one; a hairline marks where one lies over the next.
+        base = QColor(255, 255, 255, 26 if dark else 120)
+        edge = QColor(255, 255, 255, 46) if dark else QColor(0, 0, 0, 34)
+        fill_color = QColor(accent)
+        fill_color.setAlphaF(0.9)
+        active = self._active(items)
+        switching = self._fill_t < 1.0 and (self._fill_from or self._fill_to) is not None
+        strength = 1.0                                    # of the accent fill: work begins → it fades in, ends → out
+        if switching and self._fill_from is None:
+            strength = self._fill_t
+        elif switching and self._fill_to is None:
+            strength = 1.0 - self._fill_t
+        fill, above, seen_of = None, QPainterPath(), {}
+        for i in reversed(order):                         # the top one first
+            x, width = self._rects[i][:2]
+            rect = QRectF(x, top, width, self.CHIP_H)
+            whole = _strip_pill(rect)
+            seen = seen_of[i] = whole.subtracted(above)
+            if i == active and not switching:
+                fill = seen
+                painter.fillPath(seen, fill_color)
+            else:
+                painter.fillPath(seen, base)
+                painter.fillPath(whole.subtracted(_strip_pill(rect.adjusted(0.5, 0.5, -0.5, -0.5))).subtracted(above), edge)
+            above = above.united(whole)
+        if switching:                                     # the accent fill slides across
+            a, b = self._fill_from or self._fill_to, self._fill_to or self._fill_from
+            x, width = (u + (v - u) * self._fill_t for u, v in zip(a, b))
+            fill = _strip_pill(QRectF(x, top, width, self.CHIP_H))
+            fill_color.setAlphaF(0.9 * strength)
+            painter.fillPath(fill, fill_color)
+        everywhere = QPainterPath()
+        everywhere.addRect(QRectF(self.rect()))
+        outside = everywhere.subtracted(fill) if fill is not None else everywhere
+        font = self._font(11)
+        metrics = PyQt6.QtGui.QFontMetricsF(font)
+        painter.setFont(font)
+        tones = {True: QColor('#6E6E73' if dark else '#A1A1A6'), False: QColor('#F2F2F7' if dark else '#20242B')}
+        cannot = ('used_up', 'resting')
+        for i in order:
+            x, width, inset_left, inset_right = self._rects[i]
+            color = tones[items[i]['state'] in cannot]
+            if self._fill_t < 1.0 and i < len(self._states_before):
+                color = _strip_mix(tones[self._states_before[i] in cannot], color, self._fill_t)
+            room = max(0.0, width - inset_left - inset_right)
+            need = metrics.horizontalAdvance(items[i]['name'])
+            box = QRectF(x + inset_left + max(0.0, (room - need) / 2.0), top, need + 4, self.CHIP_H)
+            # the text turns white exactly where the accent fill is under it
+            for clip, pen in ((outside, color), (fill, _strip_mix(color, QColor('#FFFFFF'), strength))):
+                if clip is None:
+                    continue
+                painter.save()
+                painter.setClipPath(seen_of[i].intersected(clip))
+                if need > room + 0.5:
+                    end = x + inset_left + room
+                    shade = QLinearGradient(end - self.FADE, 0, end + 2, 0)
+                    clear = QColor(pen)
+                    clear.setAlpha(0)
+                    shade.setColorAt(0.0, pen)
+                    shade.setColorAt(1.0, clear)
+                    painter.setPen(QPen(QBrush(shade), 1))
+                else:
+                    painter.setPen(pen)
+                painter.drawText(box, int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), items[i]['name'])
+                painter.restore()
+
+
+class ModelActivitySignals(QObject):
+    """note_model_activity on any thread → the main window (queued)."""
+    event = pyqtSignal(object)
 
 
 # ── AI 任务：电脑上各个 AI 工具的会话谁做完了（2026-10-31）──────────────────────────────
@@ -28621,6 +29375,12 @@ HOVER_LEAVE_MS_RANGE = (200, 5000)
 HISTORY_WAIT_SECONDS_KEY = 'history_wait_seconds'
 HISTORY_WAIT_SECONDS_DEFAULT = 30
 HISTORY_WAIT_SECONDS_CHOICES = (10, 20, 30, 60, 120, 0)
+# 2026-12-17 (Ryan: the summary of the day's food must not say "nothing" while another conversation is recording the
+# meal): how long a conversation waits for the result of another one its answer needs. Settings › General, first page,
+# saved at once; 0 = no limit
+TASK_WAIT_MINUTES_KEY = 'task_wait_minutes'
+TASK_WAIT_MINUTES_DEFAULT = 15
+TASK_WAIT_MINUTES_CHOICES = (2, 5, 10, 15, 30, 60, 0)
 STEP_CARD_LINES_KEY = 'step_card_lines'
 STEP_CARD_LINES_DEFAULT = 8
 STEP_CARD_LINES_CHOICES = (4, 6, 8, 10, 12, 16, 20)
@@ -28705,6 +29465,7 @@ GLOBAL_SETTING_SPECS = [
     (HOVER_LEAVE_MS_KEY, HOVER_LEAVE_MS_DEFAULT, ('coerce_int', HOVER_LEAVE_MS_DEFAULT, *HOVER_LEAVE_MS_RANGE)),
     # 2026-12-13: lines the process card shows before it scrolls inside itself (style book 5.7.24), saved at once
     (HISTORY_WAIT_SECONDS_KEY, HISTORY_WAIT_SECONDS_DEFAULT, ('coerce_int', HISTORY_WAIT_SECONDS_DEFAULT, 0, 600)),
+    (TASK_WAIT_MINUTES_KEY, TASK_WAIT_MINUTES_DEFAULT, ('coerce_int', TASK_WAIT_MINUTES_DEFAULT, 0, 1440)),
     (STEP_CARD_LINES_KEY, STEP_CARD_LINES_DEFAULT, ('coerce_int', STEP_CARD_LINES_DEFAULT, *STEP_CARD_LINES_RANGE)),
     ('online_memory_enabled', False, 'bool'),
     ('online_memory_default_interval_minutes', 60, ('coerce_int', 60, 1, 525600)),
@@ -28783,6 +29544,8 @@ GLOBAL_SETTING_SPECS = [
     ('usage_bar_window', 'auto', ('fn', 'normalize_usage_bar_window')),
     ('usage_bar_display', 'always', ('fn', 'normalize_usage_bar_display')),
     ('usage_bar_colors', {}, ('fn', 'normalize_usage_bar_colors')),
+    # 2026-12-15: the model bar below the window (General → Usage; saved at once, not by the page's Save)
+    (MODEL_STRIP_ENABLED_KEY, True, 'bool'),
     # 2026-10-30: General → Completion alerts (sound on the agent banners, a reminder in Reminders)
     (COMPLETION_SOUND_SETTING_KEY, False, 'bool'),
     (COMPLETION_REMINDER_SETTING_KEY, False, 'bool'),
@@ -28797,6 +29560,7 @@ GLOBAL_SETTING_SPECS = [
     (VOICE_INPUT_DEVICE_NAME_KEY, '', 'str'),
     (VOICE_INPUT_LANGUAGE_KEY, '', 'str'),
     (VOICE_INPUT_TIDY_KEY, False, 'bool'),
+    (VOICE_INPUT_SEND_KEY, False, 'bool'),
     (VOICE_SOUND_DETECTOR_KEY, True, 'bool'),
     (VOICE_SOUND_GAIN_KEY, True, 'bool'),
     (VOICE_SOUND_DENOISE_KEY, False, 'bool'),
@@ -28868,6 +29632,7 @@ GLOBAL_SETTING_GROUP_SPECS = [
 # Kinds besides bool / lines / text / ('int', a, b) / ('choice', options): 'shortcut' ('' = none), ('int0', a, b)
 # (0 or a…b), ('float', a, b), ('list', most, pattern), ('folder',) (an existing folder, '' = the default),
 # ('longtext', most), 'color' (#RRGGBB), 'profile' (a model profile, '' = none), ('modes', {capability: options}),
+# 'hhmm' (a time of day "HH:MM"),
 # 'colors' ({provider: #RRGGBB}), ('choice_fn', fn) (what fn gives: worked out when the tools are listed — for names
 # defined further down), ('choice_now', fn) ('' or what fn gives at the time of the change: lists that change).
 SELF_TOOL_SHORTCUT_KEYS = (
@@ -28995,12 +29760,24 @@ SELF_TOOL_SETTINGS.update({
                                                                                    'written in (report_language picks one).'),
     'report_sources_off': (('list', 40, r'(agent|web|terminal|cli:[a-z0-9._-]{1,40})'), '',
                            'Where reports do NOT read from: agent, web, terminal, cli:<id> (claude, codex, gemini…).'),
-    # the background look at the screen (the models: update_model_role background_vision)
+    # the background look at the screen (its models: update_model_role side_vision)
     'background_vision_completion_delay_sec': (('int', 0, 3600), 'vision', 'Seconds after a look is done before the '
                                                                            'next (after_completion).'),
     'background_vision_toast_sec': (('int', 1, 300), 'vision', 'Seconds the overlay of what was seen stays.'),
-    'background_vision_multi_target_wait_mode': (('choice', ('first_done', 'all_done')), 'vision',
-                                                 'With several models: go on when the first / all are done.'),
+    'background_vision_quiet_enabled': ('bool', 'vision', 'Do not look at the screen every day from '
+                                                          'background_vision_quiet_start to background_vision_quiet_end.'),
+    'background_vision_quiet_start': ('hhmm', 'vision', 'When that daily time without looks begins ("HH:MM", 24 h).'),
+    'background_vision_quiet_end': ('hhmm', 'vision', 'When it ends ("HH:MM"; earlier than the start = the next day).'),
+    'background_vision_idle_enabled': ('bool', 'vision', 'Stop looking while the mouse and keyboard have not been '
+                                                         'used for background_vision_idle_minutes; look again at once '
+                                                         'when they are.'),
+    'background_vision_idle_minutes': (('int', 1, 1440), 'vision', 'Those minutes.'),
+    'background_vision_pause_locked': ('bool', 'vision', 'Stop looking while the screen is locked or asleep.'),
+    'background_vision_skip_same': ('bool', 'vision', 'Do not send a picture almost the same as the last one (the '
+                                                      'last description stays current).'),
+    'background_vision_fresh_minutes': (('int', 1, 1440), 'vision', 'A description of the screen goes with a '
+                                                                    'question only while it is newer than this '
+                                                                    '(never less than two looks).'),
     'background_vision_max_workers': (('int', 1, 16), 'vision', 'Models that look at the same time, at most.'),
     'background_vision_image_format': (('choice', ('png', 'webp_lossless')), 'vision', 'The format of the screenshots.'),
     'background_vision_keep_history_context': ('bool', 'vision', 'Each look sees the notes of the looks before.'),
@@ -29051,7 +29828,6 @@ SELF_TOOL_SETTINGS_BY_TOOL = {
     'browser_use_profile': 'update_model_role (browser_use)',
     'specialized_profiles': 'update_model_role',
     'specialized_profile_candidates': 'update_model_role',
-    'background_vision_profile_names': 'update_model_role (background_vision)',
     'external_context_sources': 'create_context_source / update_context_source / delete_context_source',
     'memory_text': 'create_memory_note / delete_memory_note',
     'memory_items': 'create_memory_note / delete_memory_note',
@@ -32795,7 +33571,7 @@ def learn_from_output_edit(original: str,
     user's preferences and append the new ones to permanent memory. Never raises."""
     if str(original or '') == str(edited or ''):
         return {'status': 'nothing', 'lines': []}
-    profile = load_active_settings_profile()
+    profile = side_job_profile(SIDE_JOB_MEMORY)
     api_key = str(profile.get('api_key', '')).strip()
     endpoint = profile_runtime_base_url(profile)
     model = str(profile.get('model', '')).strip()
@@ -32812,7 +33588,7 @@ def learn_from_output_edit(original: str,
     )
     try:
         client = create_openai_client(api_key, endpoint, timeout)
-        response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages, stream=False)
+        response = create_chat_completion_with_failover(SIDE_JOB_MEMORY, client, endpoint=endpoint, model=model, messages=messages, stream=False)
         reply = str(response.choices[0].message.content or '')
     except Exception as exc:
         logging.warning('Learning from an output edit failed: %s', exc)
@@ -34540,9 +35316,10 @@ class WikiModelUnavailable(Exception):
     pass
 
 
-def _wiki_default_complete(messages: list) -> str:
-    """The nightly pass's one model call: the active profile, like the daily memory."""
-    profile = load_active_settings_profile()
+def _wiki_default_complete(messages: list, slot: str = SIDE_JOB_MEMORY) -> str:
+    """The nightly pass's one model call: Settings › Models › Side-job models › Memory and summaries (none chosen =
+    Default chat's), like the daily memory. A report asks through it with slot = the Reports row."""
+    profile = side_job_profile(slot)
     api_key = str(profile.get('api_key', '')).strip()
     model = str(profile.get('model', '')).strip()
     if not api_key or not model:
@@ -34553,8 +35330,13 @@ def _wiki_default_complete(messages: list) -> str:
     except (TypeError, ValueError):
         timeout = 60
     client = create_openai_client(api_key, endpoint, max(timeout, 120))
-    response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages, stream=False)
+    response = create_chat_completion_with_failover(slot, client, endpoint=endpoint, model=model, messages=messages, stream=False)
     return response.choices[0].message.content or ''
+
+
+def _report_default_complete(messages: list) -> str:
+    """A report's model call: the Reports and formats row (none chosen = Default chat's)."""
+    return _wiki_default_complete(messages, SIDE_JOB_REPORTS)
 
 
 CARRY_TIDY_TIMEOUT_SECONDS = 300      # a long file is read whole; the answer is only the parts that change
@@ -34563,23 +35345,23 @@ CARRY_TIDY_TIMEOUT_SECONDS = 300      # a long file is read whole; the answer is
 def carry_tidy_complete(messages: list) -> str:
     """The model call of carry_tidy.py (what is kept between runs, tidied): the same model as the nightly memory and
     Wiki, with time for a long text. No model → carry_tidy.ModelUnavailable (nothing changes; tried again later)."""
-    profile = load_active_settings_profile()
+    profile = side_job_profile(SIDE_JOB_MEMORY)
     api_key = str(profile.get('api_key', '')).strip()
     model = str(profile.get('model', '')).strip()
     if not api_key or not model:
         raise carry_tidy.ModelUnavailable()
     endpoint = profile_runtime_base_url(profile)
     client = create_openai_client(api_key, endpoint, CARRY_TIDY_TIMEOUT_SECONDS)
-    response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model,
+    response = create_chat_completion_with_failover(SIDE_JOB_MEMORY, client, endpoint=endpoint, model=model,
                                                     messages=messages, stream=False)
     return response.choices[0].message.content or ''
 
 
 def task_format_rewrite_complete(messages: list) -> str:
     """The one model call that writes a task's answer again in its format (2026-12-09; format_base.rewrite_messages):
-    the active profile, then the next models of its row. Streamed: the timeout counts the time without a word, so a
-    long answer is not cut off by it."""
-    profile = load_active_settings_profile()
+    the Reports and formats row (none chosen = Default chat's), then the next models of its row. Streamed: the timeout
+    counts the time without a word, so a long answer is not cut off by it."""
+    profile = side_job_profile(SIDE_JOB_REPORTS)
     api_key = str(profile.get('api_key', '')).strip()
     model = str(profile.get('model', '')).strip()
     if not api_key or not model:
@@ -34590,7 +35372,7 @@ def task_format_rewrite_complete(messages: list) -> str:
     except (TypeError, ValueError):
         timeout = MODEL_TIMEOUT_DEFAULT_SECONDS
     client = create_openai_client(api_key, endpoint, timeout)
-    stream = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model,
+    stream = create_chat_completion_with_failover(SIDE_JOB_REPORTS, client, endpoint=endpoint, model=model,
                                                   messages=messages, stream=True)
     whole = getattr(stream, 'choices', None)
     if isinstance(whole, list) and whole and getattr(whole[0], 'message', None) is not None:
@@ -41012,6 +41794,8 @@ def create_chat_completion(client, *, endpoint: str = '', messages: list[dict], 
     # put it into the messages (2026-12-04, "media_type: Input should be 'image/jpeg', 'image/png', …")
     messages = model_ready_messages(messages)
     model_location_guard_call(endpoint or str(getattr(client, 'base_url', '') or ''), kwargs.get('model', ''))
+    # the model bar below the window shows this as the model its piece of the run uses now (2026-12-15)
+    note_model_activity(endpoint or str(getattr(client, 'base_url', '') or ''), kwargs.get('model', ''), kwargs)
     fingerprint, record_path, replay_path = _llm_record_replay_paths(endpoint, messages, kwargs)
     if replay_path:
         return _llm_replay_response(replay_path, fingerprint, endpoint, kwargs)
@@ -41082,6 +41866,7 @@ def create_chat_completion(client, *, endpoint: str = '', messages: list[dict], 
                 note_model_used_up(used_up_key, llm_error_text(exc))
             wait = model_request_retry_wait(exc, retried) if retried < retries else None
             if wait is None:
+                note_model_activity_failed(endpoint or str(getattr(client, 'base_url', '') or ''), kwargs.get('model', ''))
                 raise
             retried += 1
             logging.info('Retrying the request to %s in %.2f seconds (retry %d of %d): %s',
@@ -41764,6 +42549,110 @@ def _is_model_unavailable_error(exc: Exception) -> bool:
     return any(marker in text for marker in _MODEL_UNAVAILABLE_MARKERS)
 
 
+# ---- the models of the side jobs (2026-12-17) ----
+# Ryan: the voice tidy-up, the background look at the screen and the like push something to a model once more, "但这些
+# 东西应该使用的都是默认的模型，它们都没有给一个地方单独让用户去选择"; chosen: seven rows on a page of their own,
+# Settings › Models › Side-job models, the review of approvals moved there as the eighth. Each row is ranked like
+# Default chat. Nothing chosen on a row = Default chat's model (the answering model — not the profile shown on the
+# profiles page); a request moves on to the next model of its row, then to Default chat's (run_with_model_failover with
+# the row as its role). For all conversations alike (not in MODEL_ROLE_SLOTS).
+# (the seven rows' names: next to APPROVAL_REVIEW_CANDIDATES_KEY near the top, used as defaults before here)
+SIDE_JOB_ROWS = (     # (row, its name, what it covers) — English here, translated where shown
+    (SIDE_JOB_VOICE, 'Voice', 'Tidying up what was heard, and translating it while you speak.'),
+    (SIDE_JOB_VISION, 'Screen vision', 'The look at the screen in the background (Settings › General › '
+                                       'Background vision).'),
+    (SIDE_JOB_NAMES, 'Names and next question', 'Naming conversations, and the next question suggested after an '
+                                                'answer.'),
+    (SIDE_JOB_TRANSLATE, 'Translation', 'Translating selected text, a screenshot or a PDF page.'),
+    (SIDE_JOB_MEMORY, 'Memory and summaries', 'Conversation summaries, shortening long earlier messages, the daily '
+                                              'memory, the Wiki, the weekly tidy, learning from your edits, online '
+                                              'memory.'),
+    (SIDE_JOB_REPORTS, 'Reports and formats', 'Task reports, an answer written again in its task\'s format, Task '
+                                              'Capsules.'),
+    (SIDE_JOB_EDITOR, 'Editor and screenshots', 'The AI in the editor (finding bugs, diagrams, explaining, '
+                                                'revising), the screenshot deep dig, Apple Notes export.'),
+    (SIDE_JOB_EXTERNAL, 'External answers', 'Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the '
+                                            'like): page clutter out, the layout put right, the content unchanged.'),
+    (SIDE_JOB_CU_RULES, 'Computer Use rules', 'Turning each experience rule of Computer Use (Settings › General › '
+                                              'Computer Use experience rules) into the steps it follows.'),
+)
+SIDE_JOB_SLOTS = tuple(slot for slot, _name, _what in SIDE_JOB_ROWS)
+
+
+def side_job_chosen_profile(slot: str, store: dict | None = None):
+    """The first model chosen on a side job's row that can be used here (a key and a model, not blocked where this Mac
+    is now), or None: nothing chosen there (= Default chat)."""
+    try:
+        store = store if isinstance(store, dict) else load_settings_store()
+        for name in ordered_usable_profile_candidates(store, slot):
+            profile = get_profile_from_store_by_name(store, name)
+            if isinstance(profile, dict) and not model_location_profile_blocked(profile, store) \
+                    and str(profile.get('api_key', '') or '').strip() and str(profile.get('model', '') or '').strip():
+                return profile
+    except Exception:
+        logging.exception('Reading the model of %s failed.', slot)
+    return None
+
+
+def side_job_profile(slot: str, store: dict | None = None) -> dict:
+    """The profile a side job asks: its row's first, else Default chat's (load_active_settings_profile)."""
+    return side_job_chosen_profile(slot, store) or load_active_settings_profile()
+
+
+def side_job_connection(slot: str, api_key: str = '', endpoint: str = '', model: str = '') -> tuple:
+    """(api_key, endpoint, model) of a side job: its row's first model; nothing chosen there = the caller's own
+    (the model that answered, for the jobs that ride on an answer), else Default chat's."""
+    chosen = side_job_chosen_profile(slot)
+    if chosen is not None:
+        return (str(chosen.get('api_key', '') or '').strip(), profile_runtime_base_url(chosen),
+                str(chosen.get('model', '') or '').strip())
+    if api_key and endpoint and model:
+        return api_key, endpoint, model
+    api_key, endpoint = load_runtime_openai_client_config()
+    return api_key, endpoint, load_runtime_model_name()
+
+
+def side_job_default_chat_name(store: dict | None = None) -> str:
+    """The profile Default chat uses now (its first usable), for "Follow Default chat (…)"."""
+    try:
+        profile = load_active_settings_profile() if store is None else next(
+            (get_profile_from_store_by_name(store, name) for name in ordered_usable_profile_candidates(store, 'final_answer')),
+            None)
+        return str((profile or {}).get('name', '') or '').strip()
+    except Exception:
+        return ''
+
+
+def move_background_vision_profiles_to_row(raw: dict) -> bool:
+    """Once: the profiles ticked on the old Background vision page become the Screen vision row (in that order); the
+    old "wait for the first / all" choice goes (one model is asked now, the next when it cannot be reached). True
+    when the settings file was changed."""
+    globals_store = raw.get('globals') if isinstance(raw, dict) else None
+    if not isinstance(globals_store, dict) or not any(
+            key in globals_store for key in ('background_vision_profile_names', 'background_vision_multi_target_wait_mode')):
+        return False
+    names = normalize_background_vision_profile_names(globals_store.pop('background_vision_profile_names', []))
+    globals_store.pop('background_vision_multi_target_wait_mode', None)
+    candidates = normalize_specialized_profile_candidates(globals_store.get('specialized_profile_candidates'))
+    if names and SIDE_JOB_VISION not in candidates:
+        candidates[SIDE_JOB_VISION] = names
+        globals_store['specialized_profile_candidates'] = candidates
+    return True
+
+
+def migrate_background_vision_profiles_on_startup() -> None:
+    """Start: move_background_vision_profiles_to_row on this person's settings file, once."""
+    path = user_settings_path(ACTIVE_USER_KEY)
+    try:
+        if not os.path.exists(path):
+            return
+        raw = _read_settings_json(path)
+    except Exception:
+        return
+    if isinstance(raw, dict) and move_background_vision_profiles_to_row(raw):
+        save_settings_store(raw)
+
+
 # ---- every request to a model of Settings › Models moves on to the next one of its row (2026-11-30) ----
 # Ryan: "只要是用上了这一页的模型设置的模型的，走了这个路的，不都该需要自动换吗？" A request whose model cannot be
 # reached (_is_model_unavailable_error) is sent to the next model of the same row, then to Default chat's
@@ -42432,6 +43321,11 @@ def worker_round_pool():
 
 
 def capture_all_screens_png_bytes() -> bytes:
+    return screen_image_png_bytes(capture_all_screens_image())
+
+
+def capture_all_screens_image():
+    """All screens as one picture (PIL, RGBA)."""
     try:
         import Quartz as _Quartz
         from PIL import Image as _PILImage
@@ -42439,10 +43333,16 @@ def capture_all_screens_png_bytes() -> bytes:
     except Exception as exc:
         raise RuntimeError(f'Background vision screenshot dependencies unavailable: {exc}') from exc
     with _objc.autorelease_pool():      # (a worker thread: nothing else empties its pool — 2026-11-29)
-        return _capture_all_screens_png_bytes(_Quartz, _PILImage)
+        return _capture_all_screens_image(_Quartz, _PILImage)
 
 
-def _capture_all_screens_png_bytes(_Quartz, _PILImage) -> bytes:
+def screen_image_png_bytes(pil_image) -> bytes:
+    with BytesIO() as output:
+        pil_image.save(output, format='PNG')
+        return output.getvalue()
+
+
+def _capture_all_screens_image(_Quartz, _PILImage):
     image = _Quartz.CGWindowListCreateImage(
         _Quartz.CGRectInfinite,
         _Quartz.kCGWindowListOptionOnScreenOnly,
@@ -42466,9 +43366,7 @@ def _capture_all_screens_png_bytes(_Quartz, _PILImage) -> bytes:
         bytes_per_row,
         1,
     )
-    with BytesIO() as output:
-        pil_image.save(output, format='PNG')
-        return output.getvalue()
+    return pil_image.copy()       # (its own pixels: the system's buffer is let go with the pool)
 
 
 class BackgroundVisionWorker(QThread):
@@ -42488,6 +43386,21 @@ class BackgroundVisionWorker(QThread):
         self._history_lock = threading.Lock()
         self._history_turns_by_target = {}
         self._after_completion_event = threading.Event()
+        self._pause_reason = ''
+        self._last_described_thumb = None     # the small picture of the screen last described
+
+    def _resting(self) -> bool:
+        """True while it should not look now (background_vision_pause_reason); a change is logged once."""
+        try:
+            reason = background_vision_pause_reason(self.settings)
+        except Exception:
+            logging.exception('Background vision: checking whether to rest failed.')
+            reason = ''
+        if reason != self._pause_reason:
+            self._pause_reason = reason
+            logging.info('Background vision %s.', ('rests (%s)' % reason) if reason else 'looks again')
+            self.status.emit(f'Background vision rests ({reason})' if reason else 'Background vision looks again')
+        return bool(reason)
 
     def stop(self):
         self._stop_event.set()
@@ -42539,12 +43452,21 @@ class BackgroundVisionWorker(QThread):
                 if self._wait_with_countdown(next_run - now):
                     break
                 continue
+            if self._resting():
+                if self._wait_with_countdown(BACKGROUND_VISION_PAUSE_CHECK_SECONDS):
+                    break
+                next_run = time.monotonic()      # the rest is over: look at once
+                continue
             self._submit_round()
             next_run += max(1, interval)
 
     def _run_after_completion_schedule(self):
         delay = int(self.settings.get('background_vision_completion_delay_sec', DEFAULT_BACKGROUND_VISION_COMPLETION_DELAY_SECONDS) or 0)
         while not self._stop_event.is_set():
+            if self._resting():
+                if self._wait_with_countdown(BACKGROUND_VISION_PAUSE_CHECK_SECONDS):
+                    break
+                continue
             self._after_completion_event.clear()
             self._submit_round()
             while not self._stop_event.is_set():
@@ -42643,21 +43565,23 @@ class BackgroundVisionWorker(QThread):
         }
         try:
             self.status.emit(f'Background vision round {round_id}: capturing screen')
-            png_bytes = capture_all_screens_png_bytes()
+            image = capture_all_screens_image()
+            thumb = screen_thumbnail(image)
+            if self.settings.get('background_vision_skip_same', True) and screens_almost_same(thumb, self._last_described_thumb):
+                # the screen last described, still: nothing is sent; that description is current up to now
+                background_vision_still_seen()
+                self.status.emit(f'Background vision round {round_id}: the screen did not change, not sent')
+                return
+            png_bytes = screen_image_png_bytes(image)
+            del image
             record['capture_path'] = self._save_capture_image(round_id, png_bytes)
             payload = self._encode_image_payload(
                 png_bytes,
                 self.settings.get('background_vision_image_format', 'png'),
             )
-            if len(self.targets) == 1:
-                results = [self._run_single_target(round_id, self.targets[0], payload)]
-            else:
-                worker_count = max(1, min(len(self.targets), 16))
-                results = []
-                with ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix=f'bg-vision-round-{round_id}') as executor:
-                    futures = [executor.submit(self._run_single_target, round_id, target, payload) for target in self.targets]
-                    for future in as_completed(futures):
-                        results.append(future.result())
+            results = [self._run_single_target(round_id, self.targets[0], payload)]
+            if any(item.get('status') == 'ok' and str(item.get('text', '')).strip() for item in results):
+                self._last_described_thumb = thumb
             record['targets'] = results
             record['complete'] = any(item.get('status') == 'ok' and str(item.get('text', '')).strip() for item in results)
             record['context_text'] = self._build_context_text(results)
@@ -42676,19 +43600,16 @@ class BackgroundVisionWorker(QThread):
                 self._after_completion_event.set()
 
     def _run_single_target(self, round_id: int, target: dict, image_payload: dict) -> dict:
+        """One look: the Screen vision row's first model (`target`), the next ones of the row, then Default chat's
+        when it cannot be reached (run_with_model_failover)."""
         profile_name = str(target.get('name', '') or 'Profile').strip()
         model = str(target.get('model', '') or '').strip()
         result = {'profile': profile_name, 'model': model, 'status': 'error', 'text': '', 'error': ''}
+        history_key = 'screen'         # one row, one line of notes (whichever of its models answered)
         try:
-            api_key = str(target.get('api_key', '') or '').strip()
-            endpoint = str(target.get('endpoint', '') or '').strip()
-            timeout = _coerce_int(target.get('timeout', 60), 60, 5, 600)
-            if not api_key or not endpoint or not model:
-                raise RuntimeError('profile is missing API key, endpoint, or model')
-            client = create_openai_client(api_key, endpoint, timeout)
             prompt = str(self.settings.get('background_vision_prompt', DEFAULT_BACKGROUND_VISION_PROMPT) or '').strip() or DEFAULT_BACKGROUND_VISION_PROMPT
             messages = [{'role': 'system', 'content': prompt + BACKGROUND_VISION_BRIEF_INSTRUCTION}]
-            for user_text, assistant_text in self._get_history_turns(profile_name):
+            for user_text, assistant_text in self._get_history_turns(history_key):
                 messages.append({'role': 'user', 'content': user_text})
                 messages.append({'role': 'assistant', 'content': assistant_text})
             data_url = f"data:{image_payload['mime_type']};base64,{image_payload['base64']}"
@@ -42699,25 +43620,26 @@ class BackgroundVisionWorker(QThread):
                     {'type': 'image_url', 'image_url': {'url': data_url}},
                 ],
             })
-            response = create_chat_completion(
-                client,
-                endpoint=endpoint,
-                model=model,
-                messages=messages,
-                stream=False,
-            )
+
+            def ask(profile):
+                api_key = str(profile.get('api_key', '') or '').strip()
+                their_model = str(profile.get('model', '') or '').strip()
+                endpoint = profile_runtime_base_url(profile)
+                if not api_key or not endpoint or not their_model:
+                    raise RuntimeError('profile is missing API key, endpoint, or model')
+                client = create_openai_client(api_key, endpoint, _coerce_int(profile.get('timeout', 60), 60, 5, 600))
+                answer = create_chat_completion(client, endpoint=endpoint, model=their_model, messages=messages, stream=False)
+                return profile, answer
+
+            used, response = run_with_model_failover(SIDE_JOB_VISION, target, ask)
+            result.update({'profile': str(used.get('name', '') or profile_name).strip(),
+                           'model': str(used.get('model', '') or model).strip()})
             # the one sentence for the activity feed comes off the head of the answer; the rest is the answer
             brief, text = split_background_vision_brief(str(response.choices[0].message.content or ''))
             result.update({'status': 'ok', 'text': text, 'brief': brief, 'error': ''})
-            self._append_history_turn(profile_name, round_id, text)
+            self._append_history_turn(history_key, round_id, text)
         except Exception as exc:
             result['error'] = str(exc)
-        finally:
-            if (
-                self.settings.get('background_vision_schedule_mode') == 'after_completion'
-                and self.settings.get('background_vision_multi_target_wait_mode') == 'first_done'
-            ):
-                self._after_completion_event.set()
         return result
 
     def _build_context_text(self, results: list[dict]) -> str:
@@ -42933,8 +43855,6 @@ def follow_profile_names_in_globals(g: dict, follow) -> dict:
         g['specialized_profile_candidates'] = {
             slot: many(names if isinstance(names, (list, tuple)) else [names])
             for slot, names in g['specialized_profile_candidates'].items()}
-    if isinstance(g.get('background_vision_profile_names'), list):
-        g['background_vision_profile_names'] = many(g['background_vision_profile_names'])
     rules = g.get('model_location_rules')
     if isinstance(rules, dict):
         for location in rules.get('locations') or []:
@@ -43407,6 +44327,106 @@ class LiveModelRoles(dict):
 def model_roles_now(roles) -> dict:
     """The roles as they are this moment (a LiveModelRoles read whole, under its lock)."""
     return roles.snapshot() if isinstance(roles, LiveModelRoles) else (roles if isinstance(roles, dict) else {})
+
+
+# ── the model bar below the main window: which model each piece of a run uses now (2026-12-15) ──────────
+# Ryan: "悬浮窗里显示当前使用的模型情况，比如优先级第一、第二、第三，当前正在使用的是谁；一旦变化就立即更新并提示
+# 用户，还要显示当前思考强度。这些信息要比较实时地告诉用户" (style book 5.6.2). A piece of a run's work — the planner, a
+# step, the answer — marks the model requests made on its thread as its own (model_activity_scope); every request
+# passes create_chat_completion, which tells the main window the model this piece uses now and the effort it sends
+# (note_model_activity). Only a few dict operations and one queued Qt signal: no request waits for the window.
+_MODEL_ACTIVITY_LOCAL = threading.local()
+_MODEL_ACTIVITY_SINK = {'send': None}
+_MODEL_ACTIVITY_KEYS = itertools.count(1)
+
+
+def set_model_activity_sink(send) -> None:
+    """send(event) is called on the requesting thread (the main window passes a Qt signal's emit)."""
+    _MODEL_ACTIVITY_SINK['send'] = send
+
+
+def _model_activity_send(kind: str, work, **fields) -> None:
+    send = _MODEL_ACTIVITY_SINK['send']
+    if send is None or not isinstance(work, dict):
+        return
+    try:
+        send(dict(fields, kind=kind, work=work, at=time.time()))
+    except Exception:
+        logging.debug('The model bar could not be told about a model request.', exc_info=True)
+
+
+def current_model_activity():
+    """The piece of work the model requests on this thread belong to (None: none, or not in a run)."""
+    stack = getattr(_MODEL_ACTIVITY_LOCAL, 'stack', None)
+    return stack[-1] if stack else None
+
+
+class model_activity_scope:
+    """`with model_activity_scope(capability, label):` — the model requests on this thread inside it are one piece of
+    the run's work: {'key', 'capability', 'label', 'roles' (the run's LiveModelRoles)}. Inside another piece (a
+    failover retry of a step) or with `join` (the step's tool loop on a thread of its own) it is that piece, not one
+    of its own. Outside a run (no live model table on this thread) there is no piece."""
+
+    def __init__(self, capability: str = '', label: str = '', join=None):
+        self._capability, self._label, self._join, self._own = capability, label, join, None
+
+    def __enter__(self):
+        work = self._join if isinstance(self._join, dict) else current_model_activity()
+        if work is None:
+            roles = current_model_roles()
+            if isinstance(roles, LiveModelRoles):
+                work = self._own = {'key': next(_MODEL_ACTIVITY_KEYS), 'roles': roles,
+                                    'capability': str(self._capability or 'final_answer'),
+                                    'label': str(self._label or '')}
+        _MODEL_ACTIVITY_LOCAL.__dict__.setdefault('stack', []).append(work)
+        if self._own is not None:
+            _model_activity_send('start', self._own)
+        return work
+
+    def __exit__(self, *_exc):
+        stack = getattr(_MODEL_ACTIVITY_LOCAL, 'stack', None)
+        if stack:
+            stack.pop()
+        if self._own is not None:
+            _model_activity_send('end', self._own)
+        return False
+
+
+def with_model_activity(piece_of):
+    """A method whose model requests are one piece of a run's work: piece_of(self, args, kwargs) -> (capability,
+    label, join) as model_activity_scope takes them."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def inner(self, *args, **kwargs):
+            try:
+                capability, label, join = piece_of(self, args, kwargs)
+            except Exception:
+                capability, label, join = '', '', None
+            with model_activity_scope(capability, label, join):
+                return fn(self, *args, **kwargs)
+        return inner
+    return wrap
+
+
+def note_model_activity(endpoint, model, kwargs=None) -> None:
+    """A model request is about to go out on this thread: the model bar shows it as the one its piece uses now, with
+    the effort value it carries ('' = none: the model's own default)."""
+    work = current_model_activity()
+    if not isinstance(work, dict):
+        return
+    kwargs = kwargs if isinstance(kwargs, dict) else {}
+    extra = kwargs.get('extra_body') if isinstance(kwargs.get('extra_body'), dict) else {}
+    effort = kwargs.get('reasoning_effort') or extra.get('reasoning_effort') or ''
+    _model_activity_send('use', work, address=str(endpoint or '').rstrip('/'), model=str(model or '').strip(),
+                         effort=str(effort or ''))
+
+
+def note_model_activity_failed(endpoint, model) -> None:
+    """A request of this thread's piece failed (or its model answered nothing): the next model it asks is a switch.
+    A request to another model while this one still works is a side job (a check, a summary), not a switch."""
+    work = current_model_activity()
+    if isinstance(work, dict):
+        _model_activity_send('failed', work, address=str(endpoint or '').rstrip('/'), model=str(model or '').strip())
 
 
 class LiveCouncilRoles(list):
@@ -46941,6 +47961,7 @@ def build_planner_messages(user_text: str,
                 '- Order steps so information-gathering steps (web_search, task_reasoning for research) come before synthesis or generation steps.\n'
                 '- PARALLEL steps: when the request has several INDEPENDENT facets that do not need each other\'s output — e.g. researching multiple distinct aspects of one topic, running the SAME kind of lookup across several distinct entities (each company/product/city/region separately), or drafting several alternative proposals/designs — give those steps the SAME "parallel_group" value so they run at the same time, and set depends_on_previous:false on them. Follow the group with a synthesis step (depends_on_previous:true) that combines the group. Only group READ-ONLY or GENERATIVE capabilities (web_search, web_page_read, task_reasoning, image/video/audio generation) and browser_use; NEVER put terminal_command or computer_use in a parallel_group. browser_use split rule: when one browser task must search or check SEVERAL independent keywords, entities, or pages on the same site, plan ONE browser_use step per keyword/entity and give them the SAME parallel_group (plus a synthesis step) instead of one overloaded step. ' + browser_parallel_login_clause + ' Leave parallel_group empty for ordinary sequential steps.\n'
                 '- FILES: for every step that changes or reads files on this Mac, list them as absolute paths in "files_write" (files or folders it creates, changes, deletes or renames) and "files_read" (files it needs to read); [] when none. Broccoli uses them so that tasks running in other conversations do not change the same files at the same time. Two steps that change the same file must not share a parallel_group.\n'
+                + (COORDINATOR_WAIT_PLANNER_RULE if COORDINATOR_OTHER_TASKS_HEADER in str(conversation_context or '') else '')
                 + file_copy_rule +
                 '- Web research step count: for a SINGLE topic that needs broad research, plan ONE web_search step (do not plan multiple broad web_search steps for the same topic; if verification is needed, make it a targeted verification step with a narrow missing/conflicting field, or use task_reasoning to arbitrate conflicting results). BUT when the request enumerates SEVERAL INDEPENDENT entities or items that each need the SAME kind of separate lookup — e.g. pricing for 5 named companies, specs for 4 products, weather for 3 cities — plan ONE web_search per entity and give them all the SAME parallel_group so they run at the same time, then add a synthesis step (depends_on_previous:true) that combines them; N focused parallel searches are faster and more reliable than one overloaded search. Example: "get each of Company A/B/C/D/E\'s pricing" -> five web_search steps sharing parallel_group "pricing" + one task_reasoning synthesis step.\n'
                 '- For deterministic counting, calculation, parsing, validation, or exact verification, include a task_reasoning step unless a more specific skill step handles it.\n'
@@ -46969,7 +47990,9 @@ def build_planner_messages(user_text: str,
                 'Output format:\n'
                 '{\n'
                 + ('  "disputes": [{"topic": "...", "members": ["role id"], "kind": "choice|change|direction|fact", "options": ["..."], "task_ids": ["T2"]}],\n'
-                   if council_block else '') +
+                   if council_block else '')
+                + ('  "wait_for": [{"task": "id of a running task listed above", "why": "..."}],\n'
+                   if COORDINATOR_OTHER_TASKS_HEADER in str(conversation_context or '') else '') +
                 '  "steps": [\n'
                 '    {"capability": "...", "skill_name": "only for skill steps", "goal": "...", "depends_on_previous": true, "extract": "...", "context_policy": "auto|fresh|none", "context_query": "optional focused retrieval query", "search_queries": ["only for web_search: short queries"]'
                 + archive_planner_schema
@@ -48357,6 +49380,28 @@ def specialized_auto_query_has_hint(query_text: str, hints: set[str]) -> bool:
     return any(hint in lowered for hint in hints)
 
 
+# In the planner's prompt only while other conversations are working (coordinator_planner_context starts with the header)
+COORDINATOR_OTHER_TASKS_HEADER = 'Other tasks running on this Mac right now, each in its own conversation.'
+COORDINATOR_WAIT_PLANNER_RULE = (
+    '- WAIT FOR ANOTHER TASK: other conversations are working right now (listed under "Other tasks running on this Mac '
+    'right now"). When the answer to this request sums up, reports on, checks or builds on something one of them is '
+    'recording or changing at this moment (for example: a summary of today\'s meals while another conversation is '
+    'recording a meal), name that task in "wait_for" by its id: this request then starts after it is done, with its '
+    'result. Otherwise "wait_for": []. Sharing a subject or an app is not enough, and a task that is itself listed as '
+    'waiting for this one is never named.\n')
+
+
+def normalize_plan_wait_for(value) -> list:
+    """A plan's "wait_for": [{'task': id or title, 'why'}], at most 5, each task once."""
+    out = []
+    for item in value if isinstance(value, (list, tuple)) else []:
+        item = item if isinstance(item, dict) else {'task': item}
+        task = str(item.get('task', '') or item.get('id', '') or '').strip()
+        if task and task not in [entry['task'] for entry in out]:
+            out.append({'task': task, 'why': ' '.join(str(item.get('why', '') or '').split())[:300]})
+    return out[:5]
+
+
 def normalize_planner_plan(plan: dict | None, available_skill_names: set[str] | None = None,
                            model_candidates: dict | None = None) -> dict:
     normalized = {
@@ -48435,6 +49480,9 @@ def normalize_planner_plan(plan: dict | None, available_skill_names: set[str] | 
     if 'continues_previous' in plan:   # autonomous: does the message continue an unfinished task?
         value = plan.get('continues_previous')
         normalized['continues_previous'] = value is True or str(value).strip().lower() == 'true'
+    wait_for = normalize_plan_wait_for(plan.get('wait_for'))
+    if wait_for:   # the running tasks of other conversations whose result this one needs first (2026-12-17)
+        normalized['wait_for'] = wait_for
     if isinstance(plan.get('disputes'), list):   # the roles' council: where the roles disagree
         normalized['disputes'] = [dict(item) for item in plan['disputes'][:12] if isinstance(item, dict)]
     return normalized
@@ -49899,6 +50947,58 @@ def render_agent_conversation_shell_html(dark: bool) -> str:
               if (token === bottomSettleToken && !userMovedSinceRestore) settleBottom(10, 0, token);
             }, 350);
           }
+          window.broccoliStickToBottom = stickToBottom;
+          // 正在回答的这一段让开了（♻️ View）：不再替它把旧对话钉在最底下，他接下来自己看
+          window.broccoliStopStick = function(){ if (restoreAnchor === BOTTOM) forgetRestoreAnchor(); else bottomSettleToken += 1; };
+          // 2026-12-15：生成中的那一段换成排好版的：把新的一问一答放到刚才它在屏幕上的位置。
+          // o.mode: question = 这一问的标签放在离上边 o.y；text = 刚才最上面那行字（o.text）放在 o.y；
+          // bottom = 最底下；section = 旧对话最后一段（o.index）留在换内容前的位置，o.fallback = 没记到时改用的。
+          // 返回 drift：已经滚到头、还差多少没对上（正 = 现在偏低）。
+          window.broccoliPlaceNewAnswer = function(o){
+            if (o.mode === 'section') {
+              // 旧对话最后一段换内容前在哪（换之前记下的）；没记到就按 fallback 对位
+              const keep = window.__broccoliKeepSection;
+              if (keep && Number(keep.index) === Number(o.index)) o = Object.assign({}, o, {y: keep.y});
+              else if (o.fallback) return window.broccoliPlaceNewAnswer(o.fallback);
+              else return {ok:false};
+            }
+            const first = window.broccoliEnsureMessage(o.index);
+            if (!first) return {ok:false};
+            const container = root();
+            const start = first.closest('.chat-display-message') || first;
+            let seen = false;
+            for (const section of Array.from(container.children)) {
+              if (section === start) seen = true;
+              if (!seen) continue;
+              section.style.contentVisibility = 'visible';
+              section.style.contain = 'layout style paint';
+            }
+            userMovedSinceRestore = false;
+            restoreGuardUntil = Date.now() + 600;
+            if (o.mode === 'bottom') { stickToBottom(); return {ok:true, mode:'bottom', drift:0}; }
+            let section = start, node = start.querySelector('.qa-label') || first, found = 'question';
+            if (o.mode === 'section') { node = start; found = 'section'; }
+            if (o.mode === 'text') {
+              const answer = start.nextElementSibling || start;
+              const squeeze = function(t){ return String(t || '').replace(/[\\s*_`#>|~-]+/g, ''); };
+              const want = squeeze(o.text).slice(0, 40);
+              const nodes = want ? Array.from(answer.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,tr,pre,blockquote')) : [];
+              const hit = nodes.filter(function(n){ return squeeze(n.textContent).indexOf(want) >= 0; }).pop();
+              section = answer; found = hit ? 'text' : 'share';
+              node = hit || answer;
+            }
+            const box = node.getBoundingClientRect(), top = section.getBoundingClientRect().top;
+            const inside = (found === 'share') ? box.height * Math.max(0, Math.min(1, Number(o.share) || 0)) : 0;
+            const anchor = {index: Number(section.getAttribute('data-message-index')),
+                            offset: Number(o.y) - (box.top + inside - top)};
+            forgetRestoreAnchor();
+            const target = applyAnchor(anchor);
+            if (!target) return {ok:false};
+            restoreAnchor = anchor;
+            restoreWatchUntil = Date.now() + 5000;
+            settleAnchor(anchor, 12, 0);
+            return {ok:true, mode:found, drift: anchorDrift(anchorTarget(anchor))};
+          };
           // 阅读目标（某一块内容，或“底部”）还在原位吗。
           function onTarget(){
             if (restoreAnchor === BOTTOM) return bottomGap() <= 2;
@@ -51107,7 +52207,7 @@ def translate_query_to_english_keywords(query: str) -> str:
     if cached is not None:
         return cached
 
-    profile = load_active_settings_profile()
+    profile = side_job_profile(SIDE_JOB_MEMORY)
     api_key = str(profile.get('api_key', '')).strip()
     model = str(profile.get('model', '')).strip()
     if not api_key or not model:
@@ -51136,7 +52236,7 @@ def translate_query_to_english_keywords(query: str) -> str:
     translated = ''
     try:
         client = create_openai_client(api_key, endpoint, timeout)
-        response = create_chat_completion_with_failover('final_answer', 
+        response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
             client,
             endpoint=endpoint,
             model=model,
@@ -51192,6 +52292,16 @@ def clone_messages_as_text(messages: list[dict]) -> list[dict]:
     return cloned
 
 
+def turns_for_the_summary(record: dict) -> list:
+    """The turns a conversation's summary is made of: all but a last one still without an answer (2026-12-17: the
+    question just sent counted as one, so a model was asked to sum it up before it could be answered — half a minute
+    in a conversation's first question). It is summed up once it has its answer."""
+    turns = list((record.get('display') or {}).get('turns') or [])
+    if turns and not str(turns[-1].get('answer', '') or '').strip():
+        turns.pop()
+    return turns
+
+
 def update_conversation_running_summary(record: dict,
                                         api_key: str,
                                         endpoint: str,
@@ -51203,6 +52313,7 @@ def update_conversation_running_summary(record: dict,
         record['memory']['last_summarized_turn_count'] = 0
         return record
 
+    turns = turns_for_the_summary(record)
     last_summarized = max(0, int(record.get('memory', {}).get('last_summarized_turn_count', 0) or 0))
     if last_summarized >= len(turns):
         return record
@@ -51224,6 +52335,7 @@ def update_conversation_running_summary(record: dict,
         return record
 
     existing_summary = record.get('memory', {}).get('running_summary', '').strip()
+    api_key, endpoint, model = side_job_connection(SIDE_JOB_MEMORY, api_key, endpoint, model)
     client = create_openai_client(api_key, endpoint, timeout)
     summary_messages = [
         {
@@ -51244,7 +52356,7 @@ def update_conversation_running_summary(record: dict,
               'Return the updated memory summary only.'
         },
     ]
-    response = create_chat_completion_with_failover('final_answer', 
+    response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
         client,
         endpoint=endpoint,
         model=model,
@@ -51403,7 +52515,7 @@ def _refresh_conversation_runtime_data_for_path_now(conversation_path: str,
     start_signature = conversation_messages_signature(record.get('messages', []))
     memory_mutated = False
     retrieval_mutated = False
-    turns = record.get('display', {}).get('turns', [])
+    turns = turns_for_the_summary(record)
     try:
         summarized_count = max(0, int(record.get('memory', {}).get('last_summarized_turn_count', 0) or 0))
     except (TypeError, ValueError):
@@ -51718,6 +52830,7 @@ def _summarize_history_text_uncached(text: str, role_label: str, api_key: str, e
     batches = _split_text_for_summary_batches(text)
     if not batches:
         return '', False
+    api_key, endpoint, model = side_job_connection(SIDE_JOB_MEMORY, api_key, endpoint, model)
 
     def summarize_piece(piece: str, piece_target: int, label: str) -> str:
         client = create_openai_client(api_key, endpoint, timeout)
@@ -51740,7 +52853,7 @@ def _summarize_history_text_uncached(text: str, role_label: str, api_key: str, e
                 ),
             },
         ]
-        response = create_chat_completion_with_failover('final_answer', 
+        response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
             client,
             endpoint=endpoint,
             model=model,
@@ -52215,6 +53328,502 @@ def _reset_run_process_lines(run, key: str) -> None:
     run[key] = _RunProcessLines(run, 'progress' if key == 'progress_lines' else 'status')
 
 
+# ── 2026-12-15 (style book 5.7.25): 一页里的两块——排好版的旧对话 + 正在回答的这一段 ────────────────
+# Ryan："之前回答的问题被渲染，正在被回答的问题还没被渲染，然后有很多液态玻璃的卡片……我希望这两个视图同时存在；
+# 完成回答之后再全部渲染"。以前生成一开始就把网页视图整个藏掉、换成纯文字预览，看着像换了一个窗口。
+# 现在两块叠在同一个"舞台"里上下接起来：上面是网页视图（停在最底下），下面是预览框（只放这一问和它的过程 / 回答）。
+# 接缝的位置 = boundary（离舞台上边多远）。滚动由舞台统一分：先滚预览框自己，再挪接缝，接缝到头了才交给网页。
+# 网页视图和预览框都不改大小、只挪位置，所以两块永远在同一帧里一起动，不会错开。
+LIVE_STAGE_FRAME_MS = 16
+LIVE_STAGE_GLIDE_TAU = 0.085        # 接缝滑向新位置的快慢（秒）：约 0.3 秒到位
+LIVE_STAGE_ARRIVED_WITHIN = 24       # 点：离要去的地方这么近就算到位
+LIVE_STAGE_FADE_S = 0.22            # 旧画面淡出
+LIVE_STAGE_LEAVE_S = 0.26           # ♻️ View：正在回答的这一段滑出去
+LIVE_STAGE_WAIT_PAGE_MS = 400       # 旧对话还没排好时，旧画面最多替它留多久
+LIVE_STAGE_COVER_MAX_MS = 4000      # 盖着的旧画面无论如何多久后拿掉（排版出错时也不会一直盖着）
+
+
+class _StagePicture(QWidget):
+    """换画面的那一刻盖在上面的旧画面，淡出去；点不到它。"""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
+        self.opacity = 1.0
+        self.pixmap = None
+        self.hide()
+
+    def paintEvent(self, event):
+        if self.pixmap is None or self.opacity <= 0:
+            return
+        painter = QPainter(self)
+        painter.setOpacity(self.opacity)
+        painter.drawPixmap(0, 0, self.pixmap)
+        painter.end()
+
+
+class ConversationStage(QWidget):
+    """网页视图（旧对话）和预览框（正在回答的这一段）共用的一块地方。
+    没接起来时（joined=False）谁显示谁占满，和以前一样；预览框一被藏起来就自动拆开。"""
+
+    PIN_SCRIPT = '''
+        (function(pin){
+          var root = document.getElementById('conversation-root'), doc = document.documentElement;
+          if (pin) { if (window.broccoliStickToBottom) window.broccoliStickToBottom(); else window.scrollTo(0, doc.scrollHeight); }
+          var pad = document.body ? parseFloat(getComputedStyle(document.body).paddingBottom) || 0 : 0;
+          var margin = document.body ? parseFloat(getComputedStyle(document.body).marginBottom) || 0 : 0;
+          return {height: doc.scrollHeight, view: window.innerHeight,
+                  end: root ? root.getBoundingClientRect().bottom + window.scrollY + pad + margin : doc.scrollHeight};
+        })(%s)
+    '''
+
+    def __init__(self, web, live, parent=None, on_scrolled=None):
+        super().__init__(parent)
+        self.web, self.live = web, live
+        self._on_scrolled = on_scrolled
+        web.setParent(self)
+        live.setParent(self)
+        self.setFixedWidth(web.maximumWidth())
+        self.setMinimumHeight(0)
+        policy = self.sizePolicy()
+        policy.setVerticalPolicy(QSizePolicy.Policy.Expanding)
+        self.setSizePolicy(policy)
+        self.joined = False
+        self.following = True
+        self.arrived = True         # 升上来的这一问到过位了（还在半路 = 他还没看到它）
+        self.boundary = 0.0
+        self._goal = 0.0
+        self._leaving = None        # 正在滑出去时，到位后要做的事
+        self._leave_from = None     # 滑出去从哪里、什么时候开始
+        self._waiting_pin = False
+        self._page_end = None       # 旧对话内容的末尾（网页自己的坐标）；None = 当它比一屏长
+        self.web_offset = 0.0       # 网页暂时偏开多少（换成排好版的那一刻接住位置用），滑回 0
+        self._gesture_ours = False
+        self._web_began = False
+        self._last_height = 0
+        self._token = 0
+        self.picture = _StagePicture(self)
+        self._fading = False
+        self._clock = None
+        self._timer = QTimer(self)
+        self._timer.setInterval(LIVE_STAGE_FRAME_MS)
+        self._timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._timer.timeout.connect(self._tick)
+        self._cover_timer = QTimer(self)
+        self._cover_timer.setSingleShot(True)
+        self._cover_timer.timeout.connect(self.uncover)
+        self._repin_timer = QTimer(self)
+        self._repin_timer.setSingleShot(True)
+        self._repin_timer.setInterval(30)
+        self._repin_timer.timeout.connect(self._repin)
+        live.installEventFilter(self)
+        live.viewport().installEventFilter(self)
+        live.document().documentLayout().documentSizeChanged.connect(self.content_changed)
+        web.installEventFilter(self)
+        web.page().contentsSizeChanged.connect(lambda _size: self._repin_soon())
+        self._web_targets = set()
+
+    def watch_web_target(self, proxy):
+        """网页视图真正收滚轮的那个子控件（页面载入后才有，换页时会换）。"""
+        if proxy is not None and id(proxy) not in self._web_targets:
+            self._web_targets.add(id(proxy))
+            proxy.installEventFilter(self)
+            self._web_proxy = proxy
+
+    # ── 量 ──
+    def live_height(self) -> float:
+        """这一段文字本身有多高。"""
+        return float(self.live.document().documentLayout().documentSize().height())
+
+    def live_need(self) -> float:
+        """完整露出这一段要多高：文字加预览框自己上下的留白。漏了留白，不满一屏时整段会摆低那么多，
+        最后一行被切掉半截，行末能点的字落到底栏上面那条链接触发条里。
+        （留白看 contentsRect：预览框藏着时 viewport 的大小还没更新，不能拿来减。）"""
+        return self.live_height() + self.live.height() - self.live.contentsRect().height()
+
+    def top_limit(self) -> float:
+        """接缝最低能到哪里：旧对话的末尾刚好完整露出来（旧对话不满一屏时，就在它的末尾）。"""
+        height = float(self.height())
+        return height if self._page_end is None else max(0.0, min(height, float(self._page_end)))
+
+    def rest(self) -> float:
+        """贴着最新内容时接缝该在哪里。"""
+        return max(0.0, min(self.top_limit(), self.height() - self.live_need()))
+
+    def live_bar(self):
+        return self.live.verticalScrollBar()
+
+    def at_bottom(self) -> bool:
+        bar = self.live_bar()
+        return self.boundary <= self.rest() + 2 and (self.boundary > 0.5 or bar.value() >= bar.maximum() - 2)
+
+    def reading_history(self) -> bool:
+        """正在回答的这一段整个滚出了画面：他在看旧对话。"""
+        return self.joined and not self.following and self.boundary >= self.top_limit() - 0.5
+
+    def may_stick(self) -> bool:
+        """预览框自己的滚动条可不可以贴着最底下（接起来时由舞台说了算）。"""
+        return not self.joined or self.following
+
+    def web_at_bottom(self) -> bool:
+        page = self.web.page()
+        try:
+            return page.scrollPosition().y() + self.web.height() >= page.contentsSize().height() - 2
+        except RuntimeError:
+            return True
+
+    @staticmethod
+    def motion_reduced() -> bool:
+        return ProcessCardDrip.motion_reduced()
+
+    # ── 接起来 / 拆开 ──
+    def join(self, slide: bool = True):
+        """预览框接到旧对话下面。slide：从底栏那边升上来；否则直接在位置上。"""
+        self._token += 1
+        self.joined = True
+        self.following = True
+        self._leaving = None
+        self.web_offset = 0.0
+        self.live.raise_()
+        if self.picture.isVisible():
+            self.picture.raise_()
+        self._page_end = None
+        slide = slide and not self.motion_reduced()
+        self.boundary = self._goal = float(self.height()) if slide else self.rest()
+        self.arrived = not slide
+        self._waiting_pin = True       # 网页先滚到最底下、量好末尾在哪里，再开始滑
+        self.pin()
+        token = self._token
+        QTimer.singleShot(160, lambda: self._pinned(token, None))
+        self.relayout()
+
+    def unjoin(self):
+        if not self.joined:
+            return
+        self._token += 1
+        self.joined = False
+        self._leaving = None
+        self._waiting_pin = False
+        self.boundary = self._goal = 0.0
+        self.relayout()
+
+    def slide_out(self, done):
+        """正在回答的这一段往下滑出去（♻️ View）；到位后 done()。"""
+        if not self.joined or self.motion_reduced():
+            done()
+            return
+        self.following = False
+        self._leaving = done
+        self._goal = self.top_limit()
+        self._leave_from = (self.boundary, None)     # 开始的时刻 = 第一帧
+        self._token += 1        # 还没回来的"钉在最底下"都作废
+        self._repin_timer.stop()
+        try:
+            self.web.page().runJavaScript('window.broccoliStopStick && window.broccoliStopStick();')
+        except RuntimeError:
+            pass
+        self._run()
+
+    def rise_alone(self):
+        """第一问（没有旧对话可接）：预览框从底栏那边升上来，原来的起始页被它推上去。"""
+        if self.motion_reduced() or self.joined:
+            return
+        self.boundary = float(self.height())
+        self._goal = 0.0
+        self.relayout()
+        self._run()
+
+    # ── 网页那一半：停在最底下，量末尾 ──
+    def pin(self, measure_only: bool = False):
+        token = self._token
+        try:
+            self.web.page().runJavaScript(self.PIN_SCRIPT % ('false' if measure_only else 'true'),
+                                          lambda result: self._pinned(token, result))
+        except RuntimeError:
+            pass
+
+    def _pinned(self, token, result):
+        if token != self._token or not self.joined:
+            return
+        if isinstance(result, dict):
+            try:
+                self._page_end = float(result['end']) if float(result['height']) <= float(result['view']) + 1 else None
+            except (KeyError, TypeError, ValueError):
+                self._page_end = None
+        elif not self._waiting_pin:
+            return
+        if self._waiting_pin:
+            self._waiting_pin = False
+            self._goal = self.rest()
+            if self.boundary < self.height() - 0.5:
+                self.boundary = self._goal
+            QTimer.singleShot(350, lambda t=token: self.pin() if t == self._token and not self.reading_history() else None)
+        elif self.following:
+            self._goal = min(self._goal, self.rest())
+        self.relayout()
+        self._run()
+
+    def _repin_soon(self):
+        if self.joined and not self._repin_timer.isActive():
+            self._repin_timer.start()
+
+    def _repin(self):
+        """旧对话的高度变了（图片、公式晚到）：只要接缝还在画面里，它就得停在最底下。"""
+        if self.joined and not self.reading_history() and self._leaving is None:
+            self.pin()
+
+    # ── 内容和大小变了 ──
+    def content_changed(self, *_args):
+        if not self.joined or self._waiting_pin or self._leaving is not None:
+            return
+        if self.following:
+            # 只往上走：卡片收成一行、步骤换掉时内容变矮，这一问留在原处，不把它又推下去
+            self._goal = min(self._goal, self.rest())
+            if abs(self._goal - self.boundary) > 0.5:
+                self._run()
+
+    def follow_bottom(self):
+        self.following = True
+        self._goal = min(self._goal, self.rest())
+        bar = self.live_bar()
+        bar.setValue(bar.maximum())
+        self._run()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        height = self.height()
+        if self.joined:
+            grown = height - self._last_height
+            if self._waiting_pin:
+                if self.boundary >= self._last_height - 0.5:
+                    self.boundary = self._goal = float(height)
+            elif self.following:
+                self.boundary = self._goal = max(0.0, min(self._goal + grown, self.rest()))
+            else:
+                self.boundary = self._goal = max(0.0, min(self.boundary, self.top_limit()))
+            self._repin_soon()
+        self._last_height = height
+        self.relayout()
+
+    def relayout(self):
+        width, height = self.width(), self.height()
+        boundary = int(round(self.boundary))
+        if self.joined:
+            web_y = int(round(min(0.0, self.boundary - self.top_limit()) + self.web_offset))
+            live_y = boundary
+        else:
+            web_y = int(round(self.web_offset))
+            live_y = boundary
+        for widget, y in ((self.web, web_y), (self.live, live_y)):
+            rect = QRect(0, y, width, height)
+            if widget.geometry() != rect:
+                widget.setGeometry(rect)
+
+    # ── 动画 ──
+    def _run(self):
+        if not self._timer.isActive():
+            self._clock = None
+            self._timer.start()
+
+    def _tick(self):
+        now = time.monotonic()
+        # 第一帧按一帧算：发出去那一下程序还忙着（几十毫秒），不把这段时间算进去，动画从忙完那一刻才开始走，不跳一大步
+        step = LIVE_STAGE_FRAME_MS / 1000.0 if self._clock is None else min(0.05, max(0.001, now - self._clock))
+        self._clock = now
+        share = 1.0 if self.motion_reduced() else 1.0 - math.exp(-step / LIVE_STAGE_GLIDE_TAU)
+        busy = False
+        leave = self._leave_from
+        if self._leaving is not None and leave is not None:
+            # 滑出去：定长、越走越快（慢慢靠近的那种尾巴会拖 0.6 秒才真正到位）
+            begin, start = leave
+            if start is None:
+                start = now - step
+                self._leave_from = (begin, start)
+            progress = 1.0 if self.motion_reduced() else min(1.0, (now - start) / LIVE_STAGE_LEAVE_S)
+            self.boundary = begin + (self._goal - begin) * progress * progress
+            busy = progress < 1.0
+            if not busy:
+                self._leave_from = None
+        elif abs(self._goal - self.boundary) > 0.5:
+            self.boundary += (self._goal - self.boundary) * share
+            busy = True
+        else:
+            self.boundary = float(self._goal)
+        if not self.arrived and not self._waiting_pin and self.boundary <= self._goal + LIVE_STAGE_ARRIVED_WITHIN:
+            self.arrived = True
+        if abs(self.web_offset) > 0.5:
+            if not self.picture.isVisible():      # 旧画面还在时偏移不动：淡出的两层要对得上
+                self.web_offset -= self.web_offset * share
+                busy = True
+        else:
+            self.web_offset = 0.0
+        if self._fading:
+            self.picture.opacity -= step / LIVE_STAGE_FADE_S
+            busy = True
+            if self.picture.opacity <= 0 or self.motion_reduced():
+                self._drop_picture()
+            else:
+                self.picture.update()
+        self.relayout()
+        if not busy:
+            self._timer.stop()
+            done, self._leaving = self._leaving, None
+            if callable(done):
+                done()
+
+    # ── 旧画面盖一下再淡出 ──
+    def cover(self) -> bool:
+        """把现在看到的样子拍下来盖在最上面：下面换内容、排版、对位置都看不见。"""
+        if self.width() <= 0 or self.height() <= 0 or not self.isVisible():
+            return False
+        if self.picture.isVisible() and not self._fading:
+            self._cover_timer.start(LIVE_STAGE_COVER_MAX_MS)
+            return True     # 已经盖着
+        was = self.picture.isVisible()
+        if was:
+            self.picture.hide()
+        pixmap = self.grab()
+        if self.live.isVisible():
+            self._paint_cards(pixmap)
+        self.picture.pixmap = pixmap
+        self.picture.opacity = 1.0
+        self._fading = False
+        self.picture.setGeometry(self.rect())
+        self.picture.show()
+        self.picture.raise_()
+        self._cover_timer.start(LIVE_STAGE_COVER_MAX_MS)
+        return True
+
+    def _paint_cards(self, pixmap):
+        """过程卡片的玻璃和里面的字由系统画，拍不进去：照没有玻璃时的样子补上。"""
+        painter = None
+        try:
+            for card in self.live.viewport().findChildren(RunProcessCard):
+                if not card.isVisible() or not getattr(card, '_liquid_glass_active', False):
+                    continue
+                if painter is None:
+                    painter = QPainter(pixmap)
+                    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.save()
+                painter.translate(card.mapTo(self, QPoint(0, 0)))
+                card.paint_solid(painter)
+                painter.drawImage(card.rect(), render_glass_foreground(card))
+                painter.restore()
+        except Exception:
+            logging.exception('The step cards could not be drawn into the picture of the conversation.')
+        finally:
+            if painter is not None:
+                painter.end()
+
+    def uncover(self):
+        self._cover_timer.stop()
+        if self.picture.isVisible() and not self._fading:
+            self._fading = True
+            self._run()
+
+    def _drop_picture(self):
+        self._fading = False
+        self._cover_timer.stop()
+        self.picture.hide()
+        self.picture.pixmap = None
+
+    # ── 问题导航 ──
+    def show_question(self):
+        """这一问放到最上面（下面的内容不够一屏就放到够得着的最上面）。"""
+        self.live_bar().setValue(0)
+        self._goal = self.rest()
+        self.following = self.live_need() <= self.height()
+        self._run()
+
+    def show_history(self):
+        """让出画面给旧对话（问题导航点了以前的问题）。"""
+        self.following = False
+        self._goal = self.top_limit()
+        self._run()
+
+    # ── 滚动 ──
+    def scroll_by(self, dy: float) -> float:
+        """dy > 0 = 往回看旧的。返回没用掉的（接缝和预览框都到头了，剩下的归网页）。"""
+        bar = self.live_bar()
+        if dy > 0:
+            used = min(dy, float(bar.value()))
+            if used:
+                bar.setValue(int(round(bar.value() - used)))
+                dy -= used
+            if dy > 0:
+                used = max(0.0, min(dy, self.top_limit() - self.boundary))
+                self.boundary += used
+                dy -= used
+            self.following = False
+        elif dy < 0:
+            left = -dy
+            used = max(0.0, min(left, self.boundary - min(self.boundary, self.rest())))
+            self.boundary -= used
+            left -= used
+            if left > 0 and self.boundary <= 0.5:
+                used = min(left, float(bar.maximum() - bar.value()))
+                bar.setValue(int(round(bar.value() + used)))
+                left -= used
+            dy = -left
+            self.following = self.at_bottom()
+        self._goal = self.boundary
+        self.relayout()
+        return dy
+
+    def _scroll_page(self, dy: float):
+        try:
+            self.web.page().runJavaScript('window.scrollBy(0, %.2f);' % -dy)
+        except RuntimeError:
+            pass
+
+    def _take_wheel(self, event, over_live: bool) -> bool:
+        """接起来时滚轮都先到这里。True = 用掉了。"""
+        if not self.joined:
+            return False
+        phase = event.phase()
+        pixels, angle = event.pixelDelta(), event.angleDelta()
+        dx, dy = (pixels.x(), pixels.y()) if not pixels.isNull() else (angle.x() / 120.0 * 48, angle.y() / 120.0 * 48)
+        away = self.boundary >= self.top_limit() - 0.5
+        if phase == Qt.ScrollPhase.ScrollEnd and not over_live and self._web_began:
+            self._web_began = False
+            return False        # 网页见过这一下手势的开头，也让它见到结尾
+        if phase == Qt.ScrollPhase.ScrollBegin:
+            self._gesture_ours = over_live or not away
+            self._web_began = not self._gesture_ours
+        elif phase == Qt.ScrollPhase.NoScrollPhase:
+            self._gesture_ours = over_live or not away
+        if not over_live and not self._gesture_ours:
+            # 正在看旧对话：网页自己滚（有惯性）；滚到它的最底下还往下，接着滚正在回答的这一段
+            if dy < 0 and abs(dy) >= abs(dx) and self.web_at_bottom():
+                self._gesture_ours = True
+            else:
+                return False
+        elif not over_live and abs(dx) > abs(dy) and phase == Qt.ScrollPhase.NoScrollPhase:
+            return False        # 旧回答里的宽表格、代码块左右滚
+        if callable(self._on_scrolled):
+            self._on_scrolled()
+        if self._waiting_pin or self._leaving is not None:
+            return True
+        if dy < 0 and away and not self.web_at_bottom():
+            self._scroll_page(dy)
+        elif dy:
+            left = self.scroll_by(dy)
+            if left > 0:
+                self._scroll_page(left)
+        return True
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        if kind == QEvent.Type.Wheel:
+            over_live = obj is self.live.viewport() or obj is self.live
+            return self._take_wheel(event, over_live)
+        if kind == QEvent.Type.HideToParent and obj is self.live:
+            self.unjoin()
+            self.boundary = self._goal = 0.0
+        return False
+
+
 class _ProcessCardViewportFilter(QObject):
     """预览框换了宽高（窗口拉大、侧栏开合）：卡片跟着重新摆。"""
 
@@ -52226,6 +53835,38 @@ class _ProcessCardViewportFilter(QObject):
         if event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
             QTimer.singleShot(0, self._callback)
         return False
+
+
+class _SentLineClickFilter(QObject):
+    """(5.7.26) The preview's lines for what was sent while it answers: their last words ("Ask it after this
+    answer instead", "Give it to the work now instead", "Delete") are clicked like links — a pointing hand over
+    them, a left press does it."""
+
+    def __init__(self, owner, parent=None):
+        super().__init__(parent)
+        self._owner = owner
+
+    def eventFilter(self, watched, event):
+        kind = event.type()
+        if kind not in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove, QEvent.Type.Leave):
+            return False
+        try:
+            if kind == QEvent.Type.Leave:
+                watched.unsetCursor()
+                return False
+            action = self._owner._sent_line_action_at(event.position().toPoint())
+        except Exception:
+            return False
+        if kind == QEvent.Type.MouseMove:
+            if action is not None:
+                watched.setCursor(Qt.CursorShape.PointingHandCursor)
+            else:
+                watched.unsetCursor()
+            return False
+        if action is None or event.button() != Qt.MouseButton.LeftButton:
+            return False
+        QTimer.singleShot(0, action)
+        return True
 
 
 class RunProcessCard(QWidget):
@@ -52304,6 +53945,11 @@ class RunProcessCard(QWidget):
         if getattr(self, '_liquid_glass_active', False):
             return   # 玻璃就是卡片本身，管着里面的字
         painter = QPainter(self)
+        self.paint_solid(painter)
+        painter.end()
+
+    def paint_solid(self, painter):
+        """没有玻璃时的样子（也给换画面时拍下来的那张旧画面用，见 ConversationStage.cover）。"""
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         path = smooth_round_rect_path(rect, self.RADIUS)
@@ -52322,7 +53968,6 @@ class RunProcessCard(QWidget):
         painter.setBrush(QBrush(highlight))
         inner = smooth_round_rect_path(rect.adjusted(1.5, 1.5, -1.5, -1.5), max(4, self.RADIUS - 2))
         painter.drawPath(inner)
-        painter.end()
 
     # ── 内容 ──
     def set_content(self, key: str, title: str, body: str, collapsed: bool, on_expand=None, toggle=False) -> None:
@@ -54013,6 +55658,82 @@ def agent_live_notes_progress_line(notes: list[dict]) -> str:
     return _tr('📝 Your note reached the running step: {notes}').format(notes=' / '.join(texts))
 
 
+# ── 2026-12-15 (style book 5.7.26): one input for everything sent while an answer runs ──
+# Ryan: "把 Add note 和 Queue 合在一起……用户只用在主输入框里输入，随时发送"; "可以，由模型判断". What is typed and
+# sent while the Agent works goes either to the work going on now (a note: the next model call of the running step
+# or answer reads it) or after it (the queue: asked as its own question when this answer is done). A model decides;
+# when it is not sure, or cannot be asked, it waits for the answer (nothing running is disturbed by mistake). The
+# person sees which, in the conversation, and can turn it the other way or delete it.
+INCOMING_JUDGE_TIMEOUT_SECONDS = 25
+INCOMING_JUDGE = {'judge': None}        # tests: a stand-in (prompt) -> the model's text
+
+
+def build_incoming_judge_prompt(request: str, doing: str, message: str) -> str:
+    return (
+        'An assistant is working on a request from a person. While it works, the person sent one more message. '
+        'Decide where that message goes.\n'
+        '- "now": it is about the work going on: it corrects, narrows, extends or changes what is being done, gives '
+        'information or a file the work needs, or says how to do it. The running work takes it in at once.\n'
+        '- "later": it is a separate request or question of its own, which gets its own answer after the current '
+        'work is done.\n'
+        'When you are not sure, say "later".\n\n'
+        'Request being worked on:\n%s\n\nWhat the assistant is doing now:\n%s\n\nThe new message:\n%s\n\n'
+        'Reply with JSON only: {"when": "now|later", "sure": true|false}'
+        % (delivery_shown_text(request, 4000), delivery_shown_text(doing, 2500) or '(starting)',
+           delivery_shown_text(message, 4000)))
+
+
+def parse_incoming_verdict(text) -> str:
+    """The judge's text -> 'now' / 'later'. Anything else, or not sure: 'later'."""
+    data = text if isinstance(text, dict) else parse_json_object_from_text(str(text or ''))
+    if not isinstance(data, dict):
+        return 'later'
+    when = str(data.get('when', '') or '').strip().lower()
+    sure = data.get('sure', True)
+    if isinstance(sure, str):
+        sure = sure.strip().lower() not in ('false', 'no', '0', '')
+    return 'now' if when == 'now' and bool(sure) else 'later'
+
+
+def judge_incoming_message(prompt: str, *, writer_model: str = '') -> tuple:
+    """(verdict, judge name). The review models in order (Settings › Automatic approval › Review model; not set: the
+    planner and the other working profiles); none answers in time: ('later', '')."""
+    hook = INCOMING_JUDGE.get('judge')
+    if callable(hook):
+        try:
+            return parse_incoming_verdict(hook(prompt)), 'test'
+        except Exception:
+            logging.exception('The incoming-message judge (test) failed.')
+            return 'later', ''
+    try:
+        profiles = [profile for profile in approval_review_profiles(writer_model=writer_model)
+                    if str(profile.get('api_key', '') or '').strip()]
+    except Exception:
+        logging.exception('The judging models could not be listed.')
+        return 'later', ''
+    for profile in profiles[:2]:
+        try:
+            text = _approval_review_wait(
+                lambda chosen=profile: _approval_review_chat(chosen, prompt, INCOMING_JUDGE_TIMEOUT_SECONDS),
+                None, INCOMING_JUDGE_TIMEOUT_SECONDS)
+        except Exception as exc:
+            logging.warning('Judging a message sent during an answer with %s failed: %s', profile.get('name', ''), exc)
+            continue
+        return parse_incoming_verdict(text), str(profile.get('name', '') or '')
+    return 'later', ''
+
+
+# What the model is told when a note came while it was writing the answer: the answer goes on, in the same place.
+AGENT_NOTE_CONTINUE_TEXT = (
+    'The person added the instruction above while you were writing your answer. What you wrote so far stays as it is '
+    'and the person has already read it: continue from exactly where it stopped, without repeating it, and follow the '
+    'added instruction from here on. If it changes something you already wrote, say so briefly where you continue.')
+
+
+class IncomingJudgeSignals(QObject):
+    decided = pyqtSignal(str, str, str, str)     # run id, item id, 'now' / 'later', judge name
+
+
 class AsyncPreflightSignals(QObject):
     progress = pyqtSignal(str)
     plan_update = pyqtSignal(object)
@@ -54397,6 +56118,23 @@ class AsyncPreflightThread(threading.Thread):
             attachment_carryover_block = build_conversation_attachment_carryover_block(
                 history_messages, attachment_records)
             effective_shared_context = ''
+            # the results of other conversations' tasks this request needs (the plan's "wait_for", 2026-12-17)
+            awaited = {'names': [], 'seen': set(), 'block': '', 'lock': threading.Lock()}
+
+            def take_in_awaited(names=None) -> None:
+                """Wait for the tasks the plan named and give what they brought to every step and to the answer.
+                Each is waited for once; a second caller (the roles' tasks run side by side) waits for the first."""
+                nonlocal effective_shared_context
+                with awaited['lock']:
+                    fresh = [n for n in (names if names is not None else awaited['names']) or []
+                             if n['task'] not in awaited['seen']]
+                    if not fresh:
+                        return
+                    awaited['seen'].update(n['task'] for n in fresh)
+                    block = owner.coordinator_wait_for_results(self.config, fresh, self._stop_event, progress, plan_update)
+                    if block:
+                        awaited['block'] = '\n\n'.join(b for b in [awaited['block'], block] if b)
+                        effective_shared_context = '\n\n'.join(b for b in [block, effective_shared_context] if b)
 
             def apply_context() -> None:
                 nonlocal attachment_context, attachment_references, prompt_history_messages, history
@@ -54414,6 +56152,8 @@ class AsyncPreflightThread(threading.Thread):
                         block for block in [effective_shared_context, attachment_carryover_block]
                         if str(block or '').strip()
                     ).strip()
+                if awaited['block']:      # (taken in while the roles talked)
+                    effective_shared_context = '\n\n'.join(b for b in [awaited['block'], effective_shared_context] if b)
 
             attachment_context = ''
             attachment_references = ''
@@ -54531,6 +56271,9 @@ class AsyncPreflightThread(threading.Thread):
                     # The coordinator first (2026-11-09): the files this plan changes are reserved
                     # across conversations — it waits while another conversation changes one of them,
                     # or the request goes to that conversation / is dropped as a duplicate (phase 3).
+                    take_in_awaited(plan_to_run.get('wait_for'))
+                    if self._stop_event.is_set():
+                        return []
                     go = owner.coordinator_wait_for_go(self.config, plan_to_run, self._stop_event, progress,
                                                        plan_update)
                     if go.get('outcome') in ('replan', 'merged', 'cancelled') and autonomy_state is not None:
@@ -54664,8 +56407,20 @@ class AsyncPreflightThread(threading.Thread):
 
                     def run_clerk(block, on_step):
                         stream = CouncilStepStream()
+                        written = []
 
                         def on_delta(delta):
+                            if not written or written[-1] is not None:
+                                written.append(str(delta or ''))
+                                so_far = ''.join(written)
+                                named = re.search(r'"wait_for"\s*:\s*(\[[^\]]*\])', so_far)
+                                if named or '"steps"' in so_far:
+                                    written.append(None)
+                                if named:     # (it comes before "steps": known before the first task starts)
+                                    try:
+                                        awaited['names'] = normalize_plan_wait_for(json.loads(named.group(1)))
+                                    except ValueError:
+                                        pass
                             for raw in stream.feed(delta):
                                 step = normalize_step(raw)
                                 if step is not None:
@@ -54674,12 +56429,14 @@ class AsyncPreflightThread(threading.Thread):
                         group_note = ''
                         if conversation_path and guest_share_for_request(self.config.get('remote_request')) is None:
                             group_note = conversation_group_siblings_note(conversation_path, with_tool=False)
-                        return owner._plan_specialized_request(
+                        clerk_plan = owner._plan_specialized_request(
                             effective_question_text, attachment_records,
                             '\n\n'.join(block for block in [planner_conversation_context, group_note, coordination_note] if block),
                             editor_note=str(self.config.get('editor_planner_note', '') or ''),
                             archive_note=str(self.config.get('step_archive_planner_note', '') or ''),
                             run_id=run_id, auto_approve=auto_approve_on, council_block=block, on_delta=on_delta)
+                        awaited['names'] = list((clerk_plan or {}).get('wait_for') or []) or awaited['names']
+                        return clerk_plan
 
                     task_notes = {}       # task id -> notes for it not handed over yet (from the roles and the user)
                     user_seen = {}        # task id -> how many of the user's notes it has
@@ -54708,6 +56465,9 @@ class AsyncPreflightThread(threading.Thread):
                             if self._stop_event.is_set() or task['stop'].is_set():
                                 return []
                         if context_failed or self._stop_event.is_set() or task['stop'].is_set():
+                            return []
+                        take_in_awaited()
+                        if self._stop_event.is_set() or task['stop'].is_set():
                             return []
                         step = copy.deepcopy(task['step'])
                         step_id = task['step_id']
@@ -54850,6 +56610,7 @@ class AsyncPreflightThread(threading.Thread):
                         block for block in [effective_question_text, after_planning_supplement_context]
                         if str(block or '').strip()
                     ).strip()
+                take_in_awaited((plan.get('wait_for') or []) + awaited['names'])     # (also when nothing else is planned)
                 if plan.get('steps') and not plan.get('council'):   # (the roles' tasks ran already)
                     step_results = execute_round(plan)
                     outcome = getattr(self, '_coordinator_outcome', None)
@@ -55103,9 +56864,10 @@ class ExternalAnswerPostprocessThread(threading.Thread):
         if not raw_answer:
             self.signals.finished.emit(result)
             return
-        api_key = str(self.config.get('api_key', '') or '').strip()
-        model = str(self.config.get('model', '') or '').strip()
-        endpoint = str(self.config.get('endpoint', '') or '').strip()
+        # the External answers row of Settings › Models › Side-job models (691); nothing chosen there = the run's own
+        api_key, endpoint, model = side_job_connection(
+            SIDE_JOB_EXTERNAL, str(self.config.get('api_key', '') or '').strip(),
+            str(self.config.get('endpoint', '') or '').strip(), str(self.config.get('model', '') or '').strip())
         try:
             timeout = int(self.config.get('timeout', 60) or 60)
         except (TypeError, ValueError):
@@ -55156,7 +56918,7 @@ class ExternalAnswerPostprocessThread(threading.Thread):
         ]
         try:
             client = create_openai_client(api_key, endpoint, timeout)
-            response = create_chat_completion_with_failover('final_answer', 
+            response = create_chat_completion_with_failover(SIDE_JOB_EXTERNAL,
                 client,
                 endpoint=endpoint,
                 model=model,
@@ -58361,6 +60123,7 @@ def tool_activity_kind(tool_meta, function_name: str, arguments: dict) -> str:
         return {
             'ask': _tr('Asking another task through the coordinator'),
             'answer': _tr('Answering another task through the coordinator'),
+            'wait': _tr('Waiting for another conversation\'s result'),
             'reserve': _tr('Telling the coordinator which files come next'),
         }.get(str((arguments or {}).get('action', '') or '').strip().lower(), _tr('Reading what other tasks are doing'))
     if runtime == 'handler':
@@ -58999,6 +60762,28 @@ class AsyncChatThread(threading.Thread):
             self.signals.status.emit(_tr('Applying user-added instruction'))
         return block
 
+    def _note_waiting(self) -> bool:
+        """(5.7.26) The person sent something to the work going on, and this answer has not read it yet."""
+        pending = self.config.get('supplement_pending')
+        if not callable(pending):
+            return False
+        try:
+            return bool(pending())
+        except Exception:
+            return False
+
+    def _note_continue_messages(self, messages: list[dict], written: str) -> list[dict]:
+        """(5.7.26) The request again, what it wrote so far, then the note: it goes on from where it stopped."""
+        block = self._consume_supplement_instruction(continuation=False)
+        out = list(messages)
+        if str(written or '').strip():
+            out.append({'role': 'assistant', 'content': written})
+        elif not block:
+            return out
+        out.append({'role': 'user', 'content': (block + '\n\n' + AGENT_NOTE_CONTINUE_TEXT) if block else
+                    'Continue from exactly where your answer stopped, without repeating it.'})
+        return out
+
     def _reasoning_kwargs(self) -> dict:
         # 主进程已按档案翻译好实际值（仅专项计划的 finalize 才设）。
         value = str(self.config.get('reasoning_effort_param', '') or '').strip()
@@ -59019,6 +60804,13 @@ class AsyncChatThread(threading.Thread):
         for response in response_stream:
             if self._stop_event.is_set():
                 return ''.join(chunks), 'stopped', citation_urls
+            if self._note_waiting():
+                # (5.7.26) a note came while it writes: stop here, what is written stays; run() goes on with the note
+                try:
+                    response_stream.close()
+                except Exception:
+                    pass
+                return ''.join(chunks), 'user_note', citation_urls
             if not getattr(response, 'choices', None):
                 for url in extract_perplexity_citation_urls(getattr(response, 'citations', None)):
                     if url not in citation_urls:
@@ -59055,9 +60847,10 @@ class AsyncChatThread(threading.Thread):
         self._tool_stream_emitted = True
         self.signals.delta.emit(text)
 
-    def _reset_streamed_answer(self):
+    def _reset_streamed_answer(self, keep_prefix: bool = True):
         """Take back what a tool-loop round streamed into the preview (text before a tool call, or
-        an attempt that falls back): without streaming it was never shown."""
+        an attempt that falls back): without streaming it was never shown.
+        keep_prefix (5.7.26): what it wrote before a note came stays (it is part of the answer)."""
         if getattr(self, '_tool_stream_emitted', False):
             self._tool_stream_emitted = False
             reset = getattr(self.signals, 'answer_reset', None)
@@ -59065,6 +60858,12 @@ class AsyncChatThread(threading.Thread):
                 reset.emit()
         self._answer_started = False
         self._emitted_any_delta = False
+        prefix = getattr(self, '_note_prefix', '')
+        if not keep_prefix:
+            self._note_prefix = ''
+        elif prefix:
+            self._answer_started = self._emitted_any_delta = self._tool_stream_emitted = True
+            self.signals.delta.emit(prefix)
 
     def _stream_tool_round(self, client, messages: list[dict], tools=None, reasoning: bool = True):
         """One request of the tool loop, streamed like a plain answer (2026-10-28: the terminal tool
@@ -59119,6 +60918,14 @@ class AsyncChatThread(threading.Thread):
                         pass
                     return {'content': ''.join(content_parts), 'tool_calls': [], 'finish_reason': 'stopped',
                             'stopped': True, 'whole': False, 'citations': citation_urls}
+                if content_parts and not calls and self._note_waiting():
+                    # (5.7.26) a note came while it writes its text: stop here, the loop goes on with the note
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+                    return {'content': ''.join(content_parts), 'tool_calls': [], 'finish_reason': 'user_note',
+                            'stopped': False, 'whole': False, 'citations': citation_urls}
                 # Perplexity puts its sources on the chunks (as the plain streamed answer reads them)
                 for url in extract_perplexity_citation_urls(getattr(chunk, 'citations', None)):
                     if url not in citation_urls:
@@ -59201,6 +61008,9 @@ class AsyncChatThread(threading.Thread):
         except Exception:
             return client, False
         prev_name = str(candidates[idx - 1].get('profile_name', '') or '') if 0 <= idx - 1 < len(candidates) else ''
+        # the model bar: the model it leaves counts as failed (an empty answer raises nothing), so the next one
+        # shows as a switch (2026-12-15)
+        note_model_activity_failed(str(self.config.get('endpoint', '') or ''), str(self.config.get('model', '') or ''))
         self._finalize_idx = idx
         self.config['model'] = cand['model']
         self.config['profile_name'] = str(cand.get('profile_name', '') or '')   # the answer says who wrote it
@@ -59246,10 +61056,16 @@ class AsyncChatThread(threading.Thread):
             },
         ]
         try:
-            response = create_chat_completion_with_failover('final_answer', 
+            endpoint, model = self.config.get('endpoint', ''), self.config['model']
+            chosen = side_job_chosen_profile(SIDE_JOB_MEMORY)
+            if chosen is not None:      # the Memory and summaries row's model (none chosen = the answering one)
+                endpoint, model = profile_runtime_base_url(chosen), str(chosen.get('model', '') or '').strip()
+                client = create_openai_client(str(chosen.get('api_key', '') or '').strip(), endpoint,
+                                              int(self.config.get('timeout', 60) or 60))
+            response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
                 client,
-                endpoint=self.config.get('endpoint', ''),
-                model=self.config['model'],
+                endpoint=endpoint,
+                model=model,
                 messages=messages,
                 stream=False,
             )
@@ -59521,8 +61337,13 @@ class AsyncChatThread(threading.Thread):
     def _run_completion_with_mcp_tools(self, client, messages: list[dict]) -> tuple[str, str]:
         # what the tools returned in this loop (work_kept_places()): an error that ends the loop carries it
         self._work_record = []
+        self._note_prefix = ''      # (5.7.26) what it wrote before a note came: the answer goes on after it
         try:
-            return self._run_completion_with_mcp_tools_rounds(client, messages)
+            text, reason = self._run_completion_with_mcp_tools_rounds(client, messages)
+            prefix = getattr(self, '_note_prefix', '')
+            if prefix and reason not in ('no_tools', 'stopped'):
+                text = prefix + str(text or '')
+            return text, reason
         except Exception as exc:
             attach_work_record(exc, self._work_record, str(self.config.get('work_record_file', '') or ''))
             raise
@@ -60018,6 +61839,17 @@ class AsyncChatThread(threading.Thread):
             supplement_block = self._consume_supplement_instruction(continuation=False)
             if supplement_block:
                 current_messages.append({'role': 'user', 'content': supplement_block})
+            notes_path = str(self.config.get('live_notes_path', '') or '')
+            if notes_path and not callable(self.config.get('supplement_provider')):
+                # (5.7.26) a step of a plan: what the person sent to the work going on reaches its next model call
+                # (the plan takes it in for the following steps after this one, as before)
+                seen = self.__dict__.setdefault('_live_notes_seen', set(self.config.get('live_notes_skip') or []))
+                fresh = take_new_agent_live_notes(notes_path, seen)
+                if fresh:
+                    current_messages.append({'role': 'user', 'content': build_step_user_notes_section(fresh)})
+                    line = agent_live_notes_progress_line(fresh)
+                    if line:
+                        self.signals.status.emit(line)
             coordinator_inbox = self._coordinator_inbox()
             if coordinator_inbox:
                 current_messages.append({'role': 'user', 'content': coordinator_inbox})
@@ -60070,19 +61902,26 @@ class AsyncChatThread(threading.Thread):
                 tool_calls = streamed['tool_calls']
                 round_text = streamed['content']
                 round_citations = list(streamed.get('citations') or [])
+            if not tool_calls and finish_reason == 'user_note':
+                # (5.7.26) what it wrote stays on screen and in the answer; it goes on from there with the note
+                self._note_prefix = getattr(self, '_note_prefix', '') + round_text
+                current_messages[:] = self._note_continue_messages(current_messages, round_text)
+                round_index += 1
+                continue
             if not tool_calls:
                 if work['calls'] and finish_reason != 'length':
                     # it stopped after working with tools: is what was asked for done? (an answer cut off at
                     # the output limit is continued by run() and checked by nobody here)
-                    decision = self._delivery_decide(work, round_text, batch_end=False)
+                    written = getattr(self, '_note_prefix', '') + round_text     # (5.7.26: with what came before a note)
+                    decision = self._delivery_decide(work, written, batch_end=False)
                     if decision['action'] == 'stopped':
                         return round_text, 'stopped'
                     if decision['action'] == 'go_on':
                         # not done: what it wrote is taken back from the person, and the work goes on — the text is
                         # kept (2026-12-10: a wrong "not done" lost a whole report)
-                        self._reset_streamed_answer()
-                        if str(round_text or '').strip():
-                            work['drafts'].append(round_text)
+                        self._reset_streamed_answer(keep_prefix=False)
+                        if str(written or '').strip():
+                            work['drafts'].append(written)
                         current_messages.append({'role': 'assistant', 'content': round_text or '(no text)'})
                         current_messages.append({'role': 'user', 'content': decision['text']})
                         work['talk_only'] += 1
@@ -60090,9 +61929,9 @@ class AsyncChatThread(threading.Thread):
                         used += 1
                         continue
                     if decision['action'] == 'finish':
-                        self._reset_streamed_answer()
-                        if str(round_text or '').strip():
-                            work['drafts'].append(round_text)
+                        self._reset_streamed_answer(keep_prefix=False)
+                        if str(written or '').strip():
+                            work['drafts'].append(written)
                         current_messages.append({'role': 'assistant', 'content': round_text or '(no text)'})
                         stop_note = decision.get('reason', '')
                         break
@@ -60237,12 +62076,18 @@ class AsyncChatThread(threading.Thread):
                             result_text = _agent_terminal_result_text(str(result.get('output', '') or ''))
                     elif self._request_mcp_tool_permission(tool_meta, arguments):
                         try:
+                            app_mark = conversation_coordinator().app_mark()
                             result = call_mcp_source_tool(
                                 tool_meta['source'], tool_meta['tool_name'], arguments,
                                 person_text=str(self.config.get('question_text', '') or ''),
                                 stop_event=getattr(self, '_stop_event', None))
                             result_text = _mcp_tool_result_to_text(result)
                             note_mcp_sources_used(self.config.get('run_id', ''), [tool_meta.get('source_name', '')])
+                            if not (isinstance(result, dict) and result.get('isError')):
+                                # the other conversations working with the same app hear of it (2026-12-17)
+                                conversation_coordinator().note_app_call(
+                                    str(self.config.get('conversation_path', '') or ''), tool_meta, arguments, result_text,
+                                    app_mark)
                             if tool_meta.get('connector'):
                                 result_text = open_connector_compact_result(tool_meta['tool_name'], result_text)
                         except Exception as exc:
@@ -60460,6 +62305,10 @@ class AsyncChatThread(threading.Thread):
                     citation_urls.append(url)
         return ''.join(segments), finish_reason, passes, citation_urls
 
+    # the model bar (2026-12-15): a step's tool loop is its step's piece (joined); else this is the answer
+    @with_model_activity(lambda self, _a, _k: (str(self.config.get('model_activity_capability', '') or 'final_answer'),
+                                               str(self.config.get('step_label', '') or ''),
+                                               self.config.get('model_activity_join')))
     def run(self):
         # what the memory tool changed this turn: noted under the answer (and kept even when the
         # tool loop fails and the plain path answers instead)
@@ -60574,7 +62423,9 @@ class AsyncChatThread(threading.Thread):
                         self._reset_streamed_answer()
                     if finish_reason != 'no_tools':
                         if not getattr(self, '_tool_answer_streamed', False):
-                            self.signals.delta.emit(answer_text)
+                            shown = getattr(self, '_note_prefix', '')     # (5.7.26: already on screen)
+                            self.signals.delta.emit(answer_text[len(shown):] if shown and answer_text.startswith(shown)
+                                                    else answer_text)
                         citation_urls = list(getattr(self, '_tool_answer_citations', None) or [])
                         continuation_passes = 0
                         if finish_reason == 'length' and self.config.get('stream', True):
@@ -60648,6 +62499,12 @@ class AsyncChatThread(threading.Thread):
                         for url in citation_urls:
                             if url not in all_citation_urls:
                                 all_citation_urls.append(url)
+
+                        if finish_reason == 'user_note':
+                            # (5.7.26) the same answer goes on, with the note (not a new turn, not from the start);
+                            # each part written and each note in order, so an earlier note is not forgotten
+                            current_messages = self._note_continue_messages(current_messages, segment_text)
+                            continue
 
                         if finish_reason != 'length':
                             break
@@ -62756,7 +64613,8 @@ class AsyncTaskCapsuleThread(threading.Thread):
         def reader():
             response = None
             try:
-                response = create_chat_completion_with_failover('final_answer', 
+                response = create_chat_completion_with_failover(
+                    str(self.config.get('role', '') or 'final_answer'),
                     client,
                     endpoint=str(self.config.get('endpoint', '') or ''),
                     model=str(self.config.get('model', '') or ''),
@@ -63247,7 +65105,16 @@ class NativeRightDragTapThread(threading.Thread):
             CFRunLoopStop(self._runloop)
 
 
-BROWSER_BRIDGE_PORT = 49152
+BROWSER_BRIDGE_PORT = 46152
+# 2026-12-18 (Ryan: PopClip's Ask "完全没有在問題區有文字，也沒有自己彈出任何窗口" → "改吧"): 49152 and 49153 are the
+# first two ports macOS hands to any program that asks for "a free port" (net.inet.ip.portrange.first = 49152). On
+# 12-15 Ollama started a second before Broccoli at login, was given 49152 and kept it: the PopClip extensions and the
+# browser's userscript knocked on Ollama, and Broccoli's door waited for three days. The doors moved below that range
+# (46152 / 46153), where no program is given a port by chance. The old ports are still listened on whenever they are
+# free, so an extension or userscript not yet updated keeps working; the other apps read the port from
+# agent_automation_server.json, which names the new one.
+LEGACY_BROWSER_BRIDGE_PORT = 49152
+LEGACY_AGENT_AUTOMATION_PORT = 49153
 
 # The local doors (127.0.0.1) other programs knock on: the browser's userscript (BROWSER_BRIDGE_PORT) and the
 # "Agent automation" door Tomato and the other apps send their timed tasks to (AGENT_AUTOMATION_PORT). Their fixed
@@ -63258,7 +65125,8 @@ BROWSER_BRIDGE_PORT = 49152
 # the next morning. Now a door that cannot open is tried again every LOCAL_DOOR_RETRY_SECONDS until it opens, a
 # door that closes by itself is opened again, and a run with a HOME of its own (a test) never takes a fixed port.
 LOCAL_DOOR_RETRY_SECONDS = 5
-_FIXED_LOCAL_DOOR_PORTS = frozenset({AGENT_AUTOMATION_PORT, BROWSER_BRIDGE_PORT})
+_FIXED_LOCAL_DOOR_PORTS = frozenset({AGENT_AUTOMATION_PORT, BROWSER_BRIDGE_PORT, LEGACY_AGENT_AUTOMATION_PORT,
+                                     LEGACY_BROWSER_BRIDGE_PORT})
 
 
 def _home_is_the_persons() -> bool:
@@ -63346,9 +65214,12 @@ class BrowserBridgeSignals(QObject):
 class BrowserBridgeServer(_LocalDoor):
     door_name = 'BrowserBridgeServer'
 
-    def __init__(self, signals: BrowserBridgeSignals):
+    def __init__(self, signals: BrowserBridgeSignals, port: int | None = None):
         super().__init__()
         self.signals = signals
+        self.wanted_port = BROWSER_BRIDGE_PORT if port is None else int(port)   # LEGACY_BROWSER_BRIDGE_PORT: the old door
+        if self.wanted_port != BROWSER_BRIDGE_PORT:
+            self.door_name = 'BrowserBridgeServer (old port)'
 
     def run(self):
         import socketserver
@@ -63407,7 +65278,7 @@ class BrowserBridgeServer(_LocalDoor):
                     payload['action'] = 'selection_menu'
                 signals.received.emit(payload)
 
-        self._serve(BROWSER_BRIDGE_PORT, Handler)
+        self._serve(self.wanted_port, Handler)
 
 
 def load_or_create_agent_automation_token() -> str:
@@ -63571,10 +65442,13 @@ class LiveTranscriptFeed:
 class AgentAutomationServer(_LocalDoor):
     door_name = 'AgentAutomationServer'
 
-    def __init__(self, signals: AgentAutomationSignals, token: str):
+    def __init__(self, signals: AgentAutomationSignals, token: str, port: int | None = None):
         super().__init__()
         self.signals = signals
         self.token = str(token or '').strip()
+        self.wanted_port = AGENT_AUTOMATION_PORT if port is None else int(port)   # LEGACY_…: the old door
+        if self.wanted_port != AGENT_AUTOMATION_PORT:
+            self.door_name = 'AgentAutomationServer (old port)'
 
     def run(self):
         import socketserver
@@ -63645,7 +65519,9 @@ class AgentAutomationServer(_LocalDoor):
                 signals.received.emit(payload)
                 self._send_json(202, {'ok': True, 'status': 'accepted', 'id': request_id})
 
-        self._serve(AGENT_AUTOMATION_PORT, Handler, opened=note_agent_automation_port)
+        # only the door on the port the info file names keeps that file right; the old door never writes it
+        self._serve(self.wanted_port, Handler,
+                    opened=note_agent_automation_port if self.wanted_port == AGENT_AUTOMATION_PORT else None)
 
 
 class GlobalHotkeyManager(QObject):
@@ -74474,7 +76350,7 @@ class TerminalWidget(QWidget):
         self._resume_id = str(resume_id or '').strip()
         self._transcript_path = str(transcript_path or '').strip()
         self._defer_agent_start = bool(defer_agent_start)
-        self._xterm_enabled = self.session_kind in ('terminal', 'codex', 'claude', 'claude_tui', 'agent_command')
+        self._xterm_enabled = self.session_kind in ('terminal', 'agent_command') + AGENT_CLI_TAB_KINDS
         self._xterm_view = None
         self._xterm_clip = None
         self._xterm_bridge = None
@@ -74657,7 +76533,7 @@ class TerminalWidget(QWidget):
         self._update_ui_state()
 
     def shows_input_bar(self) -> bool:
-        return self.session_kind in ('codex', 'claude', 'claude_tui')
+        return self.session_kind in AGENT_CLI_TAB_KINDS
 
     def _editor_host(self):
         # This tab lives inside the main window's tree; fall back to the module global.
@@ -75220,12 +77096,12 @@ class TerminalWidget(QWidget):
         return 'claude' if self.session_kind in ('claude', 'claude_tui') else self.session_kind
 
     def _should_start_direct_agent_cli(self) -> bool:
-        return self.session_kind in ('codex', 'claude', 'claude_tui')
+        return self.session_kind in AGENT_CLI_TAB_KINDS
 
     def _startup_process_parts(self) -> tuple[dict[str, str], str, list[str]]:
         try:
             command_text = str(self._startup_command or '').strip()
-            if not command_text and self.session_kind in ('codex', 'claude', 'claude_tui'):
+            if not command_text and self.session_kind in AGENT_CLI_TAB_KINDS:
                 command_text = agent_cli_start_command(self.session_kind)
             parts = shlex.split(command_text)
         except Exception:
@@ -75234,7 +77110,9 @@ class TerminalWidget(QWidget):
         while parts and re.match(r'^[A-Za-z_][A-Za-z0-9_]*=', parts[0]):
             key, value = parts.pop(0).split('=', 1)
             env_overrides[key] = value
-        if self.session_kind in ('codex', 'claude', 'claude_tui') and self._uses_xterm_renderer():
+        if self.session_kind == 'antigravity' and parts and '--settings' not in parts:
+            parts += ['--settings', ANTIGRAVITY_TAB_SETTINGS]
+        if self.session_kind in AGENT_CLI_TAB_KINDS and self._uses_xterm_renderer():
             # xterm 画得出颜色，尺寸来自伪终端：去掉启动命令里给旧纯文本画面加的 NO_COLOR /
             # CLICOLOR 和写死的 COLUMNS / LINES（agent_cli_start_command 不动，@target 线程还在用）
             for key in ('NO_COLOR', 'CLICOLOR', 'COLUMNS', 'LINES'):
@@ -75259,6 +77137,7 @@ class TerminalWidget(QWidget):
         self._live_agent_transcript_path = ''
         self._live_agent_session_id = ''
         self._live_agent_last_discover = 0.0
+        self._agent_sent_since_start = False
         rows, cols = self._terminal_dimensions()
         stop_event = threading.Event()
         self._agent_pty_stop = stop_event
@@ -75270,13 +77149,23 @@ class TerminalWidget(QWidget):
             master_fd, slave_fd = pty.openpty()
             self._set_pty_window_size(slave_fd, rows, cols)
             env = terminal_child_environment(env_overrides)
+            # No shell is in between here, so nothing loads the user's own PATH: opened from Finder / Dock the CLI got
+            # /usr/bin:/bin:/usr/sbin:/sbin, and an npm `codex` (a Node script), or a hook / MCP server that calls
+            # node, ended with "env: node: No such file or directory" (Ryan, 2026-12-15). Already looked up and
+            # cached when the tab was made (agent_cli_command_available).
+            if 'PATH' not in env_overrides:
+                env['PATH'] = login_shell_search_path() or env.get('PATH', '')
             program = os.path.expanduser(program)
+            # an Antigravity conversation goes on in the folder it worked in (create_session gives it); a new one, and
+            # Codex / Claude Code, as before
+            cli_cwd = self._start_dir if self.session_kind == 'antigravity' and self._start_dir \
+                and os.path.isdir(self._start_dir) else os.getcwd()
             proc = subprocess.Popen(
                 [program, *args],
                 stdin=slave_fd,
                 stdout=slave_fd,
                 stderr=slave_fd,
-                cwd=os.getcwd(),
+                cwd=cli_cwd,
                 env=env,
                 close_fds=True,
                 preexec_fn=_pty_child_session_setup,
@@ -75317,7 +77206,7 @@ class TerminalWidget(QWidget):
 
     def _show_agent_transcript_snapshot(self):
         text = load_agent_cli_transcript_text(self._agent_cli_base_kind(), self._transcript_path)
-        title = self.session_title or ('Codex' if self.session_kind == 'codex' else 'Claude Code')
+        title = self.session_title or AGENT_CLI_NAMES.get(self.session_kind, 'Claude Code')
         if text:
             display_text = (
                 _tr('[{title} transcript]').format(title=title) + '\n'
@@ -75487,6 +77376,11 @@ class TerminalWidget(QWidget):
             return self._live_agent_session_id, self._live_agent_transcript_path
         if self._live_agent_files_before is None:
             return '', ''
+        # Only a tab something was sent in can have started a conversation: two tabs of one kind both saw the new
+        # file appear (2026-12-15: the Antigravity tab opened at start took the conversation of the one Ryan typed in,
+        # and closing one closed both). The same for Codex and Claude Code.
+        if not getattr(self, '_agent_sent_since_start', False):
+            return '', ''
         now = time.monotonic()
         if now - self._live_agent_last_discover < 1.0:
             return '', ''
@@ -75499,12 +77393,8 @@ class TerminalWidget(QWidget):
             if new_files:
                 new_files.sort(key=lambda path: os.path.getmtime(path), reverse=True)
                 self._live_agent_transcript_path = new_files[0]
-                match = re.search(
-                    r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',
-                    os.path.basename(self._live_agent_transcript_path), re.I,
-                )
-                if match:
-                    self._live_agent_session_id = match.group(1)
+                # (Antigravity's file is always transcript.jsonl: the id is its folder's name)
+                self._live_agent_session_id = agent_cli_session_id_from_path(self._live_agent_transcript_path)
         except Exception:
             pass
         return self._live_agent_session_id, self._live_agent_transcript_path
@@ -75762,6 +77652,8 @@ class TerminalWidget(QWidget):
 
     def _mark_activity_started(self, kind: str):
         kind = str(kind or '').strip().lower() or 'terminal'
+        if kind == 'agent':
+            self._agent_sent_since_start = True     # (live_agent_session_identity)
         self._activity_pending = True
         self._activity_kind = kind
         self._activity_idle_timer.stop()
@@ -76318,6 +78210,10 @@ def _agent_cli_executable_for_kind_now(kind: str) -> str:
         configured = str(globals_store.get('claude_code_cli_command', '') or '').strip()
         return (configured or shutil.which('claude', path=search_path)
                 or shutil.which('claude-code', path=search_path) or 'claude')
+    if kind == 'antigravity':
+        configured = str(globals_store.get('antigravity_cli_command', '') or '').strip()
+        return (configured or shutil.which('agy', path=search_path)
+                or (ANTIGRAVITY_EXTENSION_AGY if os.access(ANTIGRAVITY_EXTENSION_AGY, os.X_OK) else '') or 'agy')
     return ''
 
 
@@ -76354,6 +78250,11 @@ def agent_cli_start_command(kind: str, resume_id: str = '') -> str:
         if resume_id:
             return f'{base} --resume {shlex.quote(resume_id)}'
         return base
+    if kind == 'antigravity':
+        base = f'{cli_env} {quoted}'
+        if resume_id:
+            return f'{base} --conversation {shlex.quote(resume_id)}'
+        return base
     return ''
 
 
@@ -76366,6 +78267,13 @@ def agent_cli_session_file_set(kind: str) -> set:
         kind = 'claude'
     base = {'claude': CLAUDE_PROJECTS_DIR, 'codex': CODEX_SESSIONS_DIR}.get(kind, '')
     files = set()
+    if kind == 'antigravity':
+        try:
+            files = {str(path) for path in Path(ANTIGRAVITY_BRAIN_DIR).glob('*/.system_generated/logs/transcript.jsonl')
+                     if path.is_file()}
+        except Exception:
+            pass
+        return files
     if not base:
         return files
     try:
@@ -76699,12 +78607,30 @@ def _agent_cli_limit_transcript_text(text: str) -> str:
     return head + '\n\n' + _tr('[... transcript truncated for display ...]') + '\n\n' + tail
 
 
+_ANTIGRAVITY_USER_REQUEST_RE = re.compile(r'<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>', re.S)
+
+
+def _antigravity_transcript_role_text(item) -> tuple[str, str]:
+    """(role, text) of one line of an Antigravity transcript; ('', '') for its other steps (tools, settings…). The
+    person's words are inside <USER_REQUEST>; what agy adds around them (time, settings) is left out."""
+    if not isinstance(item, dict):
+        return '', ''
+    kind = str(item.get('type', '') or '')
+    content = str(item.get('content', '') or '')
+    if kind == 'USER_INPUT':
+        match = _ANTIGRAVITY_USER_REQUEST_RE.search(content)
+        return 'user', (match.group(1) if match else content).strip()
+    if kind == 'PLANNER_RESPONSE':
+        return 'assistant', content.strip()
+    return '', ''
+
+
 def load_agent_cli_transcript_messages(kind: str, path: str) -> list[dict]:
     kind = str(kind or '').strip().lower()
     if kind == 'claude_tui':
         kind = 'claude'
     path = str(path or '').strip()
-    if kind not in ('codex', 'claude') or not path or not os.path.exists(path):
+    if kind not in AGENT_CLI_HISTORY_KINDS or not path or not os.path.exists(path):
         return []
     messages = []
     seen_recent = set()
@@ -76738,6 +78664,10 @@ def load_agent_cli_transcript_messages(kind: str, path: str) -> list[dict]:
                     role = str(message.get('role') or item_type).strip().lower()
                     text = _agent_cli_text_from_content(message.get('content'))
                     _agent_cli_append_transcript_message(messages, seen_recent, role, text, timestamp)
+                elif kind == 'antigravity':
+                    role, text = _antigravity_transcript_role_text(item)
+                    _agent_cli_append_transcript_message(messages, seen_recent, role, text,
+                                                         str(item.get('created_at', '') or ''))
     except Exception:
         return []
     return [message for message in messages if normalize_chat_history_message(message)]
@@ -76748,7 +78678,7 @@ def load_agent_cli_transcript_text(kind: str, path: str) -> str:
     if kind == 'claude_tui':
         kind = 'claude'
     path = str(path or '').strip()
-    if kind not in ('codex', 'claude') or not path or not os.path.exists(path):
+    if kind not in AGENT_CLI_HISTORY_KINDS or not path or not os.path.exists(path):
         return ''
     blocks = []
     seen_recent = set()
@@ -76782,6 +78712,10 @@ def load_agent_cli_transcript_text(kind: str, path: str) -> str:
                     role = str(message.get('role') or item_type).strip().lower()
                     text = _agent_cli_text_from_content(message.get('content'))
                     _agent_cli_append_transcript_block(blocks, seen_recent, role, text, timestamp)
+                elif kind == 'antigravity':
+                    role, text = _antigravity_transcript_role_text(item)
+                    _agent_cli_append_transcript_block(blocks, seen_recent, role, text,
+                                                       str(item.get('created_at', '') or ''))
     except Exception as exc:
         return _tr('[Transcript read failed: {error}]').format(error=exc)
     return _agent_cli_limit_transcript_text('\n\n---\n\n'.join(blocks))
@@ -77161,17 +79095,139 @@ def locate_agent_cli_session_after_run(kind: str,
     }
 
 
+_AGENT_CLI_UUID_RE = re.compile(r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})', re.I)
+
+
+def agent_cli_session_id_from_path(path) -> str:
+    """The conversation id in a CLI's transcript path: in the file's name (Codex, Claude Code), else in a folder of it
+    (Antigravity: brain/<id>/.system_generated/logs/transcript.jsonl). '' when there is none."""
+    path = str(path or '')
+    match = _AGENT_CLI_UUID_RE.search(os.path.basename(path)) or _AGENT_CLI_UUID_RE.search(path)
+    return match.group(1) if match else ''
+
+
+def _antigravity_local_iso(value) -> str:
+    """agy's times ('2026-12-15 00:02:45.63085+00:00', UTC) as this Mac's local time, like the other lists."""
+    text = str(value or '').strip()
+    if not text:
+        return ''
+    try:
+        moment = datetime.datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError:
+        return text[:19].replace(' ', 'T')
+    if moment.tzinfo is not None:
+        moment = moment.astimezone().replace(tzinfo=None)
+    return moment.isoformat(timespec='seconds')
+
+
+def _antigravity_folder_from_uris(value) -> str:
+    """The first folder of agy's workspace_uris (a JSON list of file:// addresses)."""
+    try:
+        uris = json.loads(value) if isinstance(value, str) else list(value or [])
+    except Exception:
+        uris = []
+    for uri in uris or []:
+        uri = str(uri or '')
+        if uri.startswith('file://'):
+            return _terminal_url_unquote(urlparse(uri).path)
+    return ''
+
+
+def antigravity_conversation_rows(conversation_id: str = '') -> list[dict]:
+    """agy's own list of its conversations (main ones, not its helpers'), newest first; one when an id is given.
+    Opened read-only: agy keeps writing it."""
+    if not os.path.isfile(ANTIGRAVITY_SUMMARIES_DB):
+        return []
+    query = ('SELECT conversation_id, title, preview, step_count, last_modified_time, workspace_uris '
+             "FROM conversation_summaries WHERE parent_conversation_id = '' AND nesting_depth = 0")
+    params = []
+    if conversation_id:
+        query += ' AND conversation_id = ?'
+        params.append(str(conversation_id))
+    query += ' ORDER BY last_modified_time DESC LIMIT ?'
+    params.append(AGENT_CLI_HISTORY_MAX_RECORDS)
+    from urllib.parse import quote
+    rows = []
+    try:
+        connection = sqlite3.connect(f'file:{quote(ANTIGRAVITY_SUMMARIES_DB)}?mode=ro', uri=True, timeout=2)
+        try:
+            for row in connection.execute(query, params):
+                rows.append({'id': str(row[0] or ''), 'title': str(row[1] or ''), 'preview': str(row[2] or ''),
+                             'steps': row[3], 'updated_at': _antigravity_local_iso(row[4]),
+                             'folder': _antigravity_folder_from_uris(row[5])})
+        finally:
+            connection.close()
+    except Exception:
+        logging.exception('Reading the Antigravity conversation list failed')
+        return []
+    return [row for row in rows if row['id']]
+
+
+def antigravity_conversation_folder(conversation_id: str) -> str:
+    """The folder an Antigravity conversation worked in ('' when not known or gone): it goes on there."""
+    rows = antigravity_conversation_rows(conversation_id) if conversation_id else []
+    folder = rows[0]['folder'] if rows else ''
+    return folder if folder and os.path.isdir(folder) else ''
+
+
 class AgentCliHistoryProvider:
     def __init__(self, kind: str):
         self.kind = str(kind or '').strip().lower()
-        self.name = 'Codex' if self.kind == 'codex' else 'Claude Code'
+        self.name = AGENT_CLI_NAMES.get(self.kind, 'Claude Code')
 
     def list_records(self) -> list[dict]:
         if self.kind == 'codex':
             return self._list_codex_records()
         if self.kind == 'claude':
             return self._list_claude_records()
+        if self.kind == 'antigravity':
+            return self._list_antigravity_records()
         return []
+
+    def _list_antigravity_records(self) -> list[dict]:
+        records = []
+        for row in antigravity_conversation_rows():
+            transcript = os.path.join(ANTIGRAVITY_BRAIN_DIR, row['id'], '.system_generated', 'logs', 'transcript.jsonl')
+            title = row['title'] or row['preview']
+            record = self._normalize_record({
+                'id': row['id'],
+                'title': title,
+                'subtitle': row['folder'],
+                'updated_at': row['updated_at'],
+                'meta': _tr('Antigravity conversation'),
+                'path': transcript if os.path.isfile(transcript) else '',
+                'resume_command': agent_cli_start_command('antigravity', row['id']),
+            })
+            if record is not None:
+                # what it was asked first is searched too (the title is one agy made up)
+                if row['preview'] and row['preview'] != title:
+                    record['search_blob'] += '\n' + row['preview'].lower()
+                records.append(record)
+        return records
+
+    def _delete_antigravity_record(self, session_id: str) -> bool:
+        """Through agy's own `conversations clean` (it also drops the conversation from its list and search): its
+        files are not removed here."""
+        if not _AGENT_CLI_UUID_RE.fullmatch(session_id or ''):
+            return False
+        program = agent_cli_executable_for_kind('antigravity')
+        parts = shlex.split(program) if program.strip() else []
+        if not parts or not agent_cli_command_available('antigravity'):
+            return False
+        try:
+            env = os.environ.copy()
+            env['PATH'] = login_shell_search_path() or env.get('PATH', '')
+            done = subprocess.run([os.path.expanduser(parts[0]), *parts[1:], 'conversations', 'clean', '--yes',
+                                   session_id], capture_output=True, text=True, timeout=30, env=env,
+                                  stdin=subprocess.DEVNULL)
+        except Exception:
+            logging.exception('agy conversations clean failed')
+            return False
+        if done.returncode != 0:
+            logging.warning('agy conversations clean %s: %s', session_id, (done.stderr or done.stdout or '').strip())
+            return False
+        # agy skips a conversation that is open in a program (and still says 0): only gone from its list counts
+        return not antigravity_conversation_rows(session_id)
 
     def delete_record(self, record: dict) -> bool:
         """Permanently delete a history session: remove its transcript file AND its index
@@ -77180,6 +79236,8 @@ class AgentCliHistoryProvider:
         record = record if isinstance(record, dict) else {}
         session_id = str(record.get('id', '') or '').strip()
         path = str(record.get('path', '') or '').strip()
+        if self.kind == 'antigravity':
+            return self._delete_antigravity_record(session_id)
         removed_file = False
         if path and os.path.exists(path):
             try:
@@ -77278,8 +79336,7 @@ class AgentCliHistoryProvider:
         # human-readable '<Provider> session · <date>' beats 乱码 every time
         title = _agent_cli_clean_text(_agent_cli_strip_command_tags(record.get('title', '')), 96)
         if not title:
-            label = {'codex': 'Codex', 'claude': 'Claude Code',
-                     'claude_tui': 'Claude Code'}.get(str(self.kind or '').lower(), 'Terminal')
+            label = AGENT_CLI_NAMES.get(str(self.kind or '').lower(), 'Terminal')
             date_part = updated_at[:16].replace('T', ' ').strip()
             if date_part:
                 title = '%s session · %s' % (label, date_part)
@@ -77545,7 +79602,8 @@ class AgentCliHistoryProvider:
 
 def terminal_conversation_provider_dir(kind: str) -> str:
     kind = str(kind or '').strip().lower()
-    folder = 'Codex' if kind == 'codex' else 'ClaudeCode' if kind in ('claude', 'claude_tui') else 'Terminal'
+    folder = {'codex': 'Codex', 'claude': 'ClaudeCode', 'claude_tui': 'ClaudeCode',
+              'antigravity': 'Antigravity'}.get(kind, 'Terminal')
     path = os.path.join(TERMINAL_CONVERSATIONS_DIR, folder)
     os.makedirs(path, exist_ok=True)
     return path
@@ -77564,7 +79622,7 @@ def agent_cli_record_to_terminal_conversation(kind: str, record: dict,
     kind = str(kind or '').strip().lower()
     if kind == 'claude_tui':
         kind = 'claude'
-    if kind not in ('codex', 'claude') or not isinstance(record, dict):
+    if kind not in AGENT_CLI_HISTORY_KINDS or not isinstance(record, dict):
         return None
     transcript_path = str(record.get('path', '') or '').strip()
     if not transcript_path or not os.path.exists(transcript_path):
@@ -77578,8 +79636,10 @@ def agent_cli_record_to_terminal_conversation(kind: str, record: dict,
         messages = load_agent_cli_transcript_messages(kind, transcript_path)
     if not messages:
         return None
-    provider = 'Codex' if kind == 'codex' else 'Claude Code'
-    session_id = str(record.get('id', '') or '').strip() or Path(transcript_path).stem
+    provider = AGENT_CLI_NAMES.get(kind, 'Claude Code')
+    # (an Antigravity transcript is always called transcript.jsonl: its folder is the conversation)
+    session_id = str(record.get('id', '') or '').strip() or agent_cli_session_id_from_path(transcript_path) \
+        or Path(transcript_path).stem
     try:
         file_mtime = _agent_cli_iso_from_timestamp(os.path.getmtime(transcript_path))
     except Exception:
@@ -77922,7 +79982,7 @@ def sync_terminal_conversation_records(max_records: int = CROSS_HISTORY_SOURCE_R
     refreshed = []
     transcript_memo: dict = {}   # one parse per shared transcript file in this pass
     max_records = max(0, int(max_records or CROSS_HISTORY_SOURCE_RECENT_LIMIT))
-    for kind in ('codex', 'claude'):
+    for kind in AGENT_CLI_HISTORY_KINDS:
         try:
             records = AgentCliHistoryProvider(kind).list_records()
         except Exception:
@@ -78956,12 +81016,24 @@ class AgentCliHistoryPanel(SmoothPanelWidget):
         if choice != _tr('Delete'):
             return
         provider = self._provider
+        deleted = True
+        if provider is not None and provider.kind == 'antigravity':
+            # agy does not delete a conversation open in a program: Broccoli's own tabs on it are closed first
+            terminal = getattr(self.window(), 'terminal_widget', None)
+            closer = getattr(terminal, 'close_tabs_of_conversation', None)
+            if callable(closer):
+                closer('antigravity', str(record.get('id', '') or ''))
         if provider is not None:
             try:
-                provider.delete_record(record)
+                deleted = bool(provider.delete_record(record))
             except Exception:
-                pass
+                deleted = False
         self.refresh()
+        if not deleted and provider is not None and provider.kind == 'antigravity':
+            show_broccoli_message(
+                self, _tr('Not deleted'),
+                _tr('Antigravity kept this conversation: it is open in another window. Close it there and try again.'),
+                force_dark=True)
 
 
 class TerminalSessionPill(QWidget):
@@ -79099,6 +81171,8 @@ class TerminalSessionPill(QWidget):
             return 'Cl'
         if kind == 'claude_tui':
             return 'CT'
+        if kind == 'antigravity':
+            return 'Ag'
         return 'T'
 
     def _kind_color(self) -> QColor:
@@ -79109,6 +81183,8 @@ class TerminalSessionPill(QWidget):
             return QColor('#E6F4D8')
         if kind == 'claude_tui':
             return QColor('#F4E5D7')
+        if kind == 'antigravity':
+            return QColor('#ECE4FB')
         return QColor('#E6E6EA')
 
     def paintEvent(self, event):
@@ -79316,11 +81392,13 @@ class TerminalSessionBar(QWidget):
         menu = style_broccoli_context_menu(QMenu(self))
         terminal_action = menu.addAction(_tr('New Terminal'))
         codex_action = menu.addAction(_tr('New Codex'))
+        # "New Claude TUI" was here until 2026-12-15: the same program started the same way as Claude Code. Tabs of
+        # that kind saved before are still restored and work as before (kind 'claude_tui').
         claude_action = menu.addAction(_tr('New Claude Code'))
-        claude_tui_action = menu.addAction(_tr('New Claude TUI'))
+        antigravity_action = menu.addAction(_tr('New Antigravity'))
         codex_action.setEnabled(agent_cli_command_available('codex'))
         claude_action.setEnabled(agent_cli_command_available('claude'))
-        claude_tui_action.setEnabled(agent_cli_command_available('claude_tui'))
+        antigravity_action.setEnabled(agent_cli_command_available('antigravity'))
         chosen = menu.exec(self._plus_btn.mapToGlobal(QPoint(0, -menu.sizeHint().height() - 6)))
         if chosen == terminal_action:
             self.add_requested.emit('terminal')
@@ -79328,8 +81406,8 @@ class TerminalSessionBar(QWidget):
             self.add_requested.emit('codex')
         elif chosen == claude_action:
             self.add_requested.emit('claude')
-        elif chosen == claude_tui_action:
-            self.add_requested.emit('claude_tui')
+        elif chosen == antigravity_action:
+            self.add_requested.emit('antigravity')
 
     def _relayout_pills(self, animated: bool = False):
         margin = self._layout_margin
@@ -79452,7 +81530,7 @@ class TerminalWorkspace(QWidget):
         if not terminal_id:
             terminal_id = self.create_session('terminal', title='Terminal', closable=False, select=True)
         if agent_cli_auto_start_enabled():
-            for kind in ('codex', 'claude'):
+            for kind in AGENT_CLI_HISTORY_KINDS:
                 if kind not in restored_kinds and agent_cli_command_available(kind):
                     self.create_session(kind, select=False)
         if terminal_id and not self._active_session_id:
@@ -79485,11 +81563,12 @@ class TerminalWorkspace(QWidget):
                     closable=bool(main_id) and bool(item.get('closable', True)),
                     select=False, start_dir=str(item.get('cwd', '') or ''))
                 main_id = main_id or new_id
-            elif kind in ('codex', 'claude', 'claude_tui'):
+            elif kind in AGENT_CLI_TAB_KINDS:
                 resume_id = str(item.get('resume_id', '') or item.get('live_session_id', '') or '').strip()
                 transcript = str(item.get('transcript_path', '') or item.get('live_transcript_path', '') or '').strip()
                 base_kind = 'claude' if kind == 'claude_tui' else kind
-                if base_kind == 'claude' and resume_id:
+                # (Antigravity, like Claude Code, shows the conversation so far itself when it goes on in it)
+                if base_kind in ('claude', 'antigravity') and resume_id:
                     new_id = self.create_session(kind, title=title, closable=True, select=False,
                                                  startup_command=agent_cli_start_command(kind, resume_id),
                                                  resume_id=resume_id, transcript_path=transcript)
@@ -79512,9 +81591,9 @@ class TerminalWorkspace(QWidget):
                        transcript_path: str = '', defer_agent_start: bool = False,
                        start_dir: str = '') -> str:
         kind = str(kind or 'terminal').strip().lower() or 'terminal'
-        if kind not in ('terminal', 'codex', 'claude', 'claude_tui', 'agent_command'):
+        if kind not in ('terminal', 'agent_command') + AGENT_CLI_TAB_KINDS:
             kind = 'terminal'
-        if kind in ('codex', 'claude', 'claude_tui') and not agent_cli_command_available(kind):
+        if kind in AGENT_CLI_TAB_KINDS and not agent_cli_command_available(kind):
             return ''
         session_id = self._new_session_id(kind)
         if not title:
@@ -79523,10 +81602,13 @@ class TerminalWorkspace(QWidget):
                 'codex': 'Codex',
                 'claude': 'Claude Code',
                 'claude_tui': 'Claude TUI',
+                'antigravity': 'Antigravity',
                 'agent_command': 'Agent Command',
             }.get(kind, 'Terminal')
-        if not startup_command and kind in ('codex', 'claude', 'claude_tui'):
+        if not startup_command and kind in AGENT_CLI_TAB_KINDS:
             startup_command = agent_cli_start_command(kind, resume_id)
+        if kind == 'antigravity' and resume_id and not start_dir:
+            start_dir = antigravity_conversation_folder(resume_id)
         if kind == 'terminal' and not start_dir:
             # 和 Terminal.app 一样：新终端开在当前终端所在的目录
             current = self.current_terminal()
@@ -79607,10 +81689,10 @@ class TerminalWorkspace(QWidget):
         kind = str(kind or '').strip().lower()
         if kind == 'claude_tui':
             kind = 'claude'
-        if kind not in ('codex', 'claude') or not isinstance(record, dict):
+        if kind not in AGENT_CLI_HISTORY_KINDS or not isinstance(record, dict):
             return
         session_id = str(record.get('id', '') or '').strip()
-        title = str(record.get('title', '') or '').strip() or {'codex': 'Codex', 'claude': 'Claude Code'}[kind]
+        title = str(record.get('title', '') or '').strip() or AGENT_CLI_NAMES[kind]
         try:
             converted = refresh_terminal_conversation_record(kind, record, embed=False)
             if converted is not None and converted.get('path'):
@@ -79624,7 +81706,7 @@ class TerminalWorkspace(QWidget):
             logging.exception('Failed to sync opened agent CLI history record')
         # Claude Code now has a real xterm/PTY surface, so opening history should
         # resume the actual CLI session instead of showing a static transcript.
-        resume_live = kind == 'claude' and bool(session_id)
+        resume_live = kind in ('claude', 'antigravity') and bool(session_id)
         startup_command = agent_cli_start_command(kind, session_id) if resume_live else ''
         self.create_session(
             kind,
@@ -79685,7 +81767,7 @@ class TerminalWorkspace(QWidget):
         kind = str((record or {}).get('kind', '') or '').strip().lower()
         if kind == 'claude_tui':
             kind = 'claude'
-        if kind not in ('codex', 'claude'):
+        if kind not in AGENT_CLI_HISTORY_KINDS:
             return []
         identity = self._agent_session_identity_keys(record, self._widgets_by_id.get(session_id))
         if not identity:
@@ -79708,6 +81790,22 @@ class TerminalWorkspace(QWidget):
             if identity & self._agent_session_identity_keys(other, widget):
                 related.append(other_id)
         return related
+
+    def close_tabs_of_conversation(self, kind: str, conversation_id: str) -> int:
+        """Closes the tabs of this kind running this conversation (before it is deleted); how many."""
+        conversation_id = str(conversation_id or '').strip()
+        if not conversation_id:
+            return 0
+        closed = 0
+        for record in list(self._sessions):
+            session_id = str(record.get('id', '') or '').strip()
+            if str(record.get('kind', '') or '').strip().lower() != kind:
+                continue
+            keys = self._agent_session_identity_keys(record, self._widgets_by_id.get(session_id))
+            if conversation_id in keys or any(conversation_id in key for key in keys):
+                self.close_session(session_id, close_related=False)
+                closed += 1
+        return closed
 
     def _stop_bound_external_terminal_sessions(self, session_id: str):
         session_id = str(session_id or '').strip()
@@ -81674,7 +83772,7 @@ class ScreenshotSelectionOverlay(QWidget):
             self.vt_header.setText('%s → %s' % (source, target))
             self.vt_browser.setPlainText(ui_text('capture.failed', error=str(message or '')[:200]))
 
-        worker = editor_llm_request(messages, on_delta, on_finished, on_failed)
+        worker = editor_llm_request(messages, on_delta, on_finished, on_failed, slot=SIDE_JOB_TRANSLATE)
         self._vt_workers.append(worker)
 
     def _selection_global_rect(self) -> QRect:
@@ -82173,24 +84271,26 @@ def clean_next_question_suggestion(text: str, last_question: str = '') -> str:
     return line
 
 
-def _next_question_chat(api_key: str, endpoint: str, model: str, prompt: str, timeout: int) -> str:
-    """One non-streamed completion, lightest reasoning the model offers, no retries."""
+def _next_question_chat(api_key: str, endpoint: str, model: str, prompt: str, timeout: int,
+                        role: str = 'final_answer') -> str:
+    """One non-streamed completion, lightest reasoning the model offers, no retries. `role` = the row of
+    Settings › Models whose next models it moves on to (a side job's row, 2026-12-17)."""
     client = create_openai_client(api_key, endpoint, timeout).with_options(max_retries=0)
     messages = [{'role': 'user', 'content': prompt}]
     reasoning = resolve_reasoning_effort_param_for_runtime(endpoint, model, FIXED_CALL_EFFORT['next_question'])
     kwargs = {'extra_body': {'reasoning_effort': reasoning}} if reasoning else {}
     try:
-        response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages,
+        response = create_chat_completion_with_failover(role, client, endpoint=endpoint, model=model, messages=messages,
                                           stream=False, **kwargs)
     except Exception as exc:
         if not (kwargs and _is_unsupported_reasoning_param_error(exc)):
             raise
-        response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages, stream=False)
+        response = create_chat_completion_with_failover(role, client, endpoint=endpoint, model=model, messages=messages, stream=False)
     return str(response.choices[0].message.content or '').strip()
 
 
 def suggest_next_question_for_path(path: str, api_key: str, endpoint: str, model: str,
-                                   timeout: int = NEXT_QUESTION_TIMEOUT_SECONDS) -> dict:
+                                   timeout: int = NEXT_QUESTION_TIMEOUT_SECONDS, role: str = SIDE_JOB_NAMES) -> dict:
     """The guessed next question for the conversation at `path`, with the fingerprint of the
     conversation it was made for (the box shows it only while the conversation is unchanged)."""
     result = {'path': str(path or ''), 'signature': '', 'text': '', 'reason': ''}
@@ -82212,7 +84312,7 @@ def suggest_next_question_for_path(path: str, api_key: str, endpoint: str, model
         return result
     summary = str((record.get('memory') or {}).get('running_summary', '') or '')
     prompt = build_next_question_prompt(question, answer, summary, preferred_ui_language())
-    raw = _next_question_chat(api_key, endpoint, model, prompt, timeout)
+    raw = _next_question_chat(api_key, endpoint, model, prompt, timeout, role=role)
     result['raw'] = raw[:300]
     result['text'] = clean_next_question_suggestion(raw, question)
     if not result['text']:
@@ -82271,11 +84371,11 @@ class ConversationAutoTitleThread(threading.Thread):
             needs_model = bool(job.get('new')) or (
                 first is not None and not auto_title_fits(auto_title_clean(first.get('text', ''))))
             if needs_model:
-                api_key, endpoint = load_runtime_openai_client_config()
-                model = load_runtime_model_name()
+                api_key, endpoint, model = side_job_connection(SIDE_JOB_NAMES)
                 if api_key and endpoint and model:
                     def ask(prompt, api_key=api_key, endpoint=endpoint, model=model):
-                        return _next_question_chat(api_key, endpoint, model, prompt, AUTO_TITLE_TIMEOUT_SECONDS)
+                        return _next_question_chat(api_key, endpoint, model, prompt, AUTO_TITLE_TIMEOUT_SECONDS,
+                                                   role=SIDE_JOB_NAMES)
             result = run_conversation_auto_title_job(job, ask)
         except Exception as exc:
             logging.exception('Naming a conversation failed.')
@@ -83973,7 +86073,7 @@ def run_report(kind: str, key: str, *, user=None, force: bool = False, index=Non
         base_changed = format_base.task_changed(base, format_task)
         messages = report_build_messages(kind, key, template['text'], settings['language'], material,
                                          format_base.instruction(base['text'], base_changed) if base else '')
-        ask = complete or _wiki_default_complete
+        ask = complete or _report_default_complete
         try:
             output = ask(messages)
         except WikiModelUnavailable:
@@ -87821,21 +89921,25 @@ def clean_voice_tidy_answer(raw: str, answer: str, own_instructions: bool = Fals
     return answer
 
 
+def voice_send_wanted() -> bool:
+    """Settings › Voice input "Send as soon as I finish speaking" (style book 5.1.14)."""
+    return bool(load_settings_store().get('globals', {}).get(VOICE_INPUT_SEND_KEY, False))
+
+
 def voice_tidy_function():
     """None when there is nothing to do with what was heard; else a function text -> text for a
     worker thread ('' = keep the text as heard). Two things, in this order:
       1. the corrections learned from the user are made again (instant, no model) — also when the
          tidy-up pass is off;
-      2. with the pass on, the default chat model tidies the text, and is told the names and the
-         memory Broccoli has, so it can spell them right (the same one question as before)."""
+      2. with the pass on, the model of Settings › Models › Side-job models › Voice (none chosen = Default chat's)
+         tidies the text, and is told the names and the memory Broccoli has, so it can spell them right."""
     try:
         store = load_settings_store()
         rules = voice_learned_rules(store)
         wanted = bool(store.get('globals', {}).get(VOICE_INPUT_TIDY_KEY, False))
         api_key, endpoint, model = '', '', ''
         if wanted:
-            api_key, endpoint = load_runtime_openai_client_config()
-            model = load_runtime_model_name()
+            api_key, endpoint, model = side_job_connection(SIDE_JOB_VOICE)
     except Exception:
         return None
     ask = bool(wanted and api_key and endpoint and model)
@@ -87848,7 +89952,7 @@ def voice_tidy_function():
         if not ask or len(fixed) > VOICE_TIDY_MAX_CHARS:
             return fixed if fixed != text else ''
         answer = _next_question_chat(api_key, endpoint, model, build_voice_tidy_prompt(fixed, instructions, voice_known_text()),
-                                     VOICE_TIDY_TIMEOUT_SECONDS)
+                                     VOICE_TIDY_TIMEOUT_SECONDS, role=SIDE_JOB_VOICE)
         tidied = clean_voice_tidy_answer(fixed, answer, own_instructions=bool(instructions.strip()))
         return tidied or (fixed if fixed != text else '')
     return tidy
@@ -89019,10 +91123,15 @@ class VoiceMicButton(QWidget):
     def _refresh_voice_look(self):
         live = self._is_live()
         text = _tr('Stop') if live else (self._voice_error or _tr('Voice input'))
+        controller = self._voice_controller
         if self._voice_state == 'tidying':
-            text = _tr('Tidying what you said… Click to keep it as it is.')
+            text = (_tr('Tidying what you said, then sending… Click to send it as it is.')
+                    if controller is not None and controller.sends_after()
+                    else _tr('Tidying what you said… Click to keep it as it is.'))
         elif live and self._recorder_busy() and self.recording_tip:
             text = self.recording_tip
+        elif live and controller is not None and controller.sends_itself():
+            text = _tr('Stop and send')
         self.setToolTip(text)
         self.setAccessibleName(text)
         if live and not self._timer.isActive():
@@ -89316,6 +91425,29 @@ class ExternalTabSwitchButton(AssistantCircleButton):
         super().hideEvent(event)
 
 
+def round_button_icon_pixmap(owner, dark: bool) -> QPixmap:
+    """The picture icon on a round button (Plan list, Settings, switch-back, "+").
+    Light theme: the picture as it is. Dark theme: the same shape in the body-text colour #F2F2F7
+    (style book: icons on round buttons use the body-text colour), because the grey picture
+    (about 95/255) vanishes on the dark glass (about 90-95/255). Kept on the button itself, made once."""
+    pixmap = owner._icon_pixmap
+    if not dark or pixmap.isNull():
+        return pixmap
+    made = getattr(owner, '_icon_pixmap_dark', None)
+    if made is None or made[0] != pixmap.cacheKey():
+        tinted = QPixmap(pixmap.size())
+        tinted.setDevicePixelRatio(pixmap.devicePixelRatio())
+        tinted.fill(Qt.GlobalColor.transparent)
+        tint = QPainter(tinted)
+        tint.drawPixmap(0, 0, pixmap)
+        tint.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+        tint.fillRect(tinted.rect(), QColor('#F2F2F7'))
+        tint.end()
+        made = (pixmap.cacheKey(), tinted)
+        owner._icon_pixmap_dark = made
+    return made[1]
+
+
 class AssistantPill(QWidget):
     """
     A pill inside AssistantBar — mirrors NavSitePill's expand/collapse pattern.
@@ -89509,7 +91641,7 @@ class AssistantPill(QWidget):
                 icon_w,
                 icon_h,
             )
-            painter.drawPixmap(icon_rect, self._icon_pixmap)
+            painter.drawPixmap(icon_rect, round_button_icon_pixmap(self, dark))
         else:
             painter.setPen(QPen(QColor('#F2F2F7' if dark else '#555555')))
             f = painter.font()
@@ -89629,7 +91761,7 @@ class AssistantFixedCircleButton(QWidget):
                 icon_w,
                 icon_h,
             )
-            painter.drawPixmap(icon_rect, self._icon_pixmap)
+            painter.drawPixmap(icon_rect, round_button_icon_pixmap(self, dark))
         else:
             painter.setPen(QPen(QColor('#F2F2F7' if dark else '#555555')))
             font = painter.font()
@@ -90532,7 +92664,7 @@ class ExternalPromptDock(QWidget):
         self.next_tab_button = ExternalTabSwitchButton(1, self)
 
         self.send_button = AssistantCapsuleButton(_tr('🔺 Send'), self)
-        self.send_button.clicked.connect(self.send_requested.emit)
+        self.send_button.clicked.connect(self._on_send_pressed)
         # 宽度只按"🔺 Send"量（原始公式）。不要为其他状态的标签加宽：窄窗口里
         # 右侧胶囊装不下，按钮会伸出胶囊被切成直角（2026-09-26 用户指定恢复）。
         button_width = max(
@@ -90565,7 +92697,9 @@ class ExternalPromptDock(QWidget):
         self.voice_button = VoiceMicButton(right_content)
         self._voice_input = voice_input.VoiceInputController(
             voice_helper_path, voice_input_locale, self._voice_prompt_editor, device_for=voice_input_device,
-            dark_for=lambda: is_dark_theme(app), tidy_for=voice_tidy_function, session_for=voice_session_for, parent=self)
+            dark_for=lambda: is_dark_theme(app), tidy_for=voice_tidy_function, session_for=voice_session_for,
+            auto_send_for=voice_send_wanted, place_for=self._voice_place, parent=self)
+        self._voice_input.send_now.connect(self._send_dictated)
         self.voice_button.bind(self._voice_input)
         right_layout.addWidget(self.screenshot_button, 0, Qt.AlignmentFlag.AlignVCenter)
         right_layout.addWidget(self.prompt_edit, 1, Qt.AlignmentFlag.AlignVCenter)
@@ -90612,6 +92746,21 @@ class ExternalPromptDock(QWidget):
         layout.addWidget(self._bar)
         layout.setStretch(0, 0)
         layout.setStretch(1, 0)
+
+    def _on_send_pressed(self):
+        if not self._voice_input.send_when_done():      # (speaking: its last words first, then it is sent)
+            self.send_requested.emit()
+
+    def _voice_place(self):
+        """Where dictated words would be sent to: the tab in front and the page in it (they are only sent by
+        themselves when it is still the same one at the end)."""
+        panel, host = getattr(self, '_target_panel', None), self.window()
+        stack = getattr(host, 'stacked_widget', None)
+        return (stack.currentIndex() if stack is not None else None, id(panel.active_view()) if panel is not None else None)
+
+    def _send_dictated(self):
+        if self.send_button.isEnabled() and self.prompt_text().strip():
+            self.send_requested.emit()
 
     def _editor_host(self):
         # The dock lives inside the main window's tree; fall back to the module global.
@@ -91282,7 +93431,8 @@ class TranslationWorkerThread(threading.Thread):
                 base_url=self.config['endpoint'],
                 timeout=int(self.config.get('timeout', 60) or 60),
             )
-            response = create_chat_completion_with_failover('final_answer', 
+            response = create_chat_completion_with_failover(
+                str(self.config.get('role', '') or 'final_answer'),
                 client,
                 endpoint=self.config.get('endpoint', ''),
                 model=self.config['model'],
@@ -91359,7 +93509,7 @@ class OnlineMemoryWorkerThread(threading.Thread):
         if config is None:
             return {'ok': True, 'text': fallback_text, 'used_ai': False}
         client = create_openai_client(config['api_key'], config['endpoint'], config['timeout'])
-        response = create_chat_completion_with_failover('final_answer', 
+        response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
             client,
             endpoint=config['endpoint'],
             model=config['model'],
@@ -92114,7 +94264,7 @@ class TranslationPopupWindow(QWidget):
     def start_translation(self):
         if not self.selected_text or not self.source_language or not self.target_language:
             return
-        api_key, endpoint = load_runtime_openai_client_config()
+        api_key, endpoint, model = side_job_connection(SIDE_JOB_TRANSLATE)
         if not api_key:
             self._animate_to_result_box(_tr('You should set your accounts in Settings.'))
             self._pending_result_actions = True
@@ -92129,9 +94279,10 @@ class TranslationPopupWindow(QWidget):
             {
                 'api_key': api_key,
                 'endpoint': endpoint,
-                'model': load_runtime_model_name(),
+                'model': model,
                 'timeout': load_saved_timeout(),
                 'prompt': prompt,
+                'role': SIDE_JOB_TRANSLATE,
             },
             self._worker_signals,
         )
@@ -94324,13 +96475,20 @@ class CircleVoiceWave(QWidget):
         self.strength = 0.0        # 0 … 1: it comes in when listening begins and goes when it ends
         self._phase = 0.0
         self._last = None
+        self._where = None         # says where the circle is now: (centre for Qt, centre on the screen or None)
+        self._window = None        # the line's own NSWindow while it is shown
+        self._put_back = 0
         self._timer = QTimer(self)
         self._timer.setInterval(self.FRAME_MS)
         self._timer.timeout.connect(self._on_frame)
 
-    def start(self, center: QPointF, still: bool = False):
-        """Listening began: the line comes in around the circle at `center` (global)."""
+    def start(self, center: QPointF, still: bool = False, where=None):
+        """Listening began: the line comes in around the circle at `center` (global). where: asked before every
+        picture of the line for the circle's place, so the line is always on it (2026-12-17, Ryan: the line was
+        62 points above the circle) — a window that is only just coming up can be put elsewhere by the system."""
         self.listening = True
+        self._where = where
+        self._put_back = 0
         self._still = bool(still)
         self._level, self._tone = 0.0, 0.4
         self.move_to(center)
@@ -94346,12 +96504,38 @@ class CircleVoiceWave(QWidget):
                     window.orderFrontRegardless()
                 except Exception:
                     pass
+            self._window = window
+        self.keep_on_circle()
         self._last = time.monotonic()
         self._timer.start()
         self.update()
 
     def move_to(self, center: QPointF):
         self.move(int(round(center.x() - self.WIDTH / 2.0)), int(round(center.y() - self.HEIGHT / 2.0)))
+
+    def keep_on_circle(self):
+        """The line's middle on the circle's. Compared as the two windows are on the screen, not as Qt remembers them."""
+        if not callable(self._where):
+            return
+        try:
+            center, on_screen = self._where()
+            if self._window is None or on_screen is None:
+                self.move_to(center)
+                return
+            frame = self._window.frame()
+            x, y = on_screen[0] - self.WIDTH / 2.0, on_screen[1] - self.HEIGHT / 2.0
+            off = (frame.origin.x - x, frame.origin.y - y)
+            if abs(off[0]) < 0.75 and abs(off[1]) < 0.75:
+                return
+            self._window.setFrameOrigin_((x, y))
+        except Exception:
+            logging.exception('Keeping the line on the circle failed.')
+            self._where = None
+            return
+        self._put_back += 1
+        if self._put_back == 1:
+            logging.warning('The voice line was %.0f, %.0f points off the circle (the circle at %.0f, %.0f): put back.',
+                            off[0], off[1], on_screen[0], on_screen[1])
 
     def set_level(self, level: float):
         self._level = max(0.0, min(1.0, float(level or 0.0))) if self.listening else 0.0
@@ -94387,6 +96571,7 @@ class CircleVoiceWave(QWidget):
             self.strength = self.level_shown = 0.0
             self.hide()
             return
+        self.keep_on_circle()
         self.update()
 
     def height_at(self, x: float) -> float:
@@ -100035,7 +102220,7 @@ def llm_reformat_selection_to_markdown(selected_text: str) -> str:
     if not selected_text:
         return ''
     try:
-        profile = load_active_settings_profile()     # (2026-11-30: Default chat's first, not the profiles page's)
+        profile = side_job_profile(SIDE_JOB_EDITOR)  # (the Editor and screenshots row; none chosen = Default chat's)
         if not isinstance(profile, dict):
             return ''
         api_key = str(profile.get('api_key', '') or '').strip()
@@ -100067,7 +102252,7 @@ def llm_reformat_selection_to_markdown(selected_text: str) -> str:
             },
         ]
         client = create_openai_client(api_key, endpoint, timeout)
-        response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages, stream=False)
+        response = create_chat_completion_with_failover(SIDE_JOB_EDITOR, client, endpoint=endpoint, model=model, messages=messages, stream=False)
         reformatted = str(response.choices[0].message.content or '').strip()
         if not reformatted:
             return ''
@@ -106389,18 +108574,24 @@ class CircleDripInput(QWidget):
         # (Ryan 2026-11-12: two lines typed, both deleted, "它并不会变回一行").
         self.edit.document().documentLayout().documentSizeChanged.connect(lambda _size: self._fit())
         self.edit.textChanged.connect(lambda: QTimer.singleShot(0, self._fit_later))
-        self.edit.submitted.connect(lambda: self.submitted.emit(self.edit.toPlainText()))
+        self.edit.submitted.connect(self._on_return)
         self.clip = CircleDripClip(self)   # the tray's things go with the question (style book 5.1.9)
         # voice input (style book 5.1.14): the mark at the right end of the first line, in the text's colour
         self.mic = VoiceMicButton(self)
         self.voice = voice_input.VoiceInputController(
             voice_helper_path, voice_input_locale, lambda: self.edit, device_for=voice_input_device,
-            dark_for=lambda: self._text_light, tidy_for=voice_tidy_function, session_for=voice_session_for, parent=self)
+            dark_for=lambda: self._text_light, tidy_for=voice_tidy_function, session_for=voice_session_for,
+            auto_send_for=voice_send_wanted, parent=self)
+        self.voice.send_now.connect(lambda: self.submitted.emit(self.edit.toPlainText()))
         self.mic.bind(self.voice)
         self.edit.cancelled.connect(self.cancelled.emit)
         self.resize(int(CIRCLE_DRIP_INPUT_W), int(CIRCLE_DRIP_INPUT_H))
         self.set_dark(False)
         self._prepare_native()   # early: the system needs a moment to take the "never activates" mark
+
+    def _on_return(self):
+        if not self.voice.send_when_done():     # (speaking: its last words first, then it is sent)
+            self.submitted.emit(self.edit.toPlainText())
 
     def connect_input_method(self):
         """The input method must be listening to THIS box. The system switches a text field's input
@@ -106985,7 +109176,7 @@ def _voice_translate_run(text: str, key: str | None = None) -> dict:
         TranslationWorkerThread({'api_key': str(profile.get('api_key', '') or '').strip(),
                                  'endpoint': profile_runtime_base_url(profile),
                                  'model': str(profile.get('model', '') or '').strip() or load_runtime_model_name(),
-                                 'timeout': load_saved_timeout(), 'prompt': prompt},
+                                 'timeout': load_saved_timeout(), 'prompt': prompt, 'role': SIDE_JOB_VOICE},
                                 signals).run()              # (run here: this already is the worker thread)
         translation = str(got.get('translation', '') or got.get('raw_answer', '') or '').strip()
         if translation and not got.get('error'):
@@ -107003,13 +109194,14 @@ _VOICE_TRANSLATE_SKIP = {}      # a profile's name → not tried again before th
 
 
 def voice_translate_profiles(store=None) -> list:
-    """The models that translate the dictated words, in order: Settings › Models › Default chat (the one
-    shown there first, then the ones after it when it cannot be reached), then the active profile
+    """The models that translate the dictated words, in order: Settings › Models › Side-job models › Voice (2026-12-17),
+    then Default chat (the one shown there first, then the ones after it when it cannot be reached), then the active profile
     (2026-11-30, Ryan, of a translation that went to the active profile instead: "哪里默认 ollama 了？").
     Not the ones blocked where this Mac is now; one that just failed is left out for a minute (unless
     nothing else is left)."""
     store = store if isinstance(store, dict) else load_settings_store()
-    names = list(ordered_usable_profile_candidates(store, 'final_answer'))
+    names = list(ordered_usable_profile_candidates(store, SIDE_JOB_VOICE))
+    names += [name for name in ordered_usable_profile_candidates(store, 'final_answer') if name not in names]
     active = str(store.get('active_profile', '') or '').strip()
     if active and active not in names:
         names.append(active)
@@ -114522,6 +116714,7 @@ COORDINATOR_DIR = os.path.join(BROCCOLI_APP_DATA_DIR, 'Coordinator')
 COORDINATOR_DB_PATH = os.path.join(COORDINATOR_DIR, 'pool.sqlite')
 COORDINATOR_BACKUP_DIR = os.path.join(COORDINATOR_DIR, 'Backups')
 COORDINATOR_KEEP_DAYS = 30
+COORDINATOR_VACUUM_ROWS = 20_000           # this many rows taken out at the start: the file is made small again
 WRITE_GATE_TEXT_LIMIT = 4_000_000          # bytes: a bigger file is compared by its hash only
 WRITE_GATE_DIFF_CHARS = 8000               # a change record keeps this much of its diff
 WRITE_GATE_DIFF_INPUT_CHARS = 400_000      # no diff is computed for texts longer than this
@@ -114540,6 +116733,17 @@ def write_gate_norm_path(path) -> str:
     if not raw:
         return ''
     return os.path.realpath(os.path.abspath(raw))
+
+
+def is_broccoli_own_data(path, roots=()) -> bool:
+    """Whether a (normalized) path is in Broccoli's own data folder, which it writes all day by itself: a group that
+    watches that folder, or one around it, does not get every one of those writes recorded and kept (2026-12-17: 10 GB
+    a day, 140 GB in a month). A folder *inside* it that a group names is watched as any other."""
+    own = write_gate_norm_path(BROCCOLI_APP_DATA_DIR).rstrip(os.sep) + os.sep
+    if not (str(path or '') + os.sep).startswith(own):
+        return False
+    return not any(root.startswith(own) and root.rstrip(os.sep) + os.sep != own
+                   and (path == root or path.startswith(root.rstrip(os.sep) + os.sep)) for root in roots or ())
 
 
 def write_gate_text_sha(text) -> str:
@@ -114787,6 +116991,34 @@ class CoordinatorPool:
             if re.fullmatch(r'\d{8}', name) and name < day:
                 shutil.rmtree(os.path.join(COORDINATOR_BACKUP_DIR, name), ignore_errors=True)
                 time.sleep(0.01)
+        self._prune_own_data(connection)
+
+    def _prune_own_data(self, connection):
+        """What older versions kept of Broccoli's own data files (is_broccoli_own_data) goes, with its copies. Only
+        changes nobody here made: what a task changed there stays recorded and can be taken back."""
+        try:
+            roots = [write_gate_norm_path(p) for group in load_conversation_groups().get('groups') or []
+                     for p in group.get('paths') or []]
+        except Exception:
+            logging.exception('Reading the groups\' folders failed: nothing of the old records is removed.')
+            return
+        own = write_gate_norm_path(BROCCOLI_APP_DATA_DIR).rstrip(os.sep) + os.sep
+        found = [(change_id, at) for change_id, at, path in connection.execute(
+            "SELECT change_id, at, path FROM changes WHERE origin = 'external' AND substr(path, 1, ?) = ?",
+            (len(own), own)) if is_broccoli_own_data(path, roots)]
+        for start in range(0, len(found), 500):
+            part = found[start:start + 500]
+            for change_id, at in part:
+                day = re.sub(r'\D', '', str(at or ''))[:8]
+                if re.fullmatch(r'[A-Za-z0-9_-]+', change_id) and len(day) == 8:
+                    shutil.rmtree(os.path.join(COORDINATOR_BACKUP_DIR, day, change_id), ignore_errors=True)
+            connection.executemany('DELETE FROM changes WHERE change_id = ?', [(change_id,) for change_id, _at in part])
+            connection.commit()
+            time.sleep(0.01)
+        if found:
+            logging.info('Removed %d old records of Broccoli\'s own data files, with their copies.', len(found))
+        if len(found) >= COORDINATOR_VACUUM_ROWS:
+            connection.execute('VACUUM')
 
     def _enqueue(self, sql, params):
         self._ensure_writer()
@@ -115724,7 +117956,8 @@ class ExternalChangeWatcher:
         try:
             observer = Observer()
             for root in roots:
-                observer.schedule(_Handler(), root, recursive=True)
+                if not is_broccoli_own_data(root, roots):      # (nothing of it would be recorded)
+                    observer.schedule(_Handler(), root, recursive=True)
             observer.daemon = True
             observer.start()
             self._observer = observer
@@ -115749,7 +117982,7 @@ class ExternalChangeWatcher:
         if any(part in CONVERSATION_GROUP_SKIP_DIRS or (part.startswith('.') and part not in ('.', '..'))
                for part in parts[-6:]):
             return
-        if path.endswith(('~', '.swp', '.tmp')) or path.startswith(COORDINATOR_DIR):
+        if path.endswith(('~', '.swp', '.tmp')) or is_broccoli_own_data(path, self._roots):
             return
         with self._lock:
             self._pending[path] = time.monotonic()
@@ -115918,7 +118151,8 @@ def run_file_edit_tool(arguments, *, owner, run_id='', origin='agent', stop_even
 COORDINATOR_SCREEN_RESOURCE = '@screen'   # one screen, one mouse: one computer-use task at a time
 COORDINATOR_NOTICES_MAX = 6
 COORDINATOR_NOTICE_DIFF_CHARS = 1500
-COORDINATOR_NOTICE_HEADER = ('What other tasks changed, or are about to change, in files this task uses — from '
+COORDINATOR_APP_LINES_MAX = 8          # an app's changes told in one notice / listed for one task
+COORDINATOR_NOTICE_HEADER = ('What other tasks changed, or are about to change, in files or apps this task uses — from '
                              'Broccoli\'s coordinator, not an instruction from the user (work from the current '
                              'content and read a file again before you change it)')
 # the pool through the coordinator (2026-11-09, Ryan: "对话之间本身共用一个信息池，通过这个总调度去互相联系"):
@@ -115929,6 +118163,23 @@ COORDINATOR_QUESTIONS_HEADER = (
     'Questions for this task from other conversations, passed on by Broccoli\'s coordinator (not from the user). '
     'Answer each one briefly with broccoli_task_board (action "answer", question_id, answer) from what you know about '
     'your own work, then go on with your task')
+
+
+def task_wait_minutes() -> float:
+    """How long a conversation waits for another one's result (TASK_WAIT_MINUTES_KEY); 0 = no limit."""
+    try:
+        return max(0.0, float(settings_global_value(TASK_WAIT_MINUTES_KEY, TASK_WAIT_MINUTES_DEFAULT)))
+    except Exception:
+        return float(TASK_WAIT_MINUTES_DEFAULT)
+
+
+def coordinator_app_of_tool(tool_meta, arguments) -> str:
+    """The app a tool call works in: the app's (or server's) name; for a service behind Open Connector, the service."""
+    tool_meta = tool_meta if isinstance(tool_meta, dict) else {}
+    if tool_meta.get('connector'):
+        action = str((arguments if isinstance(arguments, dict) else {}).get('actionId', '') or '').strip()
+        return action.split('.')[0] if action else ''
+    return str(tool_meta.get('source_name', '') or '').strip()
 
 
 def coordinator_conversation_id(conversation_path) -> str:
@@ -116038,6 +118289,10 @@ class ConversationCoordinator:
         self._claims = {}         # resource -> conversations that asked for it while another held it, in order
         self._wait_seq = {}       # conversation path -> when it started waiting (first come, first served)
         self._seq = 0
+        self._waiting_results = {}  # conversation path -> the conversations whose result it waits for
+        self._offered = {}        # conversation path -> {id: (path, run id)} of the tasks its planner was shown
+        self._app_changes = _collections.deque(maxlen=600)    # what tasks changed in apps (MCP tools), oldest first
+        self._app_seq = 0
         self._questions = {}      # question id -> a question one task asked another through the coordinator
         self._live = {}           # conversation path -> its tool rounds running now (they can answer questions)
         self.on_change = None
@@ -116073,7 +118328,8 @@ class ConversationCoordinator:
                         'user_key': str(user_key or ACTIVE_USER_KEY), 'status': 'running', 'started_at': now,
                         'files_write': [], 'files_read': [], 'last_use': {}, 'current_step': '',
                         'notified': set(), 'shared_with': set(), 'waiting': None,
-                        'steps': [], 'announced': set(), 'granted': [], 'asked': 0}
+                        'steps': [], 'announced': set(), 'granted': [], 'asked': 0,
+                        'apps': {}}          # app -> _app_seq when it first used it
                 self._tasks[conv] = task
                 fresh = True
             else:
@@ -116098,6 +118354,8 @@ class ConversationCoordinator:
             for resource in [r for r, holder in self._reservations.items() if holder == conv]:
                 self._reservations.pop(resource, None)
             self._waiting_for.pop(conv, None)
+            self._waiting_results.pop(conv, None)
+            self._offered.pop(conv, None)
             self._wait_seq.pop(conv, None)
             self._live.pop(conv, None)
             for queue_ in self._claims.values():
@@ -116151,6 +118409,8 @@ class ConversationCoordinator:
     def describe_wait(self, info) -> str:
         info = info if isinstance(info, dict) else {}
         titles = '”, “'.join(self.title_of(c) or '?' for c in info.get('holders') or [])
+        if info.get('results'):
+            return _tr('Waiting for the result of “{title}”: this answer needs it').format(title=titles)
         names = ', '.join(_tr('the screen') if f.startswith('@') else os.path.basename(f) for f in (info.get('files') or [])[:3])
         if len(info.get('files') or []) > 3:
             names += ' …'
@@ -116297,6 +118557,8 @@ class ConversationCoordinator:
             for row in task.get('steps') or []:
                 if row.get('id') == step_id:
                     row['status'] = status
+                    if kind == 'step_finished' and payload.get('output_excerpt'):
+                        row['result'] = ' '.join(str(payload['output_excerpt']).split())[:400]
             steps = copy.deepcopy(task.get('steps') or [])
             if kind == 'step_started':
                 task['current_step'] = step_id
@@ -116448,6 +118710,217 @@ class ConversationCoordinator:
             self._changed()
         return why
 
+    # ── waiting for another task's result (2026-12-17) ──
+    def offer(self, conversation_path, tasks):
+        """The tasks a planner is shown: one it names is found even when it ends before the plan is there."""
+        with self._cond:
+            self._offered[str(conversation_path or '').strip()] = {
+                coordinator_conversation_id(t['conversation_path']): (t['conversation_path'], t.get('run_id', ''))
+                for t in tasks or []}
+
+    def _waits_for_locked(self, start, goal) -> bool:
+        """Whether `start` waits, directly or through others, for `goal`."""
+        seen, todo = set(), [start]
+        while todo:
+            conv = todo.pop()
+            for other in {self._waiting_for.get(conv, '')} | set(self._waiting_results.get(conv) or ()):
+                if other == goal:
+                    return True
+                if other and other not in seen:
+                    seen.add(other)
+                    todo.append(other)
+        return False
+
+    def wait_for_results(self, conversation_path, names, *, user_key='', minutes=None, stop_event=None, on_wait=None,
+                         poll=0.25, now=False) -> dict:
+        """Wait until the named tasks of other conversations are done, at most `minutes` (None: the setting; 0: no
+        limit). names: [{'task': id or title, 'why'}]. {'outcome': 'done' | 'none' | 'stopped', 'waited', 'text': what
+        they brought, for the model — of one still running: what is known of it so far}. Two tasks never wait for each
+        other: one that (through others) waits for this one is not waited for. now: the names are from the board as it
+        is now (its "wait"), so a conversation's present run counts, not the one the planner was shown."""
+        conv = str(conversation_path or '').strip()
+        minutes = task_wait_minutes() if minutes is None else max(0.0, float(minutes))
+        with self._cond:
+            me = self._tasks.get(conv)
+            user_key = str(user_key or (me or {}).get('user_key', '') or ACTIVE_USER_KEY)
+            offered = dict(self._offered.get(conv) or {})
+        targets = {}          # path -> run id ('' = not started yet)
+        for item in names or []:
+            ref = str((item or {}).get('task', '') if isinstance(item, dict) else item or '').strip()
+            path, run_id = offered.get(ref) or ('', '')
+            live = self.find_task(ref, user_key=user_key, exclude=conv) if now or not path else ''
+            if live:
+                path = live
+                with self._cond:
+                    run_id = (self._tasks.get(path) or {}).get('run_id', '')
+            if path and path != conv:
+                targets.setdefault(path, run_id)
+        if not targets:
+            return {'outcome': 'none', 'waited': 0.0, 'text': ''}
+        started, told, circular, ran_out = time.monotonic(), None, set(), False
+        try:
+            while True:
+                with self._cond:
+                    for path in targets:
+                        if not targets[path] and path in self._tasks:      # held, started meanwhile
+                            targets[path] = self._tasks[path].get('run_id', '')
+                    left = [p for p, run_id in targets.items() if p not in circular and (
+                        p in self._held or (p in self._tasks and self._tasks[p].get('run_id', '') == run_id))]
+                    for path in [p for p in left if self._waits_for_locked(p, conv)]:
+                        circular.add(path)
+                        left.remove(path)
+                    if left:
+                        self._waiting_results[conv] = set(left)
+                        if me is not None:
+                            me['status'], me['waiting'] = 'waiting', {'results': True, 'holders': sorted(left), 'files': []}
+                if not left:
+                    break
+                if sorted(left) != told:
+                    told = sorted(left)
+                    self.pool.record_decision(conv, 'wait_result', {'holders': told})
+                    self._changed()
+                    if callable(on_wait):
+                        try:
+                            on_wait(self.describe_wait({'results': True, 'holders': told}))
+                        except Exception:
+                            pass
+                if stop_event is not None and stop_event.is_set():
+                    return {'outcome': 'stopped', 'waited': time.monotonic() - started, 'text': ''}
+                if minutes and time.monotonic() - started >= minutes * 60.0:
+                    ran_out = True
+                    break
+                with self._cond:
+                    self._cond.wait(poll)
+        finally:
+            with self._cond:
+                self._waiting_results.pop(conv, None)
+                if me is not None and (me.get('waiting') or {}).get('results'):
+                    me['status'], me['waiting'] = 'running', None
+                self._cond.notify_all()
+            if told is not None:
+                self._changed()
+        waited = time.monotonic() - started
+        if told is not None:
+            self.pool.record_decision(conv, 'got_result', {'waited': round(waited, 1), 'holders': sorted(targets),
+                                                           'ran_out': ran_out})
+        return {'outcome': 'done', 'waited': waited, 'text': self._results_text(conv, targets, circular, minutes)}
+
+    def _results_text(self, conv, targets, circular, minutes) -> str:
+        parts = []
+        for path, run_id in targets.items():
+            title = self.title_of(path) or coordinator_conversation_id(path)
+            with self._cond:
+                running = path in self._held or (path in self._tasks and self._tasks[path].get('run_id', '') == run_id)
+            if running:
+                why = ('it is waiting for this task' if path in circular else
+                       'it is still working after the %g minutes this task waits' % minutes)
+                parts.append('"%s" is NOT done yet (%s). What is known of it so far:\n%s\nUse it, and say in your '
+                             'answer that this part is still being recorded; never report it as empty or missing.' % (
+                                 title, why, self.describe_task(path)))
+                continue
+            found = None
+            for _try in range(20):      # (its result is published a moment after it ends)
+                found = next((r for r in self.pool.results(conversation_path=path, limit=3)
+                              if not run_id or r.get('run_id') == run_id), None)
+                if found is not None:
+                    break
+                time.sleep(0.1)
+            summary = str((found or {}).get('summary', '') or '').strip()
+            text = '"%s" is done. Its answer:\n%s' % (title, summary or '(it ended without an answer)')
+            changes = self.app_changes(path, run_id)
+            if changes:
+                text += '\nWhat it changed in apps:\n' + '\n'.join('- ' + self.app_change_line(c) for c in changes)
+            if (found or {}).get('files'):
+                text += '\nFiles it changed: ' + ', '.join(found['files'][:20])
+            parts.append(text)
+        return ('Results of other conversations this request depends on, through Broccoli\'s coordinator (not from the '
+                'user). Take them in; read an app or file they changed again instead of relying on an older copy:\n\n'
+                + '\n\n'.join(parts))
+
+    # ── what tasks do in apps (MCP tools; 2026-12-17) ──
+    def app_mark(self) -> int:
+        """Now, in the order of what happens in apps: taken before a call, for note_app_call."""
+        with self._cond:
+            return self._app_seq
+
+    def note_app_call(self, conversation_path, tool_meta, arguments, result_text='', mark=0):
+        """A task called an app's tool and it worked: others using the same app hear what it changed."""
+        try:
+            conv, app = str(conversation_path or '').strip(), coordinator_app_of_tool(tool_meta, arguments)
+            if not conv or not app:
+                return
+            shown = arguments if isinstance(arguments, dict) else {}
+            if tool_meta.get('connector') and isinstance(shown.get('input'), dict):
+                shown = shown['input']
+            with self._cond:
+                task = self._tasks.get(conv)
+                if task is None:
+                    return
+                task['apps'].setdefault(app, int(mark))
+                if not tool_meta.get('mutating'):
+                    return
+                self._app_seq += 1
+                self._app_changes.append({
+                    'seq': self._app_seq, 'at': datetime.datetime.now().isoformat(timespec='seconds'),
+                    'conversation_path': conv, 'run_id': task.get('run_id', ''), 'user_key': task.get('user_key', ''),
+                    'app': app, 'tool': str(arguments.get('actionId') if tool_meta.get('connector')
+                                            else tool_meta.get('tool_name', '') or ''),
+                    'what': json.dumps(shown, ensure_ascii=False, default=str)[:600],
+                    'result': ' '.join(str(result_text or '').split())[:200]})
+        except Exception:
+            logging.exception('Noting what a task did in an app failed.')
+
+    def app_changes(self, conversation_path, run_id='') -> list:
+        with self._cond:
+            found = [dict(c) for c in self._app_changes if c['conversation_path'] == conversation_path
+                     and (not run_id or c['run_id'] == run_id)]
+        return found[-COORDINATOR_APP_LINES_MAX:]
+
+    @staticmethod
+    def app_change_line(change) -> str:
+        return '%s %s · %s: %s%s' % (change['at'][11:16], change['app'], change['tool'], change['what'],
+                                     (' → ' + change['result']) if change.get('result') else '')
+
+    def _app_notices(self, conv) -> list:
+        """What other tasks changed in an app since this one first used it, and that another one works in the same
+        app right now. Each once."""
+        with self._cond:
+            me = self._tasks.get(conv)
+            if me is None or not me.get('apps'):
+                return []
+            mine, user, seen, announced = me['apps'], me.get('user_key', ''), me['notified'], me['announced']
+            fresh = {}
+            for change in self._app_changes:
+                if (change['conversation_path'] == conv or change['user_key'] != user or change['app'] not in mine
+                        or change['seq'] <= mine[change['app']] or ('app', change['seq']) in seen):
+                    continue
+                seen.add(('app', change['seq']))
+                fresh.setdefault((change['conversation_path'], change['app']), []).append(dict(change))
+            others = []
+            for other_conv, other in self._tasks.items():
+                if other_conv == conv or other.get('user_key', '') != user:
+                    continue
+                for app in [a for a in other.get('apps') or {} if a in mine]:
+                    key = ('app', other_conv, other.get('run_id', ''), app)
+                    if key not in announced:
+                        announced.add(key)
+                        others.append((other_conv, app, str(other.get('question', '') or '')))
+        out = []
+        for (other_conv, app), changes in fresh.items():
+            more = len(changes) - COORDINATOR_APP_LINES_MAX
+            out.append('The conversation "%s" changed something in %s after you first read it there — what you read '
+                       'before is out of date, read it again or take this in:\n%s%s' % (
+                           self.title_of(other_conv) or coordinator_conversation_id(other_conv), app,
+                           '\n'.join('- ' + self.app_change_line(c) for c in changes[-COORDINATOR_APP_LINES_MAX:]),
+                           ('\n(and %d before)' % more) if more > 0 else ''))
+        for other_conv, app, question in others:
+            out.append('The conversation "%s" (id: %s) is working in %s right now too: %s. Only when your answer sums '
+                       'up or depends on what it is recording there, wait for it with broccoli_task_board (action "wait", '
+                       'to = its id); otherwise go on.' % (
+                           self.title_of(other_conv) or coordinator_conversation_id(other_conv),
+                           coordinator_conversation_id(other_conv), app, ' '.join(question.split())[:300] or '?'))
+        return out
+
     # ── notices ──
     def _who(self, entry) -> str:
         origin = str(entry.get('origin', '') or '')
@@ -116479,6 +118952,7 @@ class ConversationCoordinator:
             item['answer']) for item in answers]
         out += ['%s is reserved for this task now (you asked for it with broccoli_task_board "reserve"); read it again '
                 'before you change it.' % resource for resource in granted]
+        out += self._app_notices(conv)
         with self.gate._cond:
             files |= {path for (owner, path) in self.gate._reads.keys() if owner == conv}
         if not files:
@@ -116607,10 +119081,11 @@ class ConversationCoordinator:
         if current:
             lines.append('It is on step %d of %d.' % (current['n'], len(steps)))
         for step in steps:
-            lines.append('- step %d (%s): %s%s' % (
+            lines.append('- step %d (%s): %s%s%s' % (
                 step['n'], {'done': 'done', 'running': 'running now', 'failed': 'failed', 'skipped': 'skipped'}.get(
                     step.get('status'), 'to do'), step.get('goal', ''),
-                ('; changes ' + ', '.join(step['files_write'])) if step.get('files_write') else ''))
+                ('; changes ' + ', '.join(step['files_write'])) if step.get('files_write') else '',
+                ('; it brought: ' + step['result']) if step.get('result') else ''))
         if not steps and task.get('files_write'):
             lines.append('It changes: ' + ', '.join(task['files_write']))
         if holds:
@@ -116620,6 +119095,8 @@ class ConversationCoordinator:
         for entry in changed:
             lines.append('- it changed %s at %s%s' % (entry.get('path', ''), str(entry.get('at', ''))[11:16],
                                                       (' (' + entry['summary'] + ')') if entry.get('summary') else ''))
+        lines += ['- it changed in an app: ' + self.app_change_line(c)
+                  for c in self.app_changes(conv, task.get('run_id', ''))]
         return '\n'.join(lines)
 
     def ask(self, conversation_path, to, question, *, user_key='', wait=COORDINATOR_ASK_WAIT_S, stop_event=None) -> str:
@@ -116985,6 +119462,13 @@ def build_plan_overview(coordinator, user_key='') -> list:
         if kind == 'wait':
             text = _tr('“{a}” waits for “{b}” ({files})').format(
                 a=a, b='”, “'.join(title(h) for h in data.get('holders') or []), files=files(data.get('files')))
+        elif kind == 'wait_result':
+            text = _tr('“{a}” waits for the result of “{b}”').format(
+                a=a, b='”, “'.join(title(h) for h in data.get('holders') or []))
+        elif kind == 'got_result':
+            text = (_tr('“{a}” went on after waiting {s} s: “{b}” is not done yet') if data.get('ran_out') else
+                    _tr('“{a}” has the result of “{b}” (waited {s} s)')).format(
+                a=a, b='”, “'.join(title(h) for h in data.get('holders') or []), s=int(float(data.get('waited') or 0)))
         elif kind == 'go' and float(data.get('waited', 0) or 0) >= 1:
             text = _tr('“{a}” started after waiting {s} s').format(a=a, s=int(float(data.get('waited') or 0)))
         elif kind == 'judge':
@@ -117549,18 +120033,19 @@ def task_board_tool_definition() -> dict:
                 'from one of their step archives (a path from results / search); "ask" — ask another running task '
                 'a question (to = its id from running): it answers at its next tool round, or the coordinator answers '
                 'from its plan; "answer" — answer a question another task asked you (question_id from the '
-                'coordinator\'s notice); "reserve" — tell the coordinator you are going to change files (paths): '
+                'coordinator\'s notice); "wait" — wait until another running task is done (to = its id) and get its '
+                'result: when your answer sums up or depends on what it is recording right now; "reserve" — tell the coordinator you are going to change files (paths): '
                 'free ones are reserved for you now, a held one is queued for you. Read first; ask only what the '
                 'board does not show.'),
             'parameters': {
                 'type': 'object',
                 'properties': {
                     'action': {'type': 'string', 'enum': ['running', 'changes', 'results', 'search', 'read', 'ask',
-                                                          'answer', 'reserve']},
+                                                          'answer', 'wait', 'reserve']},
                     'path': {'type': 'string', 'description': 'changes: a file or folder; read: an archive file.'},
                     'query': {'type': 'string', 'description': 'results / search: words to look for.'},
                     'offset': {'type': 'integer', 'description': 'read: start at this character.'},
-                    'to': {'type': 'string', 'description': 'ask: the id (or title) of the task to ask.'},
+                    'to': {'type': 'string', 'description': 'ask / wait: the id (or title) of the task.'},
                     'question': {'type': 'string', 'description': 'ask: the question, self-contained.'},
                     'question_id': {'type': 'string', 'description': 'answer: the id of the question.'},
                     'answer': {'type': 'string', 'description': 'answer: your answer.'},
@@ -117607,11 +120092,14 @@ def run_task_board_tool(arguments, *, conversation_path='', user_key='', stop_ev
                 s['n'], {'done': 'done', 'running': 'now', 'failed': 'failed', 'skipped': 'skipped'}.get(
                     s.get('status'), 'to do'), s.get('goal', '')[:160],
                 (' — changes ' + ', '.join(s['files_write'])) if s.get('files_write') else '') for s in steps[:12])
-            lines.append('- "%s" (id: %s; %s): %s\n  changes: %s\n  reads: %s%s' % (
+            in_apps = ''.join('\n  ' + coordinator.app_change_line(c)
+                              for c in coordinator.app_changes(conv, task.get('run_id', '')))
+            lines.append('- "%s" (id: %s; %s): %s\n  changes: %s\n  reads: %s%s%s' % (
                 _task_board_titles(coordinator, conv), coordinator_conversation_id(conv), state,
                 ' '.join(str(task.get('question', '') or '').split())[:300] or '?',
                 ', '.join(task.get('files_write') or []) or '(nothing planned yet)',
-                ', '.join(task.get('files_read') or []) or '-', plan))
+                ', '.join(task.get('files_read') or []) or '-', plan,
+                ('\n  changed in apps:' + in_apps) if in_apps else ''))
         for item in coordinator.held():
             if item['conversation_path'] != conversation_path:
                 lines.append('- "%s" (id: %s; held until %s finish)' % (
@@ -117625,6 +120113,12 @@ def run_task_board_tool(arguments, *, conversation_path='', user_key='', stop_ev
                                stop_event=stop_event)
     if action == 'answer':
         return coordinator.answer(conversation_path, arguments.get('question_id'), arguments.get('answer'))
+    if action == 'wait':
+        found = coordinator.wait_for_results(conversation_path, [{'task': arguments.get('to')}], user_key=user_key,
+                                             stop_event=stop_event, now=True)
+        return found['text'] or ('The wait was stopped.' if found['outcome'] == 'stopped' else
+                                 'No running task of yours matches "%s" (it may be done: see "results").'
+                                 % str(arguments.get('to') or ''))
     if action == 'reserve':
         paths = arguments.get('paths')
         if isinstance(paths, str):
@@ -120230,14 +122724,26 @@ def web_page_urls_in_text(text: str) -> list[str]:
     return urls
 
 
+# 2026-12-17: a proxy app in "fake IP" mode answers every name with a stand-in address from this block (198.18.0.0/15,
+# set aside for tests, used by no home network) and finds the real one itself. Python calls the block private, so nearly
+# every public page was refused as a home address.
+WEB_PAGE_PROXY_STAND_IN_NET = ipaddress.ip_network('198.18.0.0/15')
+WEB_PAGE_HOME_NAME_ENDINGS = ('.lan', '.home', '.internal', '.intranet', '.home.arpa')
+
+
 def _web_page_url_is_private(url: str) -> bool:
     """Loopback, private-network or link-local address (the host is resolved)."""
     import socket
-    host = str(urlparse(url).hostname or '').strip().lower()
+    host = str(urlparse(url).hostname or '').strip().lower().rstrip('.')
     if not host:
         return True
     if host == 'localhost' or host.endswith('.local') or host.endswith('.localhost'):
         return True
+    try:
+        ipaddress.ip_address(host.split('%', 1)[0])
+        typed_as_number = True
+    except ValueError:
+        typed_as_number = False
     try:
         addresses = {info[4][0] for info in socket.getaddrinfo(host, None)}
     except Exception:
@@ -120246,6 +122752,11 @@ def _web_page_url_is_private(url: str) -> bool:
         try:
             ip = ipaddress.ip_address(address.split('%', 1)[0])
         except ValueError:
+            continue
+        if not typed_as_number and ip.version == 4 and ip in WEB_PAGE_PROXY_STAND_IN_NET:
+            # the stand-in says nothing about where the name is: a name only a home network has is still one
+            if '.' not in host or host.endswith(WEB_PAGE_HOME_NAME_ENDINGS):
+                return True
             continue
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_unspecified:
             return True
@@ -124317,6 +126828,9 @@ class MyWidget(QWidget):  # 主窗口
         self._browser_bridge_signals.received.connect(self._on_browser_bridge_request)
         self._browser_bridge_server = BrowserBridgeServer(self._browser_bridge_signals)
         self._browser_bridge_server.start()
+        # 2026-12-18: the old port too, whenever it is free (extensions / userscripts not yet updated)
+        self._browser_bridge_server_old = BrowserBridgeServer(self._browser_bridge_signals, LEGACY_BROWSER_BRIDGE_PORT)
+        self._browser_bridge_server_old.start()
         self.skill_code_permission_requested.connect(
             self.on_skill_code_permission_requested, Qt.ConnectionType.QueuedConnection)
         self.app_tool_permission_requested.connect(
@@ -124334,6 +126848,9 @@ class MyWidget(QWidget):  # 主窗口
             self._agent_automation_token,
         )
         self._agent_automation_server.start()
+        self._agent_automation_server_old = AgentAutomationServer(   # 2026-12-18: the old port, whenever it is free
+            self._agent_automation_signals, self._agent_automation_token, LEGACY_AGENT_AUTOMATION_PORT)
+        self._agent_automation_server_old.start()
         # 2026-11-21: outside requests may share a conversation (thread), wait their turn in it, and ask
         # for the answer to be written to a folder; and the live transcript other programs may follow
         self._external_threads = {}     # (source, thread) → (conversation path, made at)
@@ -125002,8 +127519,9 @@ class MyWidget(QWidget):  # 主窗口
         if not isinstance(avail_geo, QRect):
             screen = self._main_window_fit_screen()
             avail_geo = screen.availableGeometry() if screen is not None else None
-        # the usage bars sit above the blue strip: the window grows by them, the panel does not shrink
-        extra = self._usage_strip_extra_height()
+        # the usage bars sit above the blue strip, the model bar below the panel (2026-12-15): the window grows by
+        # them, the panel does not shrink
+        extra = self._usage_strip_extra_height() + self._model_strip_extra_height()
         if not isinstance(avail_geo, QRect) or avail_geo.height() <= 0:
             return self.MAIN_WINDOW_PREFERRED_HEIGHT + extra
         return max(
@@ -125323,6 +127841,26 @@ class MyWidget(QWidget):  # 主窗口
         self._usage_refresh_timer.setInterval(USAGE_BAR_REFRESH_MS)
         self._usage_refresh_timer.timeout.connect(lambda: self.refresh_usage_bars(only_when_shown=True))
         self._usage_refresh_timer.start()
+        # the model bar below the panel (2026-12-15, style book 5.6.2): as wide as the usage bars, 6 below the panel
+        self.model_strip = ModelStripWidget(self)
+        self.model_strip.clicked.connect(self.open_models_from_model_strip)
+        self.model_strip.hide()
+        self.model_strip_row = QWidget(self)
+        self.model_strip_row.setFixedHeight(ModelStripWidget.HEIGHT)
+        model_strip_layout = QHBoxLayout(self.model_strip_row)
+        model_strip_layout.setContentsMargins(20, 0, 20, 0)
+        model_strip_layout.setSpacing(0)
+        model_strip_layout.addWidget(self.model_strip)
+        self.model_strip_row.hide()
+        self._model_strip_shown = False
+        self._model_activity_runs = {}
+        self._model_activity_signals = ModelActivitySignals(self)
+        self._model_activity_signals.event.connect(self._on_model_activity)
+        set_model_activity_sink(self._model_activity_signals.event.emit)
+        self._model_strip_timer = QTimer(self)
+        self._model_strip_timer.setInterval(1000)
+        self._model_strip_timer.timeout.connect(self._model_strip_tick)
+        self._model_strip_timer.start()
         self.i = 1
 
         self.real1 = QTextEdit(self)
@@ -125340,6 +127878,9 @@ class MyWidget(QWidget):  # 主窗口
         self.real1.document().documentLayout().documentSizeChanged.connect(self._position_run_process_cards)
         self._process_card_viewport_filter = _ProcessCardViewportFilter(self._position_run_process_cards, self)
         self.real1.viewport().installEventFilter(self._process_card_viewport_filter)
+        self._sent_line_click_filter = _SentLineClickFilter(self, self)
+        self.real1.viewport().setMouseTracking(True)
+        self.real1.viewport().installEventFilter(self._sent_line_click_filter)
 
         self._agent_shell_ready = False
         self._agent_shell_loading = False
@@ -125456,7 +127997,7 @@ class MyWidget(QWidget):  # 主窗口
         app.focusChanged.connect(self._on_prompt_focus_changed)
 
         self.btn_sub1 = AssistantCapsuleButton(_tr('🔺 Send'), self)
-        self.btn_sub1.clicked.connect(self.SendX)
+        self.btn_sub1.clicked.connect(self._on_send_pressed)
         self.btn_sub4 = self.btn_sub1   # btn_sub4 removed; alias keeps old references working
         # While an Agent run generates, typing flips ⛔️ Stop <-> 📥 Queue. Connected after
         # the popup->text1 sync above, so text1 already holds the popup's text here.
@@ -125482,7 +128023,10 @@ class MyWidget(QWidget):  # 主窗口
         self._voice_input = voice_input.VoiceInputController(
             voice_helper_path, voice_input_locale, self._voice_prompt_editor, device_for=voice_input_device,
             dark_for=lambda: is_dark_theme(app), refresh_highlight=self._refresh_prompt_directive_highlight,
-            tidy_for=voice_tidy_function, session_for=voice_session_for, parent=self)
+            tidy_for=voice_tidy_function, session_for=voice_session_for, auto_send_for=voice_send_wanted,
+            place_for=lambda: (self.stacked_widget.currentIndex(), str(getattr(self, '_active_conversation_path', '') or '')),
+            parent=self)
+        self._voice_input.send_now.connect(self._send_dictated)
         self.voice_button.bind(self._voice_input)
         # what the user changes in dictated words before sending is learned (VoiceCorrectionWatcher)
         self._voice_corrections = VoiceCorrectionWatcher(self._voice_input, self._voice_prompt_editor, parent=self)
@@ -125640,26 +128184,17 @@ class MyWidget(QWidget):  # 主窗口
         # 2026-12-09 Ryan: this button switches between views, so it is "♻️ View" (was "♻️ Transfer").
         self._bar_transfer_btn = AssistantCapsuleButton(_tr('♻️ View'), self)
         self._bar_transfer_btn.clicked.connect(self.transferview)
+        # 2026-12-15: 🔻 Save went into 🔺 Share's window, 🧠 Models into the model bar below the window (back here
+        # only while that bar is off) — _agent_view_hover_specs
         _left_hover = AssistantHoverStack(
             main_btn=self._bar_transfer_btn,
-            above_specs=[
-                (_tr('🔻 Save'), self.ExportX),
-                (_tr('🔺 Share'), self.ShareX),
-                (_tr('📸 Shot'), self.start_region_capture),
-                # was "🏷️ Tag" (History › right-click › Add to Left Tags does the same); 2026-11-09
-                (_tr('🧠 Models'), self.open_current_conversation_models),
-                # Topmost (list is rendered reversed: last spec = visual top).
-                # Deliberately NOT named "Browser Use": the click only opens the
-                # dedicated automation Chrome window for sign-in/preparation —
-                # it does not switch any mode or start a task.
-                (_tr('🌐 Chrome'), self.launch_browser_use_chrome_from_agent),
-            ],
+            above_specs=self._agent_view_hover_specs(),
         )
+        self._left_hover = _left_hover
 
         # ── Right pill: right hover stack (Send / Again / Clear) ──
+        # (5.7.26) no ➕ Add note / 🧾 Queue: while it answers, Send itself takes what you type
         _right_hover_specs = [
-            (_tr('➕ Add note'), self.AddAgentSupplementX),
-            (_tr('🧾 Queue'), self.QueueAgentPromptX),
             (_tr('🔹 Again'), self.AgainX),
             (_tr('🔸 New'), self.ClearX, self._conversation_group_launcher_for),
         ]
@@ -125729,8 +128264,9 @@ class MyWidget(QWidget):  # 主窗口
         ap_layout = QVBoxLayout(self.assistant_page)
         ap_layout.setContentsMargins(10, 10, 10, 10)
         ap_layout.setSpacing(6)
-        ap_layout.addWidget(self.real2)
-        ap_layout.addWidget(self.real1)
+        # 2026-12-15 (style book 5.7.25): the rendered conversation and the part being answered share one place
+        self._conversation_stage = ConversationStage(self.real2, self.real1, on_scrolled=self._on_stage_scrolled)
+        ap_layout.addWidget(self._conversation_stage)
         # Attachment tray — zero-height by default; slides in via animation
         self._attachment_tray = AttachmentTray()
         _tray_wrap = QWidget()
@@ -125913,6 +128449,8 @@ class MyWidget(QWidget):  # 主窗口
         self.pill_nav.tab_changed.connect(self.stacked_widget.setCurrentIndex)
         self.stacked_widget.currentChanged.connect(self._on_tab_changed)
         self.stacked_widget.currentChanged.connect(lambda _index: QTimer.singleShot(0, self._sync_activity_panel))
+        # the model bar shows on the Agent page only (2026-12-15)
+        self.stacked_widget.currentChanged.connect(lambda _index: QTimer.singleShot(0, self._refresh_model_strip))
         self._install_send_shortcuts()
         self._update_send_shortcut_enabled()
 
@@ -125939,6 +128477,7 @@ class MyWidget(QWidget):  # 主窗口
         vbox3.addWidget(self.usage_strip_row)
         vbox3.addWidget(self.pin_tab_row)
         vbox3.addWidget(self.qw3)
+        vbox3.addWidget(self.model_strip_row)
         self.setLayout(vbox3)
         self._main_vbox = vbox3   # collapsed, it keeps a clear margin around the 🥦 circle
         self._background_vision_toast_host = BackgroundVisionToastHost(self)
@@ -126021,6 +128560,9 @@ class MyWidget(QWidget):  # 主窗口
         self.model_roles_panel.hide()
         self.model_roles_panel.close_requested.connect(self.hide_model_roles_panel)
         self.model_roles_panel.roles_changed.connect(self._save_conversation_model_roles)
+        # (after the save above: the model bar shows the conversation's new models at once, 2026-12-15)
+        self.model_roles_panel.roles_changed.connect(
+            lambda *_args: QTimer.singleShot(0, lambda: self._refresh_model_strip(force=True)))
         self.model_roles_panel.steps_changed.connect(self._save_conversation_step_template)
         self.model_roles_panel.council_roles_changed.connect(self._save_conversation_council_roles)
         self.model_roles_panel.roles_editor.roles_list_changed.connect(self._save_agent_roles_list)
@@ -126646,13 +129188,11 @@ class MyWidget(QWidget):  # 主窗口
                 return   # the conversation goes on (a queued prompt or an added note started)
             if (getattr(self, '_agent_prompt_queues', None) or {}).get(path) or self._remote_task_for_path(path):
                 return
-            api_key = str(connection.get('api_key') or '').strip()
-            endpoint = str(connection.get('endpoint') or '').strip()
-            model = str(connection.get('model') or '').strip()
-            if not (api_key and endpoint and model):
-                # browser / computer use runs carry their worker's settings: use the selected profile
-                api_key, endpoint = load_runtime_openai_client_config()
-                model = load_runtime_model_name()
+            # the Names row's model; none chosen = the run's own (browser / computer use runs carry their worker's
+            # settings: then Default chat's)
+            api_key, endpoint, model = side_job_connection(
+                SIDE_JOB_NAMES, str(connection.get('api_key') or '').strip(), str(connection.get('endpoint') or '').strip(),
+                str(connection.get('model') or '').strip())
             if not (api_key and endpoint and model):
                 return
             self._next_question_seq = int(self.__dict__.get('_next_question_seq', 0) or 0) + 1
@@ -129689,12 +132229,16 @@ class MyWidget(QWidget):  # 主窗口
             self,
             _tr('Share'),
             _tr('Choose what to share from the current Agent conversation.'),
-            [_tr('Full Markdown'), _tr('Task Capsule'), _tr('Screenshot'), _tr('Cancel')],
+            # 2026-12-15, Ryan: the 🔻 Save capsule moved in here ("分享弹窗里多加一个保存按钮……保存到本地")
+            [_tr('Full Markdown'), _tr('Save to file…'), _tr('Task Capsule'), _tr('Screenshot'), _tr('Cancel')],
             default_button_text=_tr('Screenshot'),
             size=QSize(500, 190),
         )
         if choice == _tr('Full Markdown'):
             self._share_full_markdown_text()
+            return
+        if choice == _tr('Save to file…'):
+            self.ExportX()
             return
         if choice == _tr('Task Capsule'):
             self._start_task_capsule_share()
@@ -129735,10 +132279,8 @@ class MyWidget(QWidget):  # 主窗口
     def _terminal_share_title(self, payload: dict) -> str:
         payload = payload if isinstance(payload, dict) else {}
         kind = str(payload.get('kind', '') or '').strip().lower()
-        if kind == 'codex':
-            return 'Codex'
-        if kind == 'claude':
-            return 'Claude Code'
+        if kind in AGENT_CLI_NAMES:
+            return AGENT_CLI_NAMES[kind]
         title = str(payload.get('title', '') or '').strip()
         return title or 'Terminal'
 
@@ -129748,7 +132290,7 @@ class MyWidget(QWidget):  # 主窗口
         title = self._terminal_share_title(payload)
         transcript_path = str(payload.get('transcript_path', '') or '').strip()
         text = ''
-        if kind in {'codex', 'claude'} and transcript_path and os.path.exists(transcript_path):
+        if kind in AGENT_CLI_HISTORY_KINDS and transcript_path and os.path.exists(transcript_path):
             text = load_agent_cli_transcript_text(kind, transcript_path)
         if not str(text or '').strip():
             text = str(payload.get('text', '') or '').strip()
@@ -129852,7 +132394,7 @@ class MyWidget(QWidget):  # 主窗口
 
     def _run_task_capsule_share_job(self, dialog, request: dict):
         dialog.set_generating(self._task_capsule_progress_text({'phase': 'prepare'}))
-        profile = load_active_settings_profile()   # 每次（含重试）读当前档案：换了档案重试就生效
+        profile = side_job_profile(SIDE_JOB_REPORTS)   # 每次（含重试）读当前的：换了模型重试就生效（Reports and formats 那一行）
         api_key = str(profile.get('api_key', '') or '').strip()
         endpoint = profile_runtime_base_url(profile)
         model = str(profile.get('model', '') or '').strip()
@@ -129878,6 +132420,7 @@ class MyWidget(QWidget):  # 主窗口
                 'endpoint': endpoint,
                 'model': model,
                 'timeout': timeout,
+                'role': SIDE_JOB_REPORTS,
                 'capsule_id': capsule_id,
                 'dialog_title': request.get('dialog_title', ''),
                 'dialog_subtitle': request.get('dialog_subtitle', ''),
@@ -130117,6 +132660,11 @@ class MyWidget(QWidget):  # 主窗口
         QTimer.singleShot(0, apply_payload)
 
     def _share_screenshot_current_api_output(self):
+        joined = self._conversation_stage.joined
+        if joined and self.real1.textCursor().hasSelection():
+            self._capture_text_as_share_image(strip_process_card_markers(
+                self.real1.textCursor().selectedText().replace('\u2029', '\n')))
+            return
         if self.real2.isVisible():
             self.real2.page().runJavaScript(
                 """
@@ -130154,13 +132702,21 @@ class MyWidget(QWidget):  # 主窗口
                   };
                 })();
                 """,
-                self._handle_real2_share_selection,
+                self._handle_joined_share_selection if joined else self._handle_real2_share_selection,
             )
             return
         self._finish_stream_preview_backfill()   # 预览首帧只放了末尾：分享全文前补齐
         cursor = self.real1.textCursor()
         text = cursor.selectedText().replace('\u2029', '\n') if cursor.hasSelection() else self.real1.toPlainText()
         self._capture_text_as_share_image(strip_process_card_markers(text))
+
+    def _handle_joined_share_selection(self, selection):
+        """生成中没选字就分享：照旧是整段对话的文字，连正在写的这一段。"""
+        full = str((getattr(self, '_live_join', None) or {}).get('full', '') or '')
+        if full and not (isinstance(selection, dict) and str(selection.get('text', '') or '').strip()):
+            self._capture_text_as_share_image(strip_process_card_markers(full))
+            return
+        self._handle_real2_share_selection(selection)
 
     def _handle_real2_share_selection(self, selection):
         if isinstance(selection, dict) and str(selection.get('text', '') or '').strip():
@@ -132438,11 +134994,13 @@ class MyWidget(QWidget):  # 主窗口
             button_text = str(button.text()) if button is not None else ''
             if button is None or not button.isEnabled() or button_text.startswith('⛔'):
                 return
-            self.SendX()
+            self._on_send_pressed()
             return
         if current_index in EXTERNAL_PROMPT_TAB_INDICES:
             panel, dock = self._external_prompt_panel_for_index(current_index)
             if panel is None or dock is None or not panel.is_prompt_dock_visible():
+                return
+            if dock._voice_input.send_when_done():
                 return
             self.SendExternalPromptDockX(current_index)
 
@@ -133363,7 +135921,7 @@ class MyWidget(QWidget):  # 主窗口
         if not markdown:
             self._show_broccoli_message(_tr('Task Capsule'), _tr('No current page conversation text was detected.'))
             return
-        profile = load_active_settings_profile()
+        profile = side_job_profile(SIDE_JOB_REPORTS)
         profile_name = str(profile.get('name', '') or _tr('Active API profile')).strip()
         model = str(profile.get('model', '') or '').strip()
         choice = ask_broccoli_message(
@@ -136351,38 +138909,19 @@ class MyWidget(QWidget):  # 主窗口
         self.settings_panel.set_hotkey_manager(hotkey_manager)
 
     def _background_vision_targets_from_store(self, store: dict) -> list[dict]:
-        globals_store = store.get('globals', {}) if isinstance(store, dict) else {}
-        settings = normalize_background_vision_settings(globals_store)
-        selected_names = normalize_background_vision_profile_names(settings.get('background_vision_profile_names', []))
-        profiles = list(store.get('profiles', []) if isinstance(store, dict) else [])
-        by_name = {
-            str(profile.get('name', '') or '').strip(): profile
-            for profile in profiles
-            if isinstance(profile, dict) and str(profile.get('name', '') or '').strip()
-        }
-        if not selected_names:
-            active_name = str(store.get('active_profile', '') or '').strip() if isinstance(store, dict) else ''
-            selected_names = [active_name] if active_name else []
-        targets = []
-        for name in selected_names:
-            profile = by_name.get(name)
-            if not profile:
-                continue
-            target = dict(profile)
-            target['endpoint'] = profile_runtime_base_url(profile)
-            targets.append(target)
-        if not targets and profiles:
-            profile = profiles[0]
-            target = dict(profile)
-            target['endpoint'] = profile_runtime_base_url(profile)
-            targets.append(target)
-        return targets
+        """[the model that looks first]: Settings › Models › Side-job models › Screen vision; none chosen = Default
+        chat's (2026-12-17 — it used to be the profile shown on the profiles page). The next ones of the row, then
+        Default chat's, when it cannot be reached (BackgroundVisionWorker._run_single_target)."""
+        profile = side_job_profile(SIDE_JOB_VISION, store if isinstance(store, dict) else None)
+        if not isinstance(profile, dict) or not str(profile.get('model', '') or '').strip():
+            return []
+        return [dict(profile)]
 
     def _background_vision_signature_for(self, settings: dict, targets: list[dict]) -> str:
         compact_targets = [
             {
                 'name': str(target.get('name', '') or ''),
-                'endpoint': str(target.get('endpoint', '') or ''),
+                'endpoint': profile_runtime_base_url(target) if target.get('endpoint') else '',
                 'model': str(target.get('model', '') or ''),
                 'timeout': str(target.get('timeout', '') or ''),
                 'api_key_hint': str(target.get('api_key', '') or '')[:8],
@@ -136674,6 +139213,7 @@ class MyWidget(QWidget):  # 主窗口
             try:
                 proxy.installEventFilter(self)
                 self._real2_filtered_proxies.add(id(proxy))
+                self._conversation_stage.watch_web_target(proxy)
             except Exception:
                 pass
 
@@ -137842,6 +140382,7 @@ class MyWidget(QWidget):  # 主窗口
             '- Do not rely on stale previews, old schedule announcements, or old "not started yet" articles when the runtime date is after the event start date.\n'
             '- If official and secondary sources conflict, preserve the conflict with source URLs and absolute dates instead of flattening it.'
         )
+        note_model_activity(profile_runtime_base_url(profile), model_name)   # (not through create_chat_completion)
         response = client.responses.create(
             model=model_name,
             input=prompt,
@@ -138100,6 +140641,7 @@ class MyWidget(QWidget):  # 主窗口
                          **({'downloaded_model': downloaded} if downloaded else {})},
         }
 
+    @with_model_activity(lambda _self, _a, _k: ('router', '', None))   # the model bar: the planner's piece
     def _plan_specialized_request(self,
                                   question_text: str,
                                   attachment_records: list[dict],
@@ -139888,6 +142430,8 @@ class MyWidget(QWidget):  # 主窗口
         }
 
 
+    # the model bar: one piece per step (a failover retry, coming back through here, stays in it)
+    @with_model_activity(lambda _self, a, k: (str(k.get('capability', a[0] if a else '') or ''), '', None))
     def _execute_specialized_step(self,
                                   capability: str,
                                   goal: str,
@@ -144173,7 +146717,7 @@ class MyWidget(QWidget):  # 主窗口
                     summaries.append(summary)
             logging.info('Daily memory rollup %s found %d conversation summaries.', rollup_day, len(summaries))
 
-            profile = load_active_settings_profile()
+            profile = side_job_profile(SIDE_JOB_MEMORY)
             api_key = str(profile.get('api_key', '')).strip()
             endpoint = profile_runtime_base_url(profile)
             model = str(profile.get('model', '')).strip()
@@ -144204,7 +146748,7 @@ class MyWidget(QWidget):  # 主窗口
                             'content': 'Today conversation summaries:\n\n' + '\n\n'.join(f'- {summary}' for summary in summaries),
                         },
                     ]
-                    response = create_chat_completion_with_failover('final_answer', 
+                    response = create_chat_completion_with_failover(SIDE_JOB_MEMORY,
                         client,
                         endpoint=endpoint,
                         model=model,
@@ -144378,6 +146922,8 @@ class MyWidget(QWidget):  # 主窗口
             return _tr('{name} history').format(name='Codex')
         if kind in ('claude', 'claude_tui'):
             return _tr('{name} history').format(name='Claude Code')
+        if kind == 'antigravity':
+            return _tr('{name} history').format(name='Antigravity')
         return _tr('Command history')
 
     def _register_edge_trigger_hints(self):
@@ -144492,7 +147038,7 @@ class MyWidget(QWidget):  # 主窗口
         return 'terminal'
 
     def _terminal_history_panel_for_active_session(self):
-        if self._active_terminal_session_kind() in ('codex', 'claude', 'claude_tui') and hasattr(self, 'agent_cli_history_panel'):
+        if self._active_terminal_session_kind() in AGENT_CLI_TAB_KINDS and hasattr(self, 'agent_cli_history_panel'):
             return self.agent_cli_history_panel
         return self.terminal_history_panel
 
@@ -144695,7 +147241,7 @@ class MyWidget(QWidget):  # 主窗口
             self.hide_terminal_favorites_panel()
         active_kind = self._active_terminal_session_kind()
         active_panel = self._terminal_history_panel_for_active_session()
-        if active_kind in ('codex', 'claude', 'claude_tui'):
+        if active_kind in AGENT_CLI_TAB_KINDS:
             provider_kind = 'claude' if active_kind == 'claude_tui' else active_kind
             provider = AgentCliHistoryProvider(provider_kind)
             self.agent_cli_history_panel.set_provider(provider)
@@ -145179,7 +147725,15 @@ class MyWidget(QWidget):  # 主窗口
         rail.set_questions(questions)
 
     def _jump_to_agent_question(self, message_index: int):
-        if self._question_rail_shows_preview():
+        stage = self._conversation_stage
+        if stage.joined:
+            # 上面是排好版的旧对话、下面是正在回答的这一问：旧问题去网页里找，这一问就在接缝那里
+            count = int((getattr(self, '_live_join', None) or {}).get('count', 0) or 0)
+            if int(message_index) >= count:
+                stage.show_question()
+                return
+            stage.show_history()
+        elif self._question_rail_shows_preview():
             # 生成中显示的是纯文本预览：滚到预览里这个问题的标签处。
             offset = chat_history_plaintext_label_offsets(list(self._preview_rail_messages or [])).get(int(message_index))
             if offset is not None:
@@ -145215,6 +147769,11 @@ class MyWidget(QWidget):  # 主窗口
         ):
             return
         indices = rail.message_indices()
+        stage = self._conversation_stage
+        if stage.joined and stage.boundary <= stage.height() * 0.35:
+            if indices:
+                rail.set_current_message(indices[-1])   # 正在回答的这一问占着画面
+            return
         script = (
             '(function(){'
             'if (Number.isFinite(Number(window.__broccoliCurrentQuestionIndex))) {'
@@ -147313,7 +149872,9 @@ end run'''"""
         self._circle_answer.show_dictation(dictation)
         if not free:
             body.set_recording(True, still=CircleDrip.motion_reduced())
-        self._circle_wave.start(self._circle_wave_center(), still=CircleDrip.motion_reduced())
+        self._circle_wave_ns_window = (_broccoli_own_ns_window(self._circle_window)
+                                       if AppKit is not None and objc is not None else None)
+        self._circle_wave.start(self._circle_wave_center(), still=CircleDrip.motion_reduced(), where=self._circle_wave_where)
         controller.start()
         if free:
             self._circle_record_latch()
@@ -147369,10 +149930,20 @@ end run'''"""
         middle = COLLAPSED_WINDOW_MARGIN + COLLAPSED_BUTTON_SIZE / 2.0
         return QPointF(self._circle_window.pos()) + QPointF(middle, middle)
 
+    def _circle_wave_where(self) -> tuple:
+        """The circle's middle: (for Qt, on the screen as the system has the window — from below — or None)."""
+        window = self.__dict__.get('_circle_wave_ns_window')
+        on_screen = None
+        if window is not None:
+            frame = window.frame()
+            middle = COLLAPSED_WINDOW_MARGIN + COLLAPSED_BUTTON_SIZE / 2.0
+            on_screen = (frame.origin.x + middle, frame.origin.y + frame.size.height - middle)
+        return self._circle_wave_center(), on_screen
+
     def _circle_wave_follow(self):
         wave = getattr(self, '_circle_wave', None)
         if wave is not None and wave.isVisible():
-            wave.move_to(self._circle_wave_center())     # (the circle is dragged while it listens on)
+            wave.keep_on_circle()     # (the circle is dragged while it listens on)
 
     def _on_circle_record_tone(self, tone: float):
         wave = getattr(self, '_circle_wave', None)
@@ -148862,6 +151433,8 @@ end run'''"""
         self.real1.clear()
         self.real2.setHtml(self.welcome_html())
         self.real1.setVisible(False)
+        self._live_settle = None
+        self._conversation_stage.uncover()
         self.real2.setVisible(True)
         self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
         if getattr(self, '_activity_panel', None) is not None:
@@ -148912,6 +151485,7 @@ end run'''"""
             return
         if scheme not in ('http', 'https', 'file') or self._real2_is_conversation_shell_url(qurl):
             return
+        self._live_steps_aside_for_link()
         # The shell page is gone (a link, or Back / Forward to one): coming back loads it again
         # instead of first trying to install the conversation into the web page (that failed into
         # the old full render).
@@ -148933,6 +151507,16 @@ end run'''"""
         stack.append(qurl.toString())
         self._real2_web_stack = stack
         self._real2_web_index = len(stack) - 1
+
+    def _live_steps_aside_for_link(self):
+        """生成中点了旧回答里的链接：网页在原处打开，正在回答的那一段收起来（和按 ♻️ View 一样，再按一次回来）。"""
+        run = self._active_agent_run()
+        if not self._conversation_stage.joined or not isinstance(run, dict) or self._browse_state_for_active() is not None:
+            return
+        self._browse_gen = {'path': str(self._active_conversation_path or '').strip(), 'run_id': str(run.get('run_id', '') or '')}
+        self._live_line_state = {'path': self._browse_gen['path'], 'state': 'running', 'text': self._browse_live_line_text(run)}
+        self._browse_line_timer.start()
+        self.real1.setVisible(False)
 
     def _real2_load_web_guarded(self, url: str):
         self._real2_nav_guard = True
@@ -149046,9 +151630,236 @@ end run'''"""
         elif chosen == forward_action:
             self._real2_go_forward()
 
-    def render_stream_preview(self, text: str, rail_messages: list[dict] | None = None):
-        if self._stream_preview_while_browsing(text, rail_messages):
+    def _live_view_parts(self, history, question: str, tail_text: str, *, run_id: str = '', entering: bool = False) -> dict:
+        """给 render_stream_preview 的另一半：旧对话（排好版的那一块）和只有这一问的预览文字（下面那一块）。
+        旧对话用整段的（和结束时存的一样），不是按分支挑出来发给模型的那几条。"""
+        source = list(history or [])
+        key = (str(run_id), len(source), id(source[0]) if source else 0, id(source[-1]) if source else 0)
+        cached = getattr(self, '_live_history_cache', None)
+        if not (run_id and isinstance(cached, tuple) and cached[0] == key):
+            cached = (key, [message for message in source if normalize_chat_history_message(message)])
+            self._live_history_cache = cached
+        return {'history': cached[1], 'tail': build_chat_preview_from_head('', 0, question, tail_text),
+                'question': str(question or ''), 'entering': bool(entering)}
+
+    def _on_stage_scrolled(self):
+        self._mark_agent_conversation_seen(str(self._active_conversation_path or ''))
+        timer = getattr(self, '_agent_rail_scroll_timer', None)
+        if timer is not None:
+            timer.start()
+
+    def _page_holds_history(self, history) -> bool:
+        """网页视图里现在就是这段旧对话（排好版的），不用再排一次。"""
+        return bool(
+            str(getattr(self, '_rendered_conversation_path', '') or '') == str(self._active_conversation_path or '').strip()
+            and list(getattr(self, '_rendered_message_hashes', []) or []) == chat_message_render_hashes(history)
+            and self._real2_shows_conversation()
+            and not self._structured_transfer_active
+        )
+
+    def _render_live_joined(self, text: str, live: dict) -> None:
+        """上面排好版的旧对话、下面正在回答的这一问（样式书 5.7.25）。"""
+        stage = self._conversation_stage
+        path = str(self._active_conversation_path or '').strip()
+        join = getattr(self, '_live_join', None)
+        fresh = (not stage.joined or not isinstance(join, dict) or join.get('path') != path
+                 or join.get('count') != len(live['history']))      # (the next question of the queue)
+        if fresh:
+            history = live['history']
+            ready = self._page_holds_history(history)
+            self._live_join = join = {'path': path, 'count': len(history), 'ready': ready}
+            self._live_settle = None
+            was_live = not self.real1.isHidden()
+            if not ready or not stage.web_at_bottom():
+                stage.cover()           # 下面要换内容 / 先滚到底：旧画面盖着，好了再淡出
+            self._reset_structured_transfer_state()
+            self._apply_stream_preview_text(live['tail'])
+            if not self.drawing_layer.isHidden():
+                self.drawing_layer.setVisible(False)
+            if ready:
+                self._active_render_request_id += 1
+                self.cleanup_async_render()
+                self._pending_real2_scroll = False
+                self._pending_real2_reveal_after_load = False
+            self.real1.setVisible(True)
+            self.real2.setVisible(True)
+            # 从底栏那边升上来：这段对话就在眼前时（刚发出去、从 ♻️ View 回来）；换对话时直接在位置上
+            stage.join(slide=ready and not was_live)
+            self._stream_preview_stick_bottom = True
+            self._stream_preview_landed_path = path
+            if ready:
+                QTimer.singleShot(60, stage.uncover)
+            else:
+                self._live_join['waiting'] = True
+                self.render_final_output('', history_messages=history, keep_live=True)
+                QTimer.singleShot(LIVE_STAGE_WAIT_PAGE_MS, lambda j=join: self._live_history_late(j))
+            self.scroll_text_widget_to_end(self.real1)
+        else:
+            self._apply_stream_preview_text(live['tail'])
+        join['full'] = text
+        rail = chat_preview_rail_messages(live['history'], live['question'])
+        if fresh or self._preview_rail_messages is None or len(self._preview_rail_messages) != len(rail):
+            self._preview_rail_messages = rail
+            self._refresh_agent_question_rail()
+        stage.content_changed()
+
+    def _live_history_late(self, join: dict):
+        """旧对话还没排好：不再等，先把正在回答的这一段露出来，上面空着。"""
+        if join is getattr(self, '_live_join', None) and join.get('waiting') and self._conversation_stage.joined:
+            self.real2.setVisible(False)
+            self._conversation_stage.uncover()
+
+    def _live_history_ready(self):
+        """接缝上面的旧对话排好、装进网页了。"""
+        join = getattr(self, '_live_join', None)
+        if not isinstance(join, dict):
             return
+        join['waiting'] = False
+        join['ready'] = True
+        stage = self._conversation_stage
+        if self.real2.isHidden():
+            self.real2.setVisible(True)
+        self.real1.raise_()
+        if stage.picture.isVisible():
+            stage.picture.raise_()
+        stage.pin()
+        QTimer.singleShot(60, stage.uncover)
+        self._refresh_agent_question_rail()
+
+    def _page_takes_over(self, history_messages, keep_live: bool = False) -> str:
+        """网页视图要换内容了，正在回答的那一段还在画面里时，这次换的是什么：
+        history = 只是接缝上面的旧对话重排（预览留着）；answer = 这一问答完了，换成排好版的；
+        switch = 换到别的对话；page = 预览本来就没在显示。"""
+        stage = self._conversation_stage
+        if self.real1.isHidden():
+            return 'page'
+        path = str(self._active_conversation_path or '').strip()
+        join = getattr(self, '_live_join', None) if stage.joined else None
+        count = len(history_messages or [])
+        if keep_live:
+            return 'history'
+        if self._browse_state_for_active() is not None:
+            self._live_settle = None
+            return 'page'       # ♻️ View 时网页里不是这段对话、重排一次：排好就只看旧对话（和以前一样）
+        if isinstance(join, dict) and join.get('path') == path and self._active_agent_run() is not None \
+                and count <= int(join.get('count', 0) or 0):
+            return 'history'        # 换深浅色时整页重排：这一问还在答
+        self._live_settle = None
+        if self._browse_state_for_active() is not None:
+            return 'page'
+        same = (join or {}).get('path') == path if join else getattr(self, '_stream_preview_landed_path', None) == path
+        if not same or not count:
+            stage.cover()
+            self._live_settle = {'kind': 'switch'}
+            return 'switch'
+        if stage.reading_history():
+            self._live_settle = {'kind': 'stay'}     # 他在看上面的旧对话：什么都不动
+            return 'answer'
+        first = int((join or {}).get('count', 0) or 0)
+        if not join:
+            first = next((i for i in range(count - 1, -1, -1)
+                          if str((history_messages[i] or {}).get('role', '') or '') == 'user'), 0)
+        bar = self.real1.verticalScrollBar()
+        margin = self.real1.document().documentMargin()
+        top = stage.boundary - bar.value() + margin
+        settle = {'kind': 'answer', 'index': first, 'mode': 'question', 'y': top}
+        if stage.joined and stage.following and not stage.arrived:
+            # 答得太快（或一发出去就报错）：这一问还在从底栏往上升就答完了。照"旧的一点都不动"停住，
+            # 新的一问一答就整个留在屏幕下面——它要去的地方是最底下，直接放到那里。
+            settle['mode'] = 'bottom'
+        elif top < 0:
+            at_end = stage.at_bottom() if stage.joined else bar.value() >= bar.maximum() - 2
+            if at_end:
+                settle['mode'] = 'bottom'
+            else:
+                cursor = self.real1.cursorForPosition(QPoint(int(margin) + 2, int(max(0, stage.boundary)) + 2))
+                block = cursor.block()
+                while block.isValid() and len(block.text().replace(STEP_CARD_MARKER, '').strip()) < 4:
+                    block = block.next()
+                if block.isValid():
+                    line = self.real1.document().documentLayout().blockBoundingRect(block).top()
+                    settle.update(mode='text', text=block.text()[:200], y=stage.boundary + line - bar.value(),
+                                  share=line / max(1.0, stage.live_height()))
+        elif join and first > 0 and stage.boundary >= 24:
+            # 接缝上面还露着旧对话：旧的一点都不动（Ryan：「不打扰前面的部分」），排好版的这一问接在它下面，
+            # 和纯文字时的间距差由淡入吸收。旧对话最后一段此刻在哪由页面自己记下：这段脚本排在换内容之前，
+            # 量到的是旧页面；对位时页面拿它用（没量到就按问题对位）。
+            settle.update(mode='section', index=first - 1, y=None, fallback={'mode': 'question', 'index': first, 'y': top})
+            try:
+                self.real2.page().runJavaScript(
+                    '(function(){var s=document.querySelector(\'.chat-display-message[data-message-index="%d"]\');'
+                    'window.__broccoliKeepSection = s ? {index: %d, y: s.getBoundingClientRect().top + %.2f} : null;'
+                    '})()' % (first - 1, first - 1, float(self.real2.geometry().y())))
+            except RuntimeError:
+                pass
+        stage.cover()
+        self._live_settle = settle
+        return 'answer'
+
+    def _hide_live_for_page(self):
+        """网页视图装好了：预览框收起来（舞台随之拆开），新的一问一答放到刚才的位置，旧画面淡出。"""
+        self.real1.clear()
+        self.real1.setVisible(False)
+        self.real2.setVisible(True)
+        self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
+        settle = getattr(self, '_live_settle', None)
+        if not isinstance(settle, dict):
+            return
+        if settle['kind'] != 'answer':
+            self._live_settle = None
+            QTimer.singleShot(60, self._conversation_stage.uncover)
+            return
+        self._place_settled_answer(settle, final=False)
+
+    def _place_settled_answer(self, settle: dict, final: bool):
+        stage = self._conversation_stage
+        options = json.dumps({key: settle.get(key) for key in ('index', 'mode', 'y', 'text', 'share', 'fallback')},
+                             ensure_ascii=False)
+
+        def placed(result):
+            if settle is not getattr(self, '_live_settle', None) or stage.joined:
+                return      # 下一问已经开始、又换了对话
+            if not final:
+                # 等网页真的画过两帧再量一次、露出来
+                QTimer.singleShot(50, lambda: self._place_settled_answer(settle, final=True))
+                return
+            self._live_settle = None
+            settle['result'] = result
+            self._last_live_settle = settle
+            drift = float(result.get('drift', 0) or 0) if isinstance(result, dict) else 0.0
+            if abs(drift) > 1 and abs(drift) < stage.height() and not stage.motion_reduced():
+                stage.web_offset = -drift       # 网页已经滚到头、还对不上的那点：先接住，再滑回去
+                stage.relayout()
+            stage.uncover()
+
+        if settle is not getattr(self, '_live_settle', None):
+            return
+        try:
+            self.real2.page().runJavaScript(
+                'window.broccoliPlaceNewAnswer ? window.broccoliPlaceNewAnswer(%s) : null' % options, placed)
+        except RuntimeError:
+            stage.uncover()
+
+    def render_stream_preview(self, text: str, rail_messages: list[dict] | None = None, live: dict | None = None):
+        joined = isinstance(live, dict) and bool(live.get('history'))
+        if joined:
+            rail_messages = chat_preview_rail_messages(live['history'], live['question'])
+        if self._stream_preview_while_browsing(live['tail'] if joined else text, rail_messages):
+            return
+        if joined:
+            self._render_live_joined(text, live)
+            return
+        stage = self._conversation_stage
+        self._live_settle = None
+        rising = False
+        if stage.joined:
+            stage.cover()
+            stage.unjoin()
+            QTimer.singleShot(60, stage.uncover)
+        elif self.real1.isHidden() and isinstance(live, dict) and live.get('entering'):
+            rising = stage.cover()      # 第一问：起始页淡出，这一问从底栏那边升上来
+        elif stage.picture.isVisible():
+            stage.uncover()
         self._reset_structured_transfer_state()
         self._active_render_request_id += 1
         self.cleanup_async_render()
@@ -149068,6 +151879,9 @@ end run'''"""
             self.real2.setVisible(False)
         if not self.drawing_layer.isHidden():
             self.drawing_layer.setVisible(False)
+        if rising:
+            stage.rise_alone()
+            stage.uncover()
         self._stream_preview_stick_bottom = True
         if landing:
             self._stream_preview_landed_path = active_path
@@ -149121,7 +151935,8 @@ end run'''"""
         if not writing:
             # 改字之前在不在底部：末尾那段是先删后插的，删掉的一刻滚动范围变小、位置被夹到新的最底下，
             # 以前就被当成"本来在底部"一直贴着——往上翻着看的人被拉到最底下
-            self._stream_preview_write_scroll = (bar.value(), bar.value() >= bar.maximum() - 2)
+            self._stream_preview_write_scroll = (bar.value(), bar.value() >= bar.maximum() - 2
+                                                 and self._conversation_stage.may_stick())
         self._stream_preview_writing = writing + 1
         rewrote = False
         try:
@@ -149281,7 +152096,7 @@ end run'''"""
         last_max = int(getattr(self, '_real1_scroll_last_max', 0) or 0)
         self._real1_scroll_last_max = maximum
         if (getattr(self, '_stream_preview_stick_bottom', False) and self.real1.isVisible()
-                and bar.value() >= last_max):
+                and self._conversation_stage.may_stick() and bar.value() >= last_max):
             bar.setValue(maximum)
 
     # ── 2026-12-13 (样式书 5.7.24)：对话里的过程卡片 ───────────────────────────
@@ -149652,7 +152467,7 @@ end run'''"""
         self._pending_agent_shell_payload = None
         self._rendered_message_hashes = list((payload or {}).get('message_hashes') or [])
         self._rendered_conversation_path = str(self._active_conversation_path or '')
-        defer_reveal = self.real1.isVisible() and not self.real2.isVisible()
+        defer_reveal = not self.real1.isHidden()     # (what is generating stays until the page has loaded)
         self._pending_real2_reveal_after_load = defer_reveal
         perf_state = self._active_render_perf.get(request_id, {})
         perf_state['worker_finished'] = time.perf_counter()
@@ -149668,10 +152483,7 @@ end run'''"""
         )
         logging.info('Agent render fell back to full setHtml: %s', reason)
         if not defer_reveal:
-            self.real1.clear()
-            self.real1.setVisible(False)
-            self.real2.setVisible(True)
-            self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
+            self._hide_live_for_page()
 
     def _load_agent_conversation_shell(self, payload: dict):
         request_id = int((payload or {}).get('request_id', 0) or 0)
@@ -149721,7 +152533,7 @@ end run'''"""
         restore = self._take_pending_position_restore()
         # 浏览旧回答时整段重排（新回答追加不上的兜底）：留在正在读的地方，不拉到底
         keep_scroll = (
-            self._browse_state_for_active() is not None
+            (self._browse_state_for_active() is not None or (getattr(self, '_live_settle', None) or {}).get('kind') == 'stay')
             and str(getattr(self, '_rendered_conversation_path', '') or '') == str(self._active_conversation_path or '')
         )
         install_call = (
@@ -149790,10 +152602,10 @@ end run'''"""
             }
             self._pending_real2_scroll = False
             self._pending_real2_reveal_after_load = False
-            self.real1.clear()
-            self.real1.setVisible(False)
-            self.real2.setVisible(True)
-            self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
+            if getattr(self, '_page_purpose', 'page') == 'history':
+                self._live_history_ready()
+            else:
+                self._hide_live_for_page()
             self._refresh_agent_question_rail()
             self._sync_browse_live_line(view_changed=True)
             perf_state = self._active_render_perf.pop(request_id, {})
@@ -149812,7 +152624,9 @@ end run'''"""
         except Exception as exc:
             self._legacy_render_payload(payload, f'shell_js_exception:{exc}')
 
-    def render_final_output(self, markdown_text: str, history_messages: list[dict] | None = None, display_prefix_html: str = '', reset_web_nav: bool = True):
+    def render_final_output(self, markdown_text: str, history_messages: list[dict] | None = None, display_prefix_html: str = '', reset_web_nav: bool = True,
+                            keep_live: bool = False):
+        self._page_purpose = self._page_takes_over(history_messages, keep_live)
         if reset_web_nav:
             self._reset_real2_web_nav()
         # 问题导航刻度的数据源：必须与正文 DOM 的 data-message-index 同源
@@ -149884,6 +152698,8 @@ end run'''"""
         html_fragment = ''.join(appended_cards)
         if not html_fragment.strip():
             return reject('empty_html')
+        self._page_purpose = self._page_takes_over(history_messages)
+        place_after = isinstance(getattr(self, '_live_settle', None), dict)     # (its place is set below, or left alone)
         self._active_render_request_id += 1
         self.cleanup_async_render()
         script = (
@@ -149898,7 +152714,8 @@ end run'''"""
             + "if(window.broccoliObserveQuestionMessages){window.broccoliObserveQuestionMessages();}"
             + ("if(window.broccoliTypesetNodes){window.broccoliTypesetNodes(Array.from(root.children).slice(before));}" if has_explicit_math else "")
             # 浏览旧回答时新回答写完：照常加在最后，但不把正在读的人拉到底
-            + ("" if self._browse_state_for_active() is not None else "window.scrollTo(0, document.body.scrollHeight);")
+            + ("" if self._browse_state_for_active() is not None or place_after
+               else "window.scrollTo(0, document.body.scrollHeight);")
             + "return true;})();"
         )
         self._pending_real2_scroll = False
@@ -149909,11 +152726,8 @@ end run'''"""
         # 增量追加不走 render_final_output，导航刻度的同源消息列表在这里跟上。
         self._last_rendered_history_messages = list(history_messages)
         self._preview_rail_messages = None
+        self._hide_live_for_page()
         self._refresh_agent_question_rail()
-        self.real1.clear()
-        self.real1.setVisible(False)
-        self.real2.setVisible(True)
-        self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
         _agent_render_perf_log(
             'append_decision',
             appended=len(appended_messages),
@@ -151267,6 +154081,10 @@ end run'''"""
         if bool(run.get('_child_attempt', False)):
             return
         outcome = agent_run_completion_outcome(run, task_state)
+        if outcome in ('stopped', 'failed'):
+            # (5.7.26) what was sent while it answered and never used goes back into the input (after the
+            # failure handler has put the question back there)
+            QTimer.singleShot(0, lambda r=run: self._keep_sent_leftovers(r))
         for step in (lambda: self._browse_on_run_released(run, outcome),
                      lambda: self._queue_mac_completion_reminder(run, outcome),
                      lambda: self._external_request_released(run, outcome)):
@@ -151518,14 +154336,17 @@ end run'''"""
             pass
 
     def _add_agent_supplement_to_run(self, run: dict, text: str, *, status_text: str = '',
-                                     title: str = 'User added an instruction', attachments: list | None = None):
+                                     title: str = 'User added an instruction', attachments: list | None = None,
+                                     sent_id: str = ''):
         """An added instruction for a running task (Add note; also a request the coordinator hands
         over): the next checkpoint takes it, a long step reads it before its next model call.
-        `attachments`: files that go with it (text files inside the note, the rest with the follow-up turn)."""
+        `attachments`: files that go with it (text files inside the note, the rest with the follow-up turn).
+        sent_id (5.7.26): it came from the input while the answer ran — shown in the conversation under this id,
+        with what was typed and the files, so it can be turned into a question for after the answer."""
         supplements = run.setdefault('queued_supplements', [])
         attached_text, send_files = note_attachment_parts(attachments)
         note = {
-            'id': self._next_agent_queue_id(),
+            'id': sent_id or self._next_agent_queue_id(),
             'text': (text + '\n\n' + attached_text) if attached_text else text,
             'task_id': str(run.get('task_id', '') or ''),
             'created_at': datetime.datetime.now().isoformat(timespec='seconds'),
@@ -151535,16 +154356,19 @@ end run'''"""
         supplements.append(note)
         # a long step running right now reads it before its next model call (Add note phase 2)
         live_notes = run.setdefault('live_notes', [])
-        live_notes.append(dict(note))
+        live_notes.append(dict(note, **({'sent': True, 'typed': text, 'attachments': list(attachments or [])}
+                                        if sent_id else {})))
         write_agent_live_notes(str(run.get('run_id', '') or ''), live_notes)
         supplement_path = str(run.get('conversation_path', '') or '')
         _shadow_persist_queue(
             f"{supplement_path}#supplements:{str(run.get('run_id', '') or '')}",
             supplements,
         )
-        run.setdefault('status_lines', []).append(status_text or _tr('User added a note for the next checkpoint.'))
+        if not sent_id:     # (one sent from the input shows as its own line in the conversation)
+            run.setdefault('status_lines', []).append(status_text or _tr('User added a note for the next checkpoint.'))
         self._agent_plan_upsert_step(
             str(run.get('run_id', '') or ''),
+            ('note-' + sent_id) if sent_id else '',
             capability='user_supplement',
             capability_label='User note',
             title=title,
@@ -151602,6 +154426,269 @@ end run'''"""
         self._refresh_agent_queue_panel(path)
         return True
 
+    # ── 2026-12-15 (style book 5.7.26): one input while the Agent works ─────────────────────────────────────────
+    # Ryan: "把 Add note 和 Queue 合在一起……用户只用在主输入框里输入，随时发送……这两个按钮或许都可以被删去"; "可以，由模型
+    # 判断". Send while it works: a model decides whether it is for the work going on (a note: its next model call
+    # reads it) or a question of its own (the queue: asked when this answer is done); not sure → after. Each one is a
+    # line at the end of the part being answered, which says where it went; a click turns it the other way, or
+    # deletes one that waits. Stopped or failed: what has not reached the model goes back into the input.
+    SENT_LINE_TEXT_CHARS = 90
+
+    def _send_while_answering(self, run: dict, text: str, attachments: list | None = None):
+        path = str(run.get('conversation_path', '') or '').strip()
+        item = {'id': self._next_agent_queue_id(), 'text': text, 'attachments': list(attachments or []),
+                'created_at': datetime.datetime.now().isoformat(timespec='seconds')}
+        run.setdefault('_sent_judging', []).append(item)
+        if not hasattr(self, '_sent_judging_items'):
+            self._sent_judging_items = {}
+            self._incoming_judge_signals = IncomingJudgeSignals()
+            self._incoming_judge_signals.decided.connect(self._on_incoming_judged, Qt.ConnectionType.QueuedConnection)
+        self._sent_judging_items[item['id']] = (run, path, item)
+        self._render_agent_run_preview_if_active(run)
+        config = run.get('config') if isinstance(run.get('config'), dict) else {}
+        request = str(run.get('question_text', '') or config.get('question_text', '') or '')
+        doing = self._agent_run_preview_text_base(run)[-2500:]
+        prompt = build_incoming_judge_prompt(request, doing, text + (
+            '\n(with files: %s)' % ', '.join(os.path.basename(str(p)) for p in attachments) if attachments else ''))
+        signals, run_id, model = self._incoming_judge_signals, str(run.get('run_id', '') or ''), str(config.get('model', '') or '')
+
+        def judge():
+            try:
+                verdict, judge_name = judge_incoming_message(prompt, writer_model=model)
+            except Exception:
+                logging.exception('Judging a message sent during an answer failed.')
+                verdict, judge_name = 'later', ''
+            signals.decided.emit(run_id, item['id'], verdict, judge_name)
+
+        threading.Thread(target=judge, daemon=True, name='incoming-judge').start()
+
+    def _on_incoming_judged(self, run_id: str, item_id: str, verdict: str, judge_name: str):
+        entry = getattr(self, '_sent_judging_items', {}).pop(item_id, None)
+        if entry is None:
+            return
+        run, path, item = entry
+        run['_sent_judging'] = [other for other in (run.get('_sent_judging') or []) if other is not item]
+        append_agent_run_event(run_id, 'input/judged', {'verdict': verdict, 'judge': judge_name, 'chars': len(item['text'])})
+        live = self._agent_run_for_path(path)
+        if verdict == 'now' and live is run:
+            self._add_agent_supplement_to_run(run, item['text'], attachments=item['attachments'] or None, sent_id=item['id'])
+            return
+        self._queue_prompt_for_path(path, item['text'], item['attachments'], item_id=item['id'])
+        if live is not None:
+            self._render_agent_run_preview_if_active(live)
+        elif agent_run_completion_outcome(run) == 'completed' and not run.get('_user_stopped'):
+            self._run_agent_followups_after_finish(path, [])     # it ended while this was judged: asked now
+        else:
+            self._keep_sent_leftovers(run, path)
+
+    def _queue_prompt_for_path(self, path: str, text: str, attachments: list | None = None, *, item_id: str = '') -> dict:
+        """A question asked when the answer running in this conversation is done (the conversation's queue)."""
+        run = self._agent_run_for_path(path)
+        queue_items = self._agent_queue_for_path(path)
+        item = {'id': item_id or self._next_agent_queue_id(), 'prompt': text, 'status': 'waiting',
+                'task_id': str((run or {}).get('task_id', '') or ''),
+                'created_at': datetime.datetime.now().isoformat(timespec='seconds'),
+                **({'attachments': list(attachments)} if attachments else {})}
+        queue_items.append(item)
+        _shadow_persist_queue(path, queue_items)
+        self._note_agent_queue_count(path)
+        self._refresh_agent_queue_panel(path)
+        return item
+
+    def _note_agent_queue_count(self, path: str):
+        run = self._agent_run_for_path(path)
+        if isinstance(run, dict):
+            event = self._agent_plan_event_for_run(run, create=True)
+            if isinstance(event, dict):
+                event['queued_count'] = len(self._agent_queue_for_path(path))
+                event['updated_at'] = datetime.datetime.now().isoformat(timespec='seconds')
+                self._refresh_agent_plan_panel()
+
+    def _sent_note_read(self, run: dict, note_id: str) -> bool:
+        """The work going on has read it (a step or the answer took it in)."""
+        pending = {str(item.get('id', '') or '') for item in (run.get('queued_supplements') or []) if isinstance(item, dict)}
+        applied = set(run.get('_live_notes_applied') or set()) | agent_live_notes_applied_ids(str(run.get('run_id', '') or ''))
+        return note_id not in pending or note_id in applied
+
+    def _sent_while_answering_lines(self, run: dict | None, path: str = '') -> list:
+        """The lines at the end of the part being answered, one per message sent while it works (oldest first); the
+        clickable words of the conversation on screen are noted in _sent_line_actions. run None: a turn running on
+        another Mac (path = its conversation here) — what waits here for after it, which can only be deleted."""
+        if not isinstance(run, dict) and not path:
+            return []
+        run = run if isinstance(run, dict) else {}
+        path = str(run.get('conversation_path', '') or path or '').strip()
+        run_id = str(run.get('run_id', '') or '')
+        entries = [('judging', item.get('created_at', ''), item) for item in (run.get('_sent_judging') or [])]
+        entries += [('note', item.get('created_at', ''), item) for item in (run.get('live_notes') or [])
+                    if isinstance(item, dict) and item.get('sent')]
+        queued = (getattr(self, '_agent_prompt_queues', None) or {}).get(path) or []    # (looking adds no queue)
+        entries += [('queued', item.get('created_at', ''), item) for item in queued
+                    if str(item.get('prompt', '') or '').strip() and not isinstance(item.get('remote_payload'), dict)]
+        entries.sort(key=lambda entry: str(entry[1] or ''))
+        lines, actions = [], {}
+
+        def short(item, key):
+            text = ' '.join(str(item.get(key, '') or '').split())
+            if len(text) > self.SENT_LINE_TEXT_CHARS:
+                text = text[:self.SENT_LINE_TEXT_CHARS - 1].rstrip() + '…'
+            files = [os.path.basename(str(p)) for p in (item.get('attachments') or [])]
+            return text + ((' 📎 ' + ', '.join(files)) if files else '')
+
+        for kind, _when, item in entries:
+            item_id = str(item.get('id', '') or '')
+            if kind == 'judging':
+                lines.append(_tr('💬 {text} · deciding: for the work going on now, or a question for after it…').format(
+                    text=short(item, 'text')))
+                continue
+            if kind == 'note':
+                if self._sent_note_read(run, item_id):
+                    lines.append(_tr('📝 {text} · the work going on has read it').format(text=short(item, 'typed')))
+                    continue
+                turn = _tr('Ask it after this answer instead')
+                line = _tr('📝 {text} · given to the work going on now').format(text=short(item, 'typed')) + ' · ' + turn
+                actions[line] = [(turn, lambda rid=run_id, nid=item_id: self._sent_to_later(rid, nid))]
+                lines.append(line)
+                continue
+            turn, delete = _tr('Give it to the work now instead'), _tr('Delete')
+            line = _tr('⏭ {text} · asked after this answer').format(text=short(item, 'prompt'))
+            if run_id:
+                line += ' · ' + turn + ' · ' + delete
+                actions[line] = [(turn, lambda p=path, qid=item_id: self._sent_to_now(p, qid)),
+                                 (delete, lambda qid=item_id: self._sent_delete(qid))]
+            else:
+                line += ' · ' + delete
+                actions[line] = [(delete, lambda qid=item_id: self._sent_delete(qid))]
+            lines.append(line)
+        if path and path == str(self._active_conversation_path or '').strip():
+            self._sent_line_actions = actions
+        return lines
+
+    def _sent_to_later(self, run_id: str, note_id: str):
+        """A click on "Ask it after this answer instead": the note leaves the work going on and waits in the queue
+        (only while the work has not read it)."""
+        run = self._agent_run_for_id(run_id)
+        if not isinstance(run, dict) or self._sent_note_read(run, note_id):
+            return
+        note = next((item for item in (run.get('live_notes') or []) if isinstance(item, dict) and item.get('id') == note_id), None)
+        if note is None:
+            return
+        run['queued_supplements'] = [item for item in (run.get('queued_supplements') or [])
+                                     if not (isinstance(item, dict) and item.get('id') == note_id)]
+        run['live_notes'] = [item for item in (run.get('live_notes') or []) if not (isinstance(item, dict) and item.get('id') == note_id)]
+        write_agent_live_notes(run_id, run['live_notes'])
+        path = str(run.get('conversation_path', '') or '').strip()
+        _shadow_persist_queue(f'{path}#supplements:{run_id}', run['queued_supplements'])
+        self._agent_plan_upsert_step(run_id, 'note-' + note_id, status='skipped')
+        append_agent_run_event(run_id, 'input/turned', {'to': 'later'})
+        self._queue_prompt_for_path(path, str(note.get('typed', '') or note.get('text', '')), note.get('attachments') or [],
+                                    item_id=note_id)
+        self._render_agent_run_preview_if_active(run)
+
+    def _sent_to_now(self, path: str, item_id: str):
+        """A click on "Give it to the work now instead": the waiting question goes to the work going on."""
+        run = self._agent_run_for_path(path)
+        queue_items = self._agent_queue_for_path(path)
+        item = next((entry for entry in queue_items if str(entry.get('id', '') or '') == item_id), None)
+        if not isinstance(run, dict) or item is None:
+            return
+        queue_items.remove(item)
+        if not queue_items:
+            getattr(self, '_agent_prompt_queues', {}).pop(path, None)
+        _shadow_persist_queue(path, queue_items)
+        self._note_agent_queue_count(path)
+        self._refresh_agent_queue_panel(path)
+        append_agent_run_event(str(run.get('run_id', '') or ''), 'input/turned', {'to': 'now'})
+        self._add_agent_supplement_to_run(run, str(item.get('prompt', '') or ''),
+                                          attachments=list(item.get('attachments') or []) or None, sent_id=item_id)
+
+    def _sent_delete(self, item_id: str):
+        self._delete_agent_queue_item(item_id)
+        run = self._active_agent_run()
+        if isinstance(run, dict):
+            self._render_agent_run_preview_if_active(run)
+            return
+        service = getattr(self, '_remote_new_conversation_service', None)   # a turn running on another Mac
+        if not isinstance(service, RemoteNewConversationService):
+            return
+        for task_id, entry in list(self._icloud_remote_watch_map().items()):
+            if self._remote_task_displayed(entry):
+                self._render_icloud_remote_status(service.pending.get(task_id, {}))
+                return
+
+    def _sent_line_action_at(self, pos):
+        """The clickable words under a point of the preview (its viewport): (callable) or None."""
+        actions = getattr(self, '_sent_line_actions', None)
+        if not actions or self.real1.isHidden():
+            return None
+        cursor = self.real1.cursorForPosition(pos)
+        block = cursor.block()
+        found = actions.get(block.text())
+        if not found:
+            return None
+        layout = block.layout()
+        offset = cursor.positionInBlock()
+        # (a click past the end of a line lands on its last character: only a click on the words counts)
+        line = layout.lineForTextPosition(offset) if layout is not None else None
+        if line is not None and line.isValid():
+            top = self.real1.document().documentLayout().blockBoundingRect(block).top() - self.real1.verticalScrollBar().value()
+            x = pos.x() - self.real1.document().documentMargin() + self.real1.horizontalScrollBar().value()
+            if x > line.naturalTextWidth() + 2 or pos.y() < top + line.y() or pos.y() > top + line.y() + line.height():
+                return None
+        text = block.text()
+        for label, action in found:
+            start = text.rfind(label)
+            if start >= 0 and start <= offset <= start + len(label):
+                return action
+        return None
+
+    def _keep_sent_leftovers(self, run: dict, path: str = ''):
+        """(5.7.26) The answer stopped or failed: what was sent while it worked and has not reached the model —
+        notes it had not read, questions waiting for after it — goes back into the input (with its files into the
+        tray), nothing is lost and nothing starts by itself. Another conversation on screen: they wait in its queue."""
+        if not isinstance(run, dict):
+            return
+        path = str(path or run.get('conversation_path', '') or '').strip()
+        if not path or self._agent_run_for_path(path) is not None:
+            return
+        unread = {item.get('id') for item in self._agent_run_unapplied_supplements(run)}
+        notes = [item for item in (run.get('live_notes') or [])
+                 if isinstance(item, dict) and item.get('sent') and item.get('id') in unread]
+        run['live_notes'] = [item for item in (run.get('live_notes') or []) if item not in notes]
+        run['queued_supplements'] = [item for item in (run.get('queued_supplements') or [])
+                                     if not (isinstance(item, dict) and item.get('id') in {n.get('id') for n in notes})]
+        if path != str(self._active_conversation_path or '').strip():
+            for note in notes:
+                self._queue_prompt_for_path(path, str(note.get('typed', '') or ''), note.get('attachments') or [],
+                                            item_id=str(note.get('id', '') or ''))
+            return
+        queue_items = self._agent_queue_for_path(path)
+        waiting = [item for item in queue_items
+                   if str(item.get('prompt', '') or '').strip() and not isinstance(item.get('remote_payload'), dict)]
+        texts = [str(note.get('typed', '') or '') for note in notes] + [str(item.get('prompt', '') or '') for item in waiting]
+        files = [str(p) for note in notes for p in (note.get('attachments') or [])]
+        files += [str(p) for item in waiting for p in (item.get('attachments') or [])]
+        texts = [text.strip() for text in texts if text.strip()]
+        if not texts and not files:
+            return
+        queue_items[:] = [item for item in queue_items if item not in waiting]
+        if not queue_items:
+            getattr(self, '_agent_prompt_queues', {}).pop(path, None)
+        _shadow_persist_queue(path, queue_items)
+        self._refresh_agent_queue_panel(path)
+        typed = self.text1.toPlainText().strip()
+        self.text1.setPlainText('\n\n'.join(([typed] if typed else []) + texts))
+        cursor = self.text1.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        self.text1.setTextCursor(cursor)
+        tray = getattr(self, '_attachment_tray', None)
+        present = set(tray.get_paths()) if tray is not None else set()
+        files = [p for p in dict.fromkeys(files) if os.path.isfile(p) and p not in present]
+        if tray is not None and files:
+            tray.add_files(files)
+        append_agent_run_event(str(run.get('run_id', '') or ''), 'input/kept', {'messages': len(texts), 'files': len(files)})
+        self._refresh_agent_send_button_state()
+
     def QueueAgentPromptX(self):
         path = self._active_agent_queue_path()
         self._refresh_agent_queue_panel(path)
@@ -151627,6 +154714,8 @@ end run'''"""
         if bool(run.get('supplement_interruption_requested', False)):
             return
         config = run.get('config') if isinstance(run.get('config'), dict) else {}
+        if callable(config.get('supplement_pending')):
+            return      # (5.7.26) the answer reads it and goes on in place: not stopped and asked again
         answer_so_far = str(run.get('answer', '') or '')
         mcp_runtime_active = bool(config.get('mcp_tool_runtime_enabled', False))
         if mcp_runtime_active and not answer_so_far:
@@ -151716,7 +154805,8 @@ end run'''"""
         is_visible = conversation_path == str(self._active_conversation_path or '').strip()
         if is_visible:
             self.render_stream_preview(build_chat_preview(history_messages, prompt),
-                                       rail_messages=chat_preview_rail_messages(history_messages, prompt))
+                                       rail_messages=chat_preview_rail_messages(history_messages, prompt),
+                                       live=self._live_view_parts(history_messages, prompt, '', entering=True))
             self._set_prompt_edit_read_only(False)
             self.btn_sub1.setText(_tr('⛔️ Stop'))
         self.start_async_preflight_request(
@@ -151840,7 +154930,10 @@ end run'''"""
                 blocks.append(header + '\n' + '\n'.join(str(line) for line in (entry.get('lines') or [])))
             if blocks:
                 tiled = '\n\n'.join(blocks)
-                return (base.rstrip() + '\n\n' + tiled) if str(base or '').strip() else tiled
+                base = (base.rstrip() + '\n\n' + tiled) if str(base or '').strip() else tiled
+        sent = self._sent_while_answering_lines(run)    # (5.7.26) what was sent while it works, at the end
+        if sent:
+            base = (str(base or '').rstrip() + '\n\n' + '\n'.join(sent)) if str(base or '').strip() else '\n'.join(sent)
         return base
 
     def _agent_run_preview_text_base(self, run: dict, for_cards: bool = False) -> str:
@@ -151926,6 +155019,8 @@ end run'''"""
             self.render_stream_preview(
                 self._cached_chat_preview(run, preview_history, preview_question, preview),
                 rail_messages=chat_preview_rail_messages(preview_history, preview_question),
+                live=self._live_view_parts(run.get('storage_history_messages') or preview_history, preview_question,
+                                           preview, run_id=str(run.get('run_id', '') or '')),
             )
         finally:
             self._process_card_render = False
@@ -152297,10 +155392,10 @@ end run'''"""
         return prompt_has_request_text(self.text1.toPlainText())
 
     def _apply_agent_running_button_mode(self, force: bool = False):
-        """While an Agent run generates: empty prompt -> ⛔️ Stop, typed prompt -> 📥 Queue
-        (the typed text joins the conversation's queue and runs after this answer)."""
+        """While an Agent run generates: empty prompt -> ⛔️ Stop, typed prompt -> 🔺 Send (style book 5.7.26: one
+        input — a model decides whether it goes to the work going on or is asked after this answer)."""
         queue_mode = self._agent_prompt_has_request_text()
-        label = _tr('📥 Queue') if queue_mode else _tr('⛔️ Stop')
+        label = _tr('🔺 Send') if queue_mode else _tr('⛔️ Stop')
         if queue_mode and self._pending_user_question_for_path(str(self._active_conversation_path or '')) is not None:
             label = _tr('💬 Reply')          # the typed text answers the step's question (2026-11-25)
         if not force and whole_text_of(self.btn_sub1) == label:   # (what it shows may end in "…")
@@ -152310,7 +155405,7 @@ end run'''"""
         except Exception:
             pass
         self.btn_sub1.setText(label)
-        self.btn_sub1.clicked.connect(self.QueueTypedAgentPromptX if queue_mode else self.StopX)
+        self.btn_sub1.clicked.connect(self._on_send_pressed_while_answering if queue_mode else self.StopX)
 
     def _on_agent_prompt_text_changed_for_run_button(self):
         if getattr(self, '_prompt_syncing', False):
@@ -152328,6 +155423,21 @@ end run'''"""
             return
         self._apply_agent_running_button_mode()
 
+    def _on_send_pressed(self):
+        """The user's 🔺 Send (the button, the shortcut). While the prompt box is being spoken into, the last
+        words (and the tidy-up, when it is on) come first; _send_dictated sends then (style book 5.1.14)."""
+        if not self._voice_input.send_when_done():
+            self.SendX()
+
+    def _on_send_pressed_while_answering(self):
+        if not self._voice_input.send_when_done():
+            self.QueueTypedAgentPromptX()
+
+    def _send_dictated(self):
+        """The dictated words are complete and are to be sent: as if Send was pressed now."""
+        if self.btn_sub1.isEnabled() and self.text1.toPlainText().strip():
+            self.SendX()
+
     def QueueTypedAgentPromptX(self):
         run = self._active_agent_run()
         text = self.text1.toPlainText().strip()
@@ -152338,10 +155448,11 @@ end run'''"""
             self._clear_and_hide_agent_prompt_after_send()
             self._refresh_agent_send_button_state()
             return
-        if self._on_agent_queue_panel_submitted('queue', text):
-            self._clear_and_hide_agent_prompt_after_send()
-            run.setdefault('status_lines', []).append(_tr('Queued a new request; it runs after this answer finishes.'))
-            self._render_agent_run_preview_if_active(run)
+        # (5.7.26) one input: a model decides whether it is for the work going on or a question for after it
+        attachments = self._tray_paths_added_during_run(run)
+        self._take_tray_paths(attachments)
+        self._clear_and_hide_agent_prompt_after_send()
+        self._send_while_answering(run, text, attachments)
         self._refresh_agent_send_button_state()
 
     def flush_chat_stream_preview(self):
@@ -152350,8 +155461,15 @@ end run'''"""
             return
         preview_history = list(run.get('history_messages') or [])
         preview_question = str(run.get('question_text', '') or '')
-        preview = self._cached_chat_preview(run, preview_history, preview_question, str(run.get('answer', '') or ''))
-        self.render_stream_preview(preview, rail_messages=chat_preview_rail_messages(preview_history, preview_question))
+        answer = str(run.get('answer', '') or '')
+        sent = self._sent_while_answering_lines(run)    # (5.7.26) what was sent while it answers, under the answer
+        if sent:
+            answer = (answer.rstrip() + '\n\n' + '\n'.join(sent)) if answer.strip() else '\n'.join(sent)
+        preview = self._cached_chat_preview(run, preview_history, preview_question, answer)
+        self.render_stream_preview(
+            preview, rail_messages=chat_preview_rail_messages(preview_history, preview_question),
+            live=self._live_view_parts(run.get('storage_history_messages') or preview_history, preview_question,
+                                       answer, run_id=str(run.get('run_id', '') or '')))
 
     def _cached_chat_preview(self, run: dict, history: list[dict], question: str, tail_text: str) -> str:
         """build_chat_preview() 的结果；历史部分每个运行只排一次（按消息对象认，不碰运行字典）。"""
@@ -152542,6 +155660,8 @@ end run'''"""
         run.setdefault('_send_monotonic', time.monotonic())
         run['_answer_start_monotonic'] = time.monotonic()
         config['supplement_provider'] = lambda rid=run['run_id']: self._take_agent_supplements_for_run(rid)
+        # (5.7.26) a note while it writes: the answer stops there and goes on with it, in the same answer
+        config['supplement_pending'] = lambda r=run: bool(r.get('queued_supplements'))
         config['mcp_conversation_allowlist'] = run.setdefault('mcp_allowlist', set())
         run['history_messages'] = list(config['history_messages'])
         run['storage_history_messages'] = list(config.get('storage_history_messages') or config['history_messages'])
@@ -158758,8 +161878,11 @@ end run'''"""
                 'finalize_candidates': loop_failover_candidates(failover, chosen, reasoning_param or ''),
                 'work_record_file': str(work_record_file or ''),
                 'step_label': str(label or place), 'finish_text': AGENT_STEP_FINISH_TEXT,
+                'model_activity_join': current_model_activity(),     # the model bar: its loop is this step's piece
                 'delivery_goal': str(goal or question_text or ''),   # what the delivery check holds the step to
                 'on_terminal_result': on_terminal_result,
+                # (5.7.26) what the person sends to the work going on reaches this step's next model call
+                **(agent_live_notes_worker_fields(str(run_id)) if run_id else {}),
                 **self._agent_tool_runtime_config(
                     place=place, mode_index=0, conversation_path=str(conversation_path or ''), run_id=str(run_id or ''),
                     question_text=str(question_text or ''), goal=str(goal or ''), label=str(label or ''),
@@ -160675,6 +163798,35 @@ end run'''"""
         return coordinator.wait_for_go(conversation, str(config.get('run_id', '') or ''), steps,
                                        stop_event=stop_event, on_wait=on_wait, allow_judge=allow_judge)
 
+    def coordinator_wait_for_results(self, config: dict, names: list, stop_event=None, progress=None,
+                                     plan_update=None) -> str:
+        """The worker thread of a run whose plan names tasks of other conversations ("wait_for"): waits for them and
+        returns what they brought, for the steps and the answer ('' = none of them is there)."""
+        config = config if isinstance(config, dict) else {}
+        coordinator = self.__dict__.get('_conversation_coordinator')
+        conversation = str(config.get('conversation_path', '') or '').strip()
+        if coordinator is None or not conversation or not names:
+            return ''
+        shown = []
+
+        def on_wait(text):
+            shown.append(text)
+            if callable(progress):
+                progress(text)
+            if callable(plan_update):
+                plan_update({'type': 'phase', 'phase': 'coordinator', 'status': 'running', 'title': text})
+        try:
+            found = coordinator.wait_for_results(conversation, names, stop_event=stop_event, on_wait=on_wait)
+        except Exception:
+            logging.exception('Waiting for another conversation failed: going on without it.')
+            found = {'outcome': 'none', 'waited': 0.0, 'text': ''}
+        if shown and callable(plan_update):
+            plan_update({'type': 'phase', 'phase': 'coordinator', 'status': 'finished', 'title': shown[-1]})
+        append_agent_run_event(str(config.get('run_id', '') or ''), 'coordinator/wait_for_results', {
+            'names': names, 'outcome': found['outcome'], 'waited_s': round(found['waited'], 1),
+            'text_chars': len(found['text'])})
+        return found['text']
+
     def _coordinator_judge(self, task: dict, others: list, info: dict):
         """The coordinator's model (Models › Planner) decides what a task does about a collision:
         wait, run alongside, hand its request to the other conversation, drop a duplicate, or re-plan.
@@ -160742,20 +163894,28 @@ end run'''"""
             return ''
         me = coordinator.task(conversation_path) or {}
         user = str(me.get('user_key', '') or ACTIVE_USER_KEY)
-        lines = []
+        lines, offered = [], []
         for task in coordinator.tasks():
-            if task.get('conversation_path') == conversation_path or str(task.get('user_key', '') or '') != user:
+            path = task.get('conversation_path', '')
+            if path == conversation_path or str(task.get('user_key', '') or '') != user:
                 continue
             files = ', '.join((task.get('files_write') or [])[:8]) or '(not planned yet)'
-            question = ' '.join(str(task.get('question', '') or '').split())[:200]
-            lines.append('- "%s": %s — changes: %s' % (coordinator.title_of(task['conversation_path']) or '?',
-                                                       question or '?', files))
+            question = ' '.join(str(task.get('question', '') or '').split())[:300]
+            apps = ', '.join(list(task.get('apps') or {})[:6])
+            waits = [coordinator_conversation_id(c) for c in (task.get('waiting') or {}).get('holders') or []]
+            lines.append('- id %s — "%s": %s — started %s; changes files: %s%s%s' % (
+                coordinator_conversation_id(path), coordinator.title_of(path) or '?', question or '?',
+                str(task.get('started_at', ''))[11:16], files, ('; works in: ' + apps) if apps else '',
+                ('; waiting for: ' + ', '.join(waits)) if waits else ''))
+            offered.append(task)
             if len(lines) >= 8:
                 break
+        coordinator.offer(conversation_path, offered)
         if not lines:
             return ''
-        return ('Other tasks running on this Mac right now, each in its own conversation. Do not plan to redo their '
-                'work; a step that changes a file one of them changes waits until it is done:\n' + '\n'.join(lines))
+        return (COORDINATOR_OTHER_TASKS_HEADER + ' Do not plan to redo their '
+                'work; a step that changes a file one of them changes waits until it is done. When this request needs '
+                'what one of them is recording or changing, name its id in "wait_for":\n' + '\n'.join(lines))
 
     def coordinator_step_event(self, conversation_path: str, payload) -> None:
         coordinator = self.__dict__.get('_conversation_coordinator')
@@ -161149,7 +164309,7 @@ end run'''"""
         except Exception:
             pass
         self.btn_sub1.setText(_tr('🔺 Send'))
-        self.btn_sub1.clicked.connect(self.SendX)
+        self.btn_sub1.clicked.connect(self._on_send_pressed)
         self.btn_sub1.setDisabled(False)
 
     def StopX(self):
@@ -161169,6 +164329,9 @@ end run'''"""
         self._cancel_agent_terminal_requests_for_run(run)
         self.close_approval_windows_for_run(str(run.get('run_id', '') or ''))
         self._close_cli_choice_for_run(str(run.get('run_id', '') or ''))   # the @ question / its list (2026-12-07)
+        # (5.7.26) what was sent while it answered and not used: back into the input once it has ended
+        run['_user_stopped'] = True
+        QTimer.singleShot(0, lambda r=run: self._keep_sent_leftovers(r))
         phase = str(run.get('phase', '') or '')
         if phase in {'terminal_pending', 'terminal_command'}:
             # Stop the step (preflight) or the tool call (chat) the command belonged to.
@@ -161941,7 +165104,9 @@ end run'''"""
             saved_path = self._save_conversation_at_path(conversation_path, new_messages, new_outputs=generated_outputs,
                                                          branch_state=finished_branch_state)
             followup_path = saved_path
-            should_run_followups = True
+            # (5.7.26) stopped with ⛔️ Stop: nothing starts by itself; what was sent while it answered and was not
+            # used goes back into the input (_stop_agent_run)
+            should_run_followups = not run.get('_user_stopped')
             for editor_edit in editor_edit_outputs:
                 try:
                     # (the conversation as it was just saved: its file may have been renamed)
@@ -162095,10 +165260,10 @@ end run'''"""
             )
         if getattr(self, '_pending_real2_reveal_after_load', False):
             self._pending_real2_reveal_after_load = False
-            self.real1.clear()
-            self.real1.setVisible(False)
-            self.real2.setVisible(True)
-            self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
+            if getattr(self, '_page_purpose', 'page') == 'history':
+                self._live_history_ready()
+            else:
+                self._hide_live_for_page()
         if success and self._pending_real2_scroll:
             self._pending_real2_scroll = False
             self.request_real2_scroll_to_bottom(60)
@@ -163484,6 +166649,279 @@ end run'''"""
         panel = getattr(self, 'settings_panel', None)
         if panel is not None and hasattr(panel, 'show_usage_page'):
             panel.show_usage_page()
+
+    # ---- the model bar below the window (2026-12-15, style book 5.6.2) ----
+    def _model_strip_on(self) -> bool:
+        """Settings › General › Usage › "Show the model bar below the window" (on unless switched off)."""
+        value = self.__dict__.get('_model_strip_enabled')
+        if value is None:
+            value = self._model_strip_enabled = bool(
+                load_settings_store().get('globals', {}).get(MODEL_STRIP_ENABLED_KEY, True))
+        return value
+
+    def apply_model_strip_settings(self, globals_store: dict | None = None):
+        """The switch changed (Settings or the settings tool): the bar comes or goes, and 🧠 Models goes back above
+        ♻️ View while the bar is off (Ryan 2026-12-15: "关掉胶囊以后……就让这个按钮显示吧")."""
+        if globals_store is None:
+            globals_store = load_settings_store().get('globals', {})
+        self._model_strip_enabled = bool(globals_store.get(MODEL_STRIP_ENABLED_KEY, True))
+        hover = self.__dict__.get('_left_hover')
+        if isinstance(hover, AssistantHoverStack):
+            hover.set_above_specs(self._agent_view_hover_specs())
+        self._refresh_model_strip(force=True)
+
+    def _agent_view_hover_specs(self) -> list:
+        """The capsules above ♻️ View (the last one is the top one). 2026-12-15, Ryan: "🔻 Save" went into 🔺 Share's
+        window ("把原来的按钮放进 share 分享弹窗里"), and "🧠 Models" into the model bar below the window — it is here
+        again only while that bar is switched off."""
+        specs = [(_tr('🔺 Share'), self.ShareX), (_tr('📸 Shot'), self.start_region_capture)]
+        if not self._model_strip_on():
+            specs.append((_tr('🧠 Models'), self.open_current_conversation_models))
+        # Deliberately NOT named "Browser Use": the click only opens the dedicated automation Chrome window for
+        # sign-in/preparation — it does not switch any mode or start a task.
+        specs.append((_tr('🌐 Chrome'), self.launch_browser_use_chrome_from_agent))
+        return specs
+
+    def _model_strip_wanted(self) -> bool:
+        """The row below the panel: whenever the switch is on and the window is out (on every page, so the window
+        keeps its height; the capsule itself shows on the Agent page only)."""
+        return self._model_strip_on() and not self.qw3.isHidden()
+
+    def _model_strip_extra_height(self) -> int:
+        return ModelStripWidget.HEIGHT + 6 if bool(self.__dict__.get('_model_strip_shown', False)) else 0
+
+    def _set_model_strip_row_visible(self, visible: bool):
+        self._model_strip_shown = bool(visible)
+        row = self.__dict__.get('model_strip_row')
+        if row is not None:
+            row.setVisible(bool(visible))
+
+    def _resize_for_model_strip(self, wanted: bool):
+        """Show / hide the row; the window grows / shrinks downward, so the panel stays put (the usage bars above
+        grow it upward). At the screen's bottom it moves up instead."""
+        geom = self.geometry()
+        self._set_model_strip_row_visible(wanted)
+        main_anim = self.__dict__.get('_main_window_animation')
+        if (not self.isVisible()
+                or str(self.__dict__.get('_edge_auto_hidden_side', '') or '') in {'left', 'right'}
+                or bool(self.__dict__.get('_edge_auto_hide_animating', False))
+                or bool(self.__dict__.get('_edge_auto_showing', False))
+                or (main_anim is not None and main_anim.state() == QPropertyAnimation.State.Running)):
+            self._schedule_main_window_screen_fit()
+            return
+        screen = self._main_window_fit_screen()
+        avail = QRect(screen.availableGeometry()) if screen is not None else None
+        height = self._main_window_fit_height(avail)
+        top = geom.top()
+        if avail is not None:
+            top = self._clamp_main_window_top(top, height, avail)
+        self.setFixedSize(self.MAIN_WINDOW_WIDTH, height)
+        self.setGeometry(QRect(geom.left(), int(top), self.MAIN_WINDOW_WIDTH, height))
+
+    def _on_model_activity(self, event):
+        """A model request of a run (note_model_activity, any thread; this is the main thread): which model each piece
+        of the run uses now, and the switches. A request to another model while the piece's model still works is a
+        side job (a check, a summary), not a switch; only after its model failed is the next one a switch."""
+        if not isinstance(event, dict) or not isinstance(event.get('work'), dict):
+            return
+        work, kind = event['work'], str(event.get('kind', '') or '')
+        roles = work.get('roles')
+        runs = self.__dict__.setdefault('_model_activity_runs', {})
+        entry = runs.get(id(roles))
+        if entry is None or entry.get('roles') is not roles:
+            entry = runs[id(roles)] = {'roles': roles, 'works': {}, 'switches': [], 'seen': time.time()}
+        entry['seen'] = time.time()
+        key = work.get('key')
+        if kind == 'end':
+            ended = entry['works'].pop(key, None)
+            if ended and (ended['active'] or time.time() - ended['started'] >= MODEL_STRIP_STEP_SETTLE_SECONDS):
+                entry['last'] = ended       # stays in the bar until the next step asks a model
+        else:
+            piece = entry['works'].setdefault(key, {
+                'capability': str(work.get('capability', '') or ''), 'label': str(work.get('label', '') or ''),
+                'started': float(event.get('at') or time.time()), 'active': None, 'effort': None, 'failed': set()})
+            if kind == 'start':
+                QTimer.singleShot(int(MODEL_STRIP_STEP_SETTLE_SECONDS * 1000) + 60,
+                                  lambda: self._refresh_model_strip(force=True))
+            model = (str(event.get('address', '') or ''), str(event.get('model', '') or ''))
+            if kind == 'failed':
+                piece['failed'].add(model)
+            elif kind == 'use' and model[1]:
+                before = piece['active']
+                if before is None:
+                    piece['active'], piece['effort'] = model, str(event.get('effort', '') or '')
+                elif before != model and (before in piece['failed'] or before[1] in {m for _a, m in piece['failed']}):
+                    used_up = getattr(roles, 'used_up', {}) or {}
+                    switch = {'from': before[1], 'to': model[1], 'at': float(event.get('at') or time.time()),
+                              'used_up': ('model',) + before in used_up, 'capability': piece['capability']}
+                    entry['switches'] = (entry['switches'] + [switch])[-MODEL_STRIP_SWITCHES_KEPT:]
+                    piece['active'], piece['effort'] = model, str(event.get('effort', '') or '')
+                    piece['failed'].discard(model)
+        self._model_activity_version = int(self.__dict__.get('_model_activity_version', 0)) + 1
+        self._schedule_model_strip_refresh()
+
+    def _schedule_model_strip_refresh(self):
+        timer = self.__dict__.get('_model_strip_refresh_timer')
+        if timer is None:
+            timer = self._model_strip_refresh_timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.setInterval(80)      # a burst of requests (a tool loop) redraws once
+            timer.timeout.connect(lambda: self._refresh_model_strip())
+        if not timer.isActive():
+            timer.start()
+
+    def _model_strip_store_row(self, roles: dict, capability: str) -> list:
+        """model_strip_row over the settings with this conversation's models in place, kept until the settings or the
+        models change (Settings is read once, not on every request)."""
+        signature = _settings_file_signature(user_settings_path())
+        try:
+            roles_key = json.dumps(roles or {}, sort_keys=True, default=str)
+        except Exception:
+            roles_key = repr(roles)
+        cache = self.__dict__.get('_model_strip_row_cache')
+        if not isinstance(cache, dict) or cache.get('signature') != signature:
+            cache = self._model_strip_row_cache = {'signature': signature, 'rows': {}}
+        found = cache['rows'].get((roles_key, capability))
+        if found is None:
+            store = apply_model_roles_to_store(load_settings_store(), roles or {})
+            found = cache['rows'][(roles_key, capability)] = model_strip_row(store, capability)
+        return found
+
+    def _model_strip_view(self) -> dict:
+        """What the bar shows for the conversation on screen: while it runs, the piece of work going on (the newest
+        that has asked a model; "+N" more side by side); otherwise the models its next question uses."""
+        path = str(self.__dict__.get('_active_conversation_path', '') or '').strip()
+        run = self._agent_run_for_path(path) if path else None
+        live = (run or {}).get(MODEL_ROLES_KEY)
+        entry = (self.__dict__.get('_model_activity_runs') or {}).get(id(live)) if live is not None else None
+        if entry is not None and entry.get('roles') is not live:
+            entry = None
+        pieces = sorted((entry or {}).get('works', {}).values(), key=lambda p: p['started'])
+        asked = [piece for piece in pieces if piece['active']]
+        last = (entry or {}).get('last')
+        if asked:
+            piece = asked[-1]
+        elif last and (not pieces or time.time() - pieces[-1]['started'] < MODEL_STRIP_STEP_SETTLE_SECONDS):
+            piece = last       # between two steps: the words do not roll out and in again for a moment
+        else:
+            piece = pieces[-1] if pieces else None
+        if piece is not None:
+            roles = model_roles_now(live)
+            used_up = set((getattr(live, 'used_up', {}) or {}).keys())
+            mono = time.monotonic()
+            resting = {key for key, until in list(_MODEL_FAILOVER_FAILED.items()) if until > mono}
+            row = self._model_strip_store_row(roles, piece['capability'])
+            items = model_strip_items(row, piece['active'], used_up, resting)
+            effort = model_effort_value_label(piece['effort']) if piece['effort'] is not None else ''
+            view = {'label': model_strip_work_label(piece['capability']),
+                    'extra': max(0, len(pieces) - 1) if piece is not last else 0, 'items': items,
+                    'effort': effort, 'level': piece['effort'] or '', 'source': path}
+            others = [p for p in pieces if p is not piece]
+            view['tooltip'] = self._model_strip_tooltip(piece, items, effort, others, roles, used_up, resting,
+                                                        (entry or {}).get('switches', []))
+            return view
+        if path:
+            try:
+                roles = effective_model_roles(path)
+            except Exception:
+                logging.exception('Reading the models of %s for the model bar failed.', path)
+                roles = {}
+        else:
+            roles = dict(self.__dict__.get('_pending_model_roles') or {})
+        items = model_strip_items(self._model_strip_store_row(roles, 'final_answer'))
+        level = str(roles.get('work_effort', '') or '')
+        effort = effort_level_label(level) if level in REASONING_EFFORT_STEP_LEVELS else _tr('By planner')
+        # no work name: a name there always means a step that is going on (Ryan: "空闲时候藏起来没问题")
+        view = {'label': '', 'extra': 0, 'items': items, 'effort': effort, 'source': path,
+                'level': {'light': 'low', 'standard': 'medium', 'deep': 'high'}.get(level, '')}
+        view['tooltip'] = self._model_strip_tooltip(None, items, effort, [], roles, set(), set(), [])
+        return view
+
+    def _model_strip_tooltip(self, piece, items, effort, others, roles, used_up, resting, switches) -> str:
+        words = {'active': _tr('in use now'), 'next': _tr('used first'), 'used_up': _tr('used up in this run'),
+                 'resting': _tr('just failed: tried last for a minute'), 'waiting': ''}
+        label = model_strip_work_label(piece['capability'] if piece else 'final_answer')
+        lines = [label if piece else _tr('{label} — the next question uses these models in this order').format(
+            label=label)]
+        for item in items:
+            number = '%d. ' % item['number'] if item['number'] else '→ '
+            note = words.get(item['state'], '')
+            lines.append('  ' + number + item['name'] + (' (%s)' % note if note else ''))
+        if effort:
+            lines.append(_tr('Thinking: {level}').format(level=effort))
+        for other in others:
+            row = self._model_strip_store_row(roles, other['capability'])
+            shown = model_strip_items(row, other['active'], used_up, resting)
+            using = next((item['name'] for item in shown if item['state'] == 'active'), '')
+            lines.append(model_strip_work_label(other['capability']) + (': ' + using if using else ''))
+        if switches:
+            lines.append('')
+            lines.append(_tr('Switches in this run:'))
+            for switch in switches[-MODEL_STRIP_SWITCHES_KEPT:]:
+                when = datetime.datetime.fromtimestamp(switch['at']).strftime('%H:%M:%S')
+                lines.append('  %s  %s: %s → %s (%s)' % (
+                    when, model_strip_work_label(switch['capability']), switch['from'], switch['to'],
+                    _tr('used up') if switch['used_up'] else _tr('not available')))
+        lines.append('')
+        lines.append(_tr('Click to choose the models of this conversation.'))
+        return '\n'.join(lines)
+
+    def _refresh_model_strip(self, force: bool = False):
+        """The row (window height) and what the capsule shows. Cheap when nothing changed: the view is worked out
+        again only when the conversation, its run, the settings or a model request changed."""
+        if not hasattr(self, 'model_strip'):
+            return
+        if self.qw3.isHidden():
+            return   # the 🥦 circle: expanding (pin_a_tab) puts the row back
+        wanted = self._model_strip_wanted()
+        if wanted != bool(self.__dict__.get('_model_strip_shown', False)):
+            self._resize_for_model_strip(wanted)
+        on_agent = wanted and self.stacked_widget.currentIndex() == TAB_API
+        if not on_agent:
+            self.model_strip.setVisible(False)
+            self.model_strip.set_state({})
+            self._model_strip_signature = None
+            return
+        path = str(self.__dict__.get('_active_conversation_path', '') or '').strip()
+        try:
+            mtime = os.stat(resolve_conversation_path(path) or path).st_mtime_ns if path else 0
+        except (OSError, Exception):
+            mtime = 0
+        try:
+            groups = os.stat(CONVERSATION_GROUPS_PATH).st_mtime_ns
+        except OSError:
+            groups = 0
+        run = self._agent_run_for_path(path) if path else None
+        signature = (path, mtime, groups, id((run or {}).get(MODEL_ROLES_KEY)) if run else 0,
+                     int(self.__dict__.get('_model_activity_version', 0)), _settings_file_signature(user_settings_path()),
+                     repr(self.__dict__.get('_pending_model_roles') or {}) if not path else '')
+        if force or signature != self.__dict__.get('_model_strip_signature'):
+            self._model_strip_signature = signature
+            try:
+                self.model_strip.set_state(self._model_strip_view())
+            except Exception:
+                logging.exception('The model bar could not be worked out.')
+        self.model_strip.setVisible(True)
+
+    def _model_strip_tick(self):
+        """Once a second while the window is out: a run that ended, a conversation switched to, a setting saved …
+        (only a few stat calls when nothing changed); finished runs are forgotten after a minute."""
+        if not self.isVisible():
+            return
+        runs = self.__dict__.get('_model_activity_runs') or {}
+        held = {id(run.get(MODEL_ROLES_KEY)) for run in (self.__dict__.get('_agent_runs_by_conversation') or {}).values()
+                if isinstance(run, dict) and run.get('status') in {'running', 'stopping'}}
+        for key in [key for key, entry in runs.items() if key not in held and time.time() - entry['seen'] > 60]:
+            runs.pop(key, None)
+        for key, entry in runs.items():
+            if key not in held and entry['works']:
+                entry['works'].clear()      # the run ended (stopped, failed): nothing of it runs any more
+                self._model_activity_version = int(self.__dict__.get('_model_activity_version', 0)) + 1
+        self._refresh_model_strip()
+
+    def open_models_from_model_strip(self):
+        """A click on the model bar: the 🧠 Models panel of the conversation on screen (what the button did)."""
+        self.open_current_conversation_models()
 
     # ---- built-in app connections (Open Connector, 2026-10-29) ----
     def apply_local_models_start(self):
@@ -165711,8 +169149,6 @@ end run'''"""
 
     def _agent_send_hover_specs(self) -> list:
         specs = [
-            (_tr('➕ Add note'), self.AddAgentSupplementX),
-            (_tr('🧾 Queue'), self.QueueAgentPromptX),
             (_tr('🔹 Again'), self.AgainX),
             (_tr('🔸 New'), self.ClearX, self._conversation_group_launcher_for),
         ]
@@ -166833,13 +170269,13 @@ end run'''"""
             self._icloud_active_remote_task_id = ''
 
     def _apply_remote_running_button_mode(self, force: bool = False):
-        """Like a local run: typed text -> 📥 Queue (runs after the remote answer),
-        empty prompt -> ⛔️ Stop (asks the target to cancel)."""
+        """Like a local run: typed text -> 🔺 Send (style book 5.7.26; the other Mac's run takes no notes, so it is
+        asked after the remote answer), empty prompt -> ⛔️ Stop (asks the target to cancel)."""
         queue_mode = self._agent_prompt_has_request_text()
         if not queue_mode and not ICLOUD_M5_REMOTE_LIFECYCLE_ENABLED:
             self._restore_send_button()
             return
-        label = _tr('📥 Queue') if queue_mode else _tr('⛔️ Stop')
+        label = _tr('🔺 Send') if queue_mode else _tr('⛔️ Stop')
         if queue_mode and self._remote_question_state()[1] is not None:
             label = _tr('💬 Reply')          # the typed text answers the other Mac's question (2026-11-25)
         if not force and whole_text_of(self.btn_sub1) == label:   # (what it shows may end in "…")
@@ -166849,7 +170285,7 @@ end run'''"""
         except Exception:
             pass
         self.btn_sub1.setText(label)
-        self.btn_sub1.clicked.connect(self.SendX if queue_mode else self._request_active_remote_cancel)
+        self.btn_sub1.clicked.connect(self._on_send_pressed if queue_mode else self._request_active_remote_cancel)
         self.btn_sub1.setDisabled(False)
 
     def _remote_device_display_name(self, device_id: str) -> str:
@@ -167033,6 +170469,9 @@ end run'''"""
         )
         if isinstance(card.get('question'), dict):
             markdown_text += '\n\n' + ask_user_card_text(card['question'])
+        sent = self._sent_while_answering_lines(None, display_path) if display_path else []
+        if sent:    # (5.7.26) each question waiting here for after it, as in a local run
+            markdown_text += '\n\n' + '\n'.join(sent)
         self.render_stream_preview(markdown_text)
 
     def _clear_prompt_after_remote_ack(self):
@@ -167581,7 +171020,7 @@ end run'''"""
         if self._queue_behind_remote_task_if_busy():
             return
         if self._active_agent_run():
-            # Send shortcut while generating: typed text goes to the queue (same as 📥 Queue).
+            # Send shortcut while generating: the same as the 🔺 Send it shows then (style book 5.7.26)
             if self._agent_prompt_has_request_text():
                 self.QueueTypedAgentPromptX()
             return
@@ -167797,7 +171236,8 @@ end run'''"""
         # end of the first line). Same source/logic as load + tab-switch -> uniform behavior.
         self._apply_carryover_targets(raw_question)
         self.render_stream_preview(build_chat_preview(history_messages, raw_question),
-                                   rail_messages=chat_preview_rail_messages(history_messages, raw_question))
+                                   rail_messages=chat_preview_rail_messages(history_messages, raw_question),
+                                   live=self._live_view_parts(full_history_messages, raw_question, '', entering=True))
         if mode_index == 0:
             self.start_async_preflight_request(
                 {
@@ -168178,6 +171618,8 @@ end run'''"""
         self.qw3.setVisible(True)
         self._main_vbox.setContentsMargins(0, 0, 0, 0)
         self._set_usage_strip_row_visible(self._usage_strip_wanted())   # before sizing: it adds to the height
+        self._set_model_strip_row_visible(self._model_strip_wanted())   # (the model bar below, 2026-12-15)
+        QTimer.singleShot(0, lambda: self._refresh_model_strip(force=True))
         fit_screen = None
         if isinstance(target_geometry, QRect):
             fit_screen = QGuiApplication.screenAt(target_geometry.center())
@@ -169820,11 +173262,15 @@ end run'''"""
             and not self._structured_transfer_active
         )
         if reusable:
-            self.real1.setVisible(False)
-            self.real2.setVisible(True)
-            self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
-            self._refresh_agent_question_rail()
+            def slid_out(state=self._browse_gen):
+                if state is not getattr(self, '_browse_gen', None):
+                    return      # 滑到一半这次生成就结束了 / 又切回来了
+                self.real1.setVisible(False)
+                self.real2.setVisible(True)
+                self.drawing_layer.setVisible(self.stacked_widget.currentIndex() == TAB_API)
+                self._refresh_agent_question_rail()
             self._sync_browse_live_line()
+            self._conversation_stage.slide_out(slid_out)
             return
         # 网页视图里不是这段对话（欢迎页、编辑页、别的对话）：用这次运行开始时的旧对话排一次。
         # 排好前预览框照常显示；排好、显示区换过去时补上那一行（_sync_browse_live_line）。
@@ -170136,6 +173582,389 @@ class SameWidthAs(QObject):
         return False
 
 
+# ── a time box and its clock pop-up (style book 5.4.1, the same as Tomato's; Broccoli's first: 2026-12-17, the daily
+# time without looks at the screen) ──
+class ClockModeButton(MacNormalButton):
+    """The Hour / Minute buttons of the clock: grey normal buttons; the chosen one is filled with the system accent
+    and has white words (style book 5.4.1, like the pinned toggle)."""
+
+    def set_highlight(self, on: bool):
+        self._highlight = bool(on)
+        self.update_theme()
+
+    def update_theme(self):
+        if getattr(self, '_highlight', False):
+            if not getattr(self, '_clock_styling', False):
+                self._clock_styling = True
+                try:
+                    accent = QColor(get_accent_color_hex())
+                    self.setStyleSheet(
+                        'QPushButton { border: 1px solid transparent; border-radius: 6px; background-color: %s; '
+                        'color: #FFFFFF; padding: 1px 8px; font-size: 13px; } QPushButton:hover { background-color: '
+                        '%s; } QPushButton:pressed { background-color: %s; }'
+                        % (accent.name(), accent.lighter(110).name(), accent.darker(112).name()))
+                finally:
+                    self._clock_styling = False
+            return
+        super().update_theme()
+
+
+class ClockPickerPopup(QWidget):
+    """The clock pop-up of a time box: a small Liquid Glass pop-up (style book 5.4.1 — window glass, corner 9, the
+    system window shadow); without glass the same shape, solid. The time at the top, Hour / Minute, the dial.
+    A floating window that takes neither the keyboard nor the mouse (not a Qt.Popup: that one grabbed both, so
+    what was typed in the box went nowhere and the next click elsewhere only closed it — found 2026-12-17 on the
+    real screen); it closes when the pointer has left the box and it, and when typing starts in the box."""
+    time_changed = pyqtSignal(int, int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
+                         | Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.WindowStaysOnTopHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
+        self.selected_hour = 12
+        self.selected_minute = 0
+        self.selecting_hour = True
+        self._target_widget = None
+        self._hide_timer = QTimer(self)
+        self._hide_timer.setSingleShot(True)
+        self._hide_timer.timeout.connect(self._check_and_hide)
+        self.setFixedSize(220, 286)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(6)
+        self.time_display = QLabel(self)
+        self.time_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.time_display)
+        modes = QHBoxLayout()
+        modes.setSpacing(6)
+        self.hour_btn = ClockModeButton(_tr('Hour'), self)
+        self.minute_btn = ClockModeButton(_tr('Minute'), self)
+        self.hour_btn.clicked.connect(lambda: self.set_mode(True))
+        self.minute_btn.clicked.connect(lambda: self.set_mode(False))
+        modes.addWidget(self.hour_btn)
+        modes.addWidget(self.minute_btn)
+        layout.addLayout(modes)
+        self.clock_widget = ClockFaceWidget(self)
+        self.clock_widget.setFixedSize(200, 200)
+        self.clock_widget.time_selected.connect(self.on_clock_selection)
+        face = QHBoxLayout()
+        face.setContentsMargins(0, 0, 0, 0)
+        face.addStretch()
+        face.addWidget(self.clock_widget)
+        face.addStretch()
+        layout.addLayout(face)
+        self.update_time_display()
+        self._restyle()
+
+    def _restyle(self):
+        self.time_display.setStyleSheet(
+            'QLabel { font-size: 22px; font-weight: bold; padding: 5px; background-color: %s; color: white; '
+            'border-radius: 6px; }' % QColor(get_accent_color_hex()).name())
+        self.hour_btn.set_highlight(self.selecting_hour)
+        self.minute_btn.set_highlight(not self.selecting_hour)
+
+    def paintEvent(self, event):
+        if getattr(self, '_liquid_glass_active', False):
+            return  # the window's Liquid Glass is the card
+        dark = is_dark_theme(app)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor('#4A4B4F') if dark else QColor('#ECECEC'), 1))
+        painter.setBrush(QColor('#2D2D2D') if dark else QColor('#FFFFFF'))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 9, 9)
+        painter.end()
+
+    def set_target_widget(self, widget):
+        self._target_widget = widget
+
+    def set_time(self, hour: int, minute: int):
+        self.selected_hour, self.selected_minute = int(hour) % 24, int(minute) % 60
+        self.update_time_display()
+        self.update_clock()
+
+    def set_mode(self, selecting_hour):
+        self.selecting_hour = selecting_hour
+        self._restyle()
+        self.update_clock()
+
+    def update_time_display(self):
+        self.time_display.setText(f'{self.selected_hour:02d}:{self.selected_minute:02d}')
+
+    def update_clock(self):
+        self.clock_widget.set_mode(self.selecting_hour, self.selected_hour, self.selected_minute)
+
+    def on_clock_selection(self, value):
+        if self.selecting_hour:
+            self.selected_hour = value
+            self.set_mode(False)
+        else:
+            self.selected_minute = value
+        self.update_time_display()
+        self.update_clock()
+        self.time_changed.emit(self.selected_hour, self.selected_minute)
+
+    def showAt(self, global_pos):
+        self._restyle()  # light / dark, the accent colour
+        self.move(global_pos)
+        self.show()
+        self.update_clock()
+
+    def enterEvent(self, event):
+        self._hide_timer.stop()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        self._hide_timer.start(hover_leave_ms())   # style book 5.0: not sooner than the hover setting
+        super().leaveEvent(event)
+
+    def _check_and_hide(self):
+        if self._target_widget is not None and self._target_widget.underMouse():
+            return
+        if self.underMouse():
+            return
+        self.hide()
+
+
+class ClockFaceWidget(QWidget):
+    """The dial of the clock pop-up: hours on two rings (12, 1–11 outside; 0, 13–23 inside), or minutes by 5."""
+    time_selected = pyqtSignal(int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.selecting_hour = True
+        self.current_hour = 12
+        self.current_minute = 0
+        self.hovered_value = None
+        self.setMouseTracking(True)
+        self._outer_positions = []
+        self._inner_positions = []
+        self._minute_positions = []
+
+    def set_mode(self, selecting_hour, hour, minute):
+        self.selecting_hour = selecting_hour
+        self.current_hour = hour
+        self.current_minute = minute
+        self.hovered_value = None
+        self.update()
+
+    def _colors(self):
+        """The system accent for the chosen value and the hand (style book 5.8), light / dark for the rest."""
+        dark = is_dark_theme(app)
+        accent = QColor(get_accent_color_hex())
+        hover = QColor(accent)
+        hover.setAlpha(70)
+        return {'accent': accent, 'hover': hover,
+                'face': QColor(255, 255, 255, 26) if dark else QColor(0, 0, 0, 13),
+                'rim': QColor(255, 255, 255, 40) if dark else QColor(0, 0, 0, 26),
+                'text': QColor('#F2F2F7') if dark else QColor('#20242B'),
+                'text2': QColor('#B8BAC0') if dark else QColor(80, 80, 80)}
+
+    def _ring(self, painter, c, values, radius_from_center, center_x, center_y, size, point, pen_key, store):
+        import math
+        font = PyQt6.QtGui.QFont()
+        font.setPointSize(point)
+        painter.setFont(font)
+        half = size // 2
+        for i, value in enumerate(values):
+            angle = math.radians(i * 30 - 90)
+            x = center_x + int(radius_from_center * math.cos(angle))
+            y = center_y + int(radius_from_center * math.sin(angle))
+            store.append((x, y, value))
+            chosen = (self.current_hour if self.selecting_hour else self.current_minute) == value
+            if chosen or self.hovered_value == value:
+                painter.setBrush(c['accent'] if chosen else c['hover'])
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawEllipse(x - half, y - half, size, size)
+            painter.setPen(QColor(255, 255, 255) if chosen else c[pen_key])
+            label = str(value).zfill(2) if not self.selecting_hour else str(value)
+            painter.drawText(QRect(x - half, y - half, size, size), Qt.AlignmentFlag.AlignCenter, label)
+
+    def paintEvent(self, event):
+        import math
+        c = self._colors()
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        center_x, center_y = self.width() // 2, self.height() // 2
+        radius = min(center_x, center_y) - 3
+        painter.setBrush(c['face'])
+        painter.setPen(c['rim'])
+        painter.drawEllipse(center_x - radius, center_y - radius, radius * 2, radius * 2)
+        self._outer_positions, self._inner_positions, self._minute_positions = [], [], []
+        outer, inner = radius - 18, radius - 42
+        if self.selecting_hour:
+            if self.current_hour == 0 or self.current_hour > 12:
+                hand, step = inner, (0 if self.current_hour == 0 else self.current_hour - 12)
+            else:
+                hand, step = outer, self.current_hour
+            angle = math.radians(step * 30 - 90)
+        else:
+            hand = outer
+            angle = math.radians(self.current_minute * 6 - 90)
+        # the hand first, the numbers over it (drawn last it ran through the chosen number: "8" read as "ε")
+        hand_x = center_x + int(hand * math.cos(angle))
+        hand_y = center_y + int(hand * math.sin(angle))
+        painter.setBrush(c['accent'])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(center_x - 4, center_y - 4, 8, 8)
+        painter.setPen(QPen(c['accent'], 2))
+        painter.drawLine(center_x, center_y, hand_x, hand_y)
+        if self.selecting_hour:
+            self._ring(painter, c, [12] + list(range(1, 12)), outer, center_x, center_y, 26, 11, 'text',
+                       self._outer_positions)
+            self._ring(painter, c, [0] + list(range(13, 24)), inner, center_x, center_y, 22, 9, 'text2',
+                       self._inner_positions)
+        else:
+            self._ring(painter, c, [i * 5 for i in range(12)], outer, center_x, center_y, 26, 11, 'text',
+                       self._minute_positions)
+        painter.end()
+
+    def mouseMoveEvent(self, event):
+        value = self._get_value_at_pos(event.position())
+        if value != self.hovered_value:
+            self.hovered_value = value
+            self.update()
+
+    def mousePressEvent(self, event):
+        value = self._get_value_at_pos(event.position())
+        if value is not None:
+            self.time_selected.emit(value)
+
+    def leaveEvent(self, event):
+        self.hovered_value = None
+        self.update()
+        super().leaveEvent(event)
+
+    def _get_value_at_pos(self, pos):
+        import math
+        px, py = pos.x(), pos.y()
+        if self.selecting_hour:
+            for x, y, hour in self._inner_positions:        # the inner ring first (the smaller spots)
+                if math.hypot(px - x, py - y) <= 14:
+                    return hour
+            for x, y, hour in self._outer_positions:
+                if math.hypot(px - x, py - y) <= 16:
+                    return hour
+        else:
+            for x, y, minute in self._minute_positions:
+                if math.hypot(px - x, py - y) <= 16:
+                    return minute
+        return None
+
+
+class TimeBox(QLineEdit):
+    """A time of day "HH:MM" (style book 5.4.1): the normal single-line input with a small grey clock icon at its
+    right end; typed (24 hours), or ↑ / ↓ on the hour or the minute part; the mouse resting on it 0.2 s shows the
+    clock pop-up above it. time_changed("HH:MM") once a whole new time is in it."""
+    time_changed = pyqtSignal(str)
+    ICON = 12
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(22)
+        self.setFixedWidth(72)
+        self.setValidator(PyQt6.QtGui.QRegularExpressionValidator(
+            PyQt6.QtCore.QRegularExpression(r'^([01]?\d|2[0-3])?(:([0-5]\d?)?)?$'), self))
+        self.setTextMargins(0, 0, self.ICON + 4, 0)
+        self._value = ''
+        self._icon = QLabel(self)
+        self._icon.setFixedSize(self.ICON, self.ICON)
+        self._icon.setScaledContents(True)
+        self._icon.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self._icon.setStyleSheet('background: transparent; border: none;')
+        glyph = system_symbol_image('clock')
+        if glyph is not None:
+            pixmap = QPixmap(64, 64)
+            pixmap.fill(Qt.GlobalColor.transparent)
+            tint = QPainter(pixmap)
+            tint.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            tint.drawImage(QRectF(0, 0, 64, 64), glyph)
+            tint.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+            tint.fillRect(pixmap.rect(), QColor('#8E8E93'))
+            tint.end()
+            self._icon.setPixmap(pixmap)
+        self._popup = None
+        self._hover = QTimer(self)
+        self._hover.setSingleShot(True)
+        self._hover.timeout.connect(self._show_clock)
+        self.editingFinished.connect(self._finish)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._icon.move(self.width() - self.ICON - 5, (self.height() - self.ICON) // 2)
+
+    def value(self) -> str:
+        return self._value
+
+    def set_value(self, text: str):
+        self._value = normalize_hhmm(text, '00:00')
+        self.setText(self._value)
+
+    def _take(self, text: str):
+        text = normalize_hhmm(text, '')
+        if not text:
+            self.setText(self._value)
+            return
+        self.setText(text)
+        if text != self._value:
+            self._value = text
+            self.time_changed.emit(text)
+
+    def _finish(self):
+        self._take(self.text())
+
+    def keyPressEvent(self, event):
+        self._hover.stop()
+        if self._popup is not None and self._popup.isVisible():
+            self._popup.hide()          # typing: the clock goes away
+        if event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down):
+            current = normalize_hhmm(self.text(), self._value or '00:00')
+            hours, minutes = (int(part) for part in current.split(':'))
+            step = 1 if event.key() == Qt.Key.Key_Up else -1
+            on_hours = self.cursorPosition() <= current.index(':')
+            if on_hours:
+                hours = (hours + step) % 24
+            else:
+                minutes = (minutes + step) % 60
+            self._take('%02d:%02d' % (hours, minutes))
+            self.setCursorPosition(1 if on_hours else 4)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def enterEvent(self, event):
+        if self.isEnabled():
+            self._hover.start(200)
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        self._hover.stop()
+        if self._popup is not None and self._popup.isVisible():
+            self._popup._hide_timer.start(hover_leave_ms())
+        super().leaveEvent(event)
+
+    def _show_clock(self):
+        if not self.isEnabled() or not self.isVisible():
+            return
+        if self._popup is None:
+            self._popup = ClockPickerPopup()
+            self._popup.set_target_widget(self)
+            self._popup.time_changed.connect(lambda hour, minute: self._take('%02d:%02d' % (hour, minute)))
+        hours, minutes = (int(part) for part in (self._value or '00:00').split(':'))
+        self._popup.set_time(hours, minutes)
+        self._popup.set_mode(True)
+        top_left = self.mapToGlobal(QPoint(0, 0))
+        self._popup.showAt(QPoint(top_left.x(), top_left.y() - self._popup.height() - 4))
+
+    def hideEvent(self, event):
+        self._hover.stop()
+        if self._popup is not None:
+            self._popup.hide()
+        super().hideEvent(event)
+
+
 class SettingsPanel(SmoothPanelWidget):  # Customization settings
     close_requested = pyqtSignal()
     userscripts_changed = pyqtSignal()
@@ -170273,10 +174102,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.refresh_approval_review_profile_selector()
         self.refresh_final_answer_profile_selector('')
         self.refresh_external_targets_label()
-        if hasattr(self, 'background_vision_profile_list_widget'):
-            self.refresh_background_vision_profile_list(
-                self.settings_store.get('globals', {}).get('background_vision_profile_names', [])
-            )
         self._profiles_page_refresh()
 
     def refresh_embedding_profile_selector(self, selected_name: str | None = None):
@@ -170313,21 +174138,121 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.browser_use_profile_combo.blockSignals(False)
 
     def refresh_approval_review_profile_selector(self):
-        """Settings › Automatic approval › Review model: ranked; nothing chosen = automatic."""
-        combo = getattr(self, 'approval_review_profile_combo', None)
-        if combo is None:
+        """(the review's row is on Settings › Models › Side-job models now: refresh_side_job_selectors)"""
+        self.refresh_side_job_selectors()
+
+    def _side_job_follow_text(self) -> str:
+        """What a side-job row that follows says, in grey: "Follow Default chat: <model>" — the model of Default
+        chat's first profile as Models page 1 shows it now (style book 5.7.4: the model, not the profile's name)."""
+        combo = getattr(self, 'final_answer_profile_combo', None)
+        ranking = combo.ranking() if combo is not None and hasattr(combo, 'ranking') else []
+        if not ranking:
+            default = side_job_default_chat_name(self.settings_store)
+            ranking = [default] if default else []
+        model = model_role_display(self.settings_store, ranking)[0]
+        return _tr('Follow Default chat: {model}').format(model=model or '—')
+
+    def refresh_side_job_selectors(self):
+        """Settings › Models › Side-job models: each row ranked; nothing chosen = follows Default chat (grey
+        "Follow Default chat: <model>", the menu's first item "Follow default" — style book 5.7.4), the review's =
+        Automatic."""
+        combos = getattr(self, 'side_job_profile_combos', None) or {}
+        if not combos:
             return
-        combo.blockSignals(True)
-        combo.clear()
-        combo.addItem(_tr('Automatic'), '')
-        for profile in self._profiles_sorted_by_name():
-            combo.addItem(profile['name'], profile['name'])
-        stored = get_specialized_profile_candidates_from_store(self.settings_store).get(APPROVAL_REVIEW_CANDIDATES_KEY) or []
-        index = combo.findData(stored[0] if stored else '')
-        combo.setCurrentIndex(index if index >= 0 else 0)
-        if hasattr(combo, 'set_ranking'):
-            combo.set_ranking(stored)
-        combo.blockSignals(False)
+        stored = get_specialized_profile_candidates_from_store(self.settings_store)
+        follow = self._side_job_follow_text()
+        self._side_job_filling = True
+        try:
+            for slot, combo in combos.items():
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItem(_tr('Automatic') if slot == APPROVAL_REVIEW_CANDIDATES_KEY else _tr('Follow default'), '')
+                for profile in self._profiles_sorted_by_name():
+                    combo.addItem(profile['name'], profile['name'])
+                ranking = list(stored.get(slot) or [])
+                index = combo.findData(ranking[0] if ranking else '')
+                combo.setCurrentIndex(index if index >= 0 else 0)
+                combo.set_ranking(ranking)
+                if hasattr(combo, 'set_follow_text'):
+                    combo.set_follow_text(follow)
+                combo.blockSignals(False)
+        finally:
+            self._side_job_filling = False
+        self._refresh_background_vision_model_line()
+
+    def _side_job_rows_saved(self) -> dict:
+        """The side-job rows (and the review's) as saved — they are saved the moment they change, so Save writes
+        them as they are on disk now, never an older copy."""
+        stored = normalize_specialized_profile_candidates(
+            (self.settings_store.get('globals') or {}).get('specialized_profile_candidates'))
+        return {slot: list(stored.get(slot) or []) for slot in SIDE_JOB_SLOTS + (APPROVAL_REVIEW_CANDIDATES_KEY,)}
+
+    def _save_side_job_row(self, slot: str):
+        """One row of Settings › Models › Side-job models, saved at once (style book 5.7.14)."""
+        if getattr(self, '_side_job_filling', False):
+            return
+        combo = (getattr(self, 'side_job_profile_combos', None) or {}).get(slot)
+        names = list(combo.ranking()) if combo is not None else []
+
+        def put(globals_store):
+            candidates = normalize_specialized_profile_candidates(globals_store.get('specialized_profile_candidates'))
+            if names:
+                candidates[slot] = names
+            else:
+                candidates.pop(slot, None)
+            globals_store['specialized_profile_candidates'] = candidates
+
+        try:
+            update_settings_store(lambda store: put(store['globals']))
+        except Exception:
+            logging.exception('Saving the model of %s failed.', slot)
+            return
+        put(self.settings_store.setdefault('globals', {}))
+        if slot == SIDE_JOB_VISION:
+            self._refresh_background_vision_model_line()
+            window = self.window()
+            if hasattr(window, 'apply_background_vision_settings'):
+                window.apply_background_vision_settings()
+
+    def _build_side_job_models_page(self) -> QWidget:
+        """Settings › Models › Side-job models (2026-12-17): one ranked row per kind of side job (SIDE_JOB_ROWS) and
+        the review of approvals (moved here from Automatic approval); under each, in grey, what it covers."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+        caption = 'font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #8E8E93;'
+        self.side_job_profile_combos = {}
+        rows = list(SIDE_JOB_ROWS) + [(APPROVAL_REVIEW_CANDIDATES_KEY, 'Review model', (
+            'Reviews every command first, switch on or off: should it be done this way, how risky, what exactly '
+            'it changes. The approval window shows its explanation. Automatic: the planner\'s model, or a chat '
+            'model other than the one that wrote the command.'))]
+        for slot, name, what in rows:
+            # the seven follow Default chat (the model editor's follow dropdown, 5.7.4); the review's says Automatic
+            combo = (RankedDropdownButton(self, always_dark=False, compact_light=True)
+                     if slot == APPROVAL_REVIEW_CANDIDATES_KEY else FollowRankedDropdownButton(self))
+            combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            combo.setMinimumWidth(120)
+            combo.ranking_changed.connect(lambda _names, s=slot: self._save_side_job_row(s))
+            self.side_job_profile_combos[slot] = combo
+            label = QLabel(_tr(name), self)
+            label.setFixedWidth(150)
+            show_what_fits(label)
+            row = QWidget(page)
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.setSpacing(6)
+            row_layout.addWidget(label)
+            row_layout.addWidget(combo, 1)
+            layout.addWidget(row)
+            note = QLabel(_tr(what), self)
+            note.setWordWrap(True)
+            note.setStyleSheet(caption)
+            note.setContentsMargins(0, 0, 0, 6)       # under the row, from the left edge (style book 5.7.27)
+            layout.addWidget(note)
+        self.approval_review_profile_combo = self.side_job_profile_combos[APPROVAL_REVIEW_CANDIDATES_KEY]
+        layout.addStretch(1)
+        return page
 
     def refresh_computer_use_profile_selector(self):
         # Computer Use 专属候选（candidates-only，无单值旧键）：第一顺位 = 主用，
@@ -170653,32 +174578,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             combo.blockSignals(False)
         self._update_specialized_external_target_controls()
 
-    def refresh_background_vision_profile_list(self, selected_names=None):
-        if not hasattr(self, 'background_vision_profile_list_widget'):
-            return
-        selected = set(normalize_background_vision_profile_names(selected_names))
-        self._background_vision_updating = True
-        self.background_vision_profile_list_widget.clear()
-        for profile in self._profiles_sorted_by_name():
-            name = str(profile.get('name', '') or '').strip()
-            if not name:
-                continue
-            item = QListWidgetItem(name)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Checked if name in selected else Qt.CheckState.Unchecked)
-            self.background_vision_profile_list_widget.addItem(item)
-        self._background_vision_updating = False
-
-    def _current_background_vision_profile_names(self) -> list[str]:
-        if not hasattr(self, 'background_vision_profile_list_widget'):
-            return []
-        names = []
-        for index in range(self.background_vision_profile_list_widget.count()):
-            item = self.background_vision_profile_list_widget.item(index)
-            if item and item.checkState() == Qt.CheckState.Checked:
-                names.append(item.text().strip())
-        return [name for name in names if name]
-
     def _set_dropdown_current_data(self, combo: DropdownButton, value, fallback_index: int = 0):
         index = combo.findData(value)
         combo.setCurrentIndex(index if index >= 0 else fallback_index)
@@ -170689,12 +174588,10 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         try:
             self.background_vision_enabled_checkbox.setChecked(bool(settings['background_vision_enabled']))
             self.background_vision_show_overlay_checkbox.setChecked(bool(settings['background_vision_show_overlay']))
-            self.refresh_background_vision_profile_list(settings['background_vision_profile_names'])
             self._set_dropdown_current_data(self.background_vision_schedule_combo, settings['background_vision_schedule_mode'])
             self.background_vision_interval_input.setText(str(settings['background_vision_interval_sec']))
             self.background_vision_completion_delay_input.setText(str(settings['background_vision_completion_delay_sec']))
             self.background_vision_toast_duration_input.setText(str(settings['background_vision_toast_sec']))
-            self._set_dropdown_current_data(self.background_vision_wait_mode_combo, settings['background_vision_multi_target_wait_mode'])
             self.background_vision_max_workers_input.setText(str(settings['background_vision_max_workers']))
             self._set_dropdown_current_data(self.background_vision_image_format_combo, settings['background_vision_image_format'])
             self.background_vision_keep_history_checkbox.setChecked(bool(settings['background_vision_keep_history_context']))
@@ -170703,20 +174600,76 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             self.background_vision_save_captures_checkbox.setChecked(bool(settings['background_vision_save_captures']))
             self.background_vision_capture_dir_input.setText(settings['background_vision_capture_dir'])
             self.background_vision_max_records_input.setText(str(settings['background_vision_max_records']))
+            self._fill_background_vision_rest(settings)
         finally:
             self._background_vision_updating = False
         self._update_background_vision_controls()
+        self._refresh_background_vision_model_line()
+
+    def _fill_background_vision_rest(self, settings: dict):
+        """The settings of when it rests, shown (no saving while they are put in)."""
+        self._background_vision_rest_filling = True
+        try:
+            self.background_vision_quiet_checkbox.setChecked(bool(settings['background_vision_quiet_enabled']))
+            self.background_vision_quiet_start_box.set_value(settings['background_vision_quiet_start'])
+            self.background_vision_quiet_end_box.set_value(settings['background_vision_quiet_end'])
+            self.background_vision_idle_checkbox.setChecked(bool(settings['background_vision_idle_enabled']))
+            self.background_vision_locked_checkbox.setChecked(bool(settings['background_vision_pause_locked']))
+            self.background_vision_same_checkbox.setChecked(bool(settings['background_vision_skip_same']))
+            for combo, minutes in ((self.background_vision_idle_combo, settings['background_vision_idle_minutes']),
+                                   (self.background_vision_fresh_combo, settings['background_vision_fresh_minutes'])):
+                combo.clear()
+                for item in sorted(set(BACKGROUND_VISION_MINUTES_CHOICES) | {int(minutes)}):
+                    combo.addItem(_tr('{n} min').format(n=item), item)
+                combo.setCurrentIndex(combo.findData(int(minutes)))
+        finally:
+            self._background_vision_rest_filling = False
+
+    def _save_background_vision_rest(self, *_args):
+        """Saved at once (style book 5.7.14: one change, one save); the look at the screen takes it at once."""
+        if self._background_vision_rest_filling or getattr(self, '_background_vision_updating', False):
+            return
+        values = normalize_background_vision_settings({
+            'background_vision_quiet_enabled': self.background_vision_quiet_checkbox.isChecked(),
+            'background_vision_quiet_start': self.background_vision_quiet_start_box.value(),
+            'background_vision_quiet_end': self.background_vision_quiet_end_box.value(),
+            'background_vision_idle_enabled': self.background_vision_idle_checkbox.isChecked(),
+            'background_vision_idle_minutes': self.background_vision_idle_combo.currentData(),
+            'background_vision_pause_locked': self.background_vision_locked_checkbox.isChecked(),
+            'background_vision_skip_same': self.background_vision_same_checkbox.isChecked(),
+            'background_vision_fresh_minutes': self.background_vision_fresh_combo.currentData(),
+        })
+        values = {key: values[key] for key in BACKGROUND_VISION_REST_KEYS}
+        try:
+            update_settings_globals(values)
+        except Exception:
+            logging.exception('Saving when the background vision rests failed.')
+            return
+        globals_copy = (getattr(self, 'settings_store', None) or {}).get('globals')
+        if isinstance(globals_copy, dict):
+            globals_copy.update(values)
+        self._update_background_vision_controls()
+        window = self.window()
+        if hasattr(window, 'apply_background_vision_settings'):
+            window.apply_background_vision_settings()
+
+    def _refresh_background_vision_model_line(self):
+        label = getattr(self, 'background_vision_model_label', None)
+        if label is None:
+            return
+        combo = (getattr(self, 'side_job_profile_combos', None) or {}).get(SIDE_JOB_VISION)
+        ranking = combo.ranking() if combo is not None else []
+        name = ranking[0] if ranking else self._side_job_follow_text()
+        label.setText(_tr('Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.').format(name=name))
 
     def _current_background_vision_settings(self) -> dict:
         return normalize_background_vision_settings({
             'background_vision_enabled': self.background_vision_enabled_checkbox.isChecked(),
             'background_vision_show_overlay': self.background_vision_show_overlay_checkbox.isChecked(),
-            'background_vision_profile_names': self._current_background_vision_profile_names(),
             'background_vision_schedule_mode': self.background_vision_schedule_combo.currentData(),
             'background_vision_interval_sec': self.background_vision_interval_input.text(),
             'background_vision_completion_delay_sec': self.background_vision_completion_delay_input.text(),
             'background_vision_toast_sec': self.background_vision_toast_duration_input.text(),
-            'background_vision_multi_target_wait_mode': self.background_vision_wait_mode_combo.currentData(),
             'background_vision_max_workers': self.background_vision_max_workers_input.text(),
             'background_vision_image_format': self.background_vision_image_format_combo.currentData(),
             'background_vision_keep_history_context': self.background_vision_keep_history_checkbox.isChecked(),
@@ -170725,6 +174678,10 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             'background_vision_save_captures': self.background_vision_save_captures_checkbox.isChecked(),
             'background_vision_capture_dir': self.background_vision_capture_dir_input.text(),
             'background_vision_max_records': self.background_vision_max_records_input.text(),
+            # the rests are saved by themselves: Save hands back what it loaded, so the file's value stays (the
+            # three-way merge) and Save does not turn red for them
+            **{key: normalize_background_vision_settings(
+                getattr(self, '_settings_globals_baseline', None) or {}).get(key) for key in BACKGROUND_VISION_REST_KEYS},
         })
 
     def _set_browser_use_settings(self, globals_store: dict):
@@ -170853,12 +174810,10 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         show_enabled = enabled
         self.background_vision_show_overlay_checkbox.setEnabled(show_enabled)
         for widget in (
-            self.background_vision_profile_list_widget,
             self.background_vision_schedule_combo,
             self.background_vision_interval_input,
             self.background_vision_completion_delay_input,
             self.background_vision_toast_duration_input,
-            self.background_vision_wait_mode_combo,
             self.background_vision_max_workers_input,
             self.background_vision_image_format_combo,
             self.background_vision_keep_history_checkbox,
@@ -170868,8 +174823,19 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             self.background_vision_capture_dir_input,
             self.background_vision_capture_dir_button,
             self.background_vision_max_records_input,
+            self.background_vision_quiet_checkbox,
+            self.background_vision_idle_checkbox,
+            self.background_vision_locked_checkbox,
+            self.background_vision_same_checkbox,
+            self.background_vision_fresh_label,
+            self.background_vision_fresh_combo,
         ):
             widget.setEnabled(enabled)
+        quiet = enabled and self.background_vision_quiet_checkbox.isChecked()
+        for widget in (self.background_vision_quiet_start_box, self.background_vision_quiet_to_label,
+                       self.background_vision_quiet_end_box):
+            widget.setEnabled(quiet)
+        self.background_vision_idle_combo.setEnabled(enabled and self.background_vision_idle_checkbox.isChecked())
         self.background_vision_capture_dir_input.setEnabled(enabled and self.background_vision_save_captures_checkbox.isChecked())
         self.background_vision_capture_dir_button.setEnabled(enabled and self.background_vision_save_captures_checkbox.isChecked())
 
@@ -171087,6 +175053,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self._fill_carry_tidy_mode(globals_store.get(CARRY_TIDY_MODE_KEY, carry_tidy.MODE_DEFAULT))
         self._fill_hover_leave_ms(globals_store.get(HOVER_LEAVE_MS_KEY, HOVER_LEAVE_MS_DEFAULT))
         self._fill_history_wait(globals_store.get(HISTORY_WAIT_SECONDS_KEY, HISTORY_WAIT_SECONDS_DEFAULT))
+        self._fill_task_wait(globals_store.get(TASK_WAIT_MINUTES_KEY, TASK_WAIT_MINUTES_DEFAULT))
         self._fill_step_card_lines(globals_store.get(STEP_CARD_LINES_KEY, STEP_CARD_LINES_DEFAULT))
         self.le_ui.setText(globals_store.get('ui_shortcut', DEFAULT_UI_SHORTCUT) or DEFAULT_UI_SHORTCUT)
         self.le_same_position_screenshot.setText(globals_store.get('same_position_screenshot_shortcut', '') or '')
@@ -171263,13 +175230,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             if value in names:
                 specialized[key] = ''
         self.settings_store['globals']['specialized_profiles'] = specialized
-        vision_names = normalize_background_vision_profile_names(
-            self.settings_store['globals'].get('background_vision_profile_names', [])
-        )
-        self.settings_store['globals']['background_vision_profile_names'] = [
-            name for name in vision_names
-            if name not in names
-        ]
         location_rules = normalize_model_location_rules(self.settings_store['globals'].get('model_location_rules'))
         for location in location_rules['locations']:
             location['blocked'] = [name for name in location['blocked'] if name not in names]
@@ -171504,10 +175464,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                                      if hasattr(self, 'computer_use_profile_combo')
                                      and hasattr(self.computer_use_profile_combo, 'ranking')
                                      else []),
-                    APPROVAL_REVIEW_CANDIDATES_KEY: (self.approval_review_profile_combo.ranking()
-                                                     if hasattr(self, 'approval_review_profile_combo')
-                                                     and hasattr(self.approval_review_profile_combo, 'ranking')
-                                                     else []),
+                    **self._side_job_rows_saved(),
                     'final_answer': (self.final_answer_profile_combo.ranking()
                                      if hasattr(self, 'final_answer_profile_combo')
                                      and hasattr(self.final_answer_profile_combo, 'ranking')
@@ -171567,11 +175524,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             globals_store['embedding_profile'] = ''
         if globals_store.get('browser_use_profile') and globals_store['browser_use_profile'] not in valid_profile_names:
             globals_store['browser_use_profile'] = ''
-        vision_names = normalize_background_vision_profile_names(globals_store.get('background_vision_profile_names', []))
-        globals_store['background_vision_profile_names'] = [
-            name for name in vision_names
-            if name in valid_profile_names
-        ]
         location_rules = normalize_model_location_rules(globals_store.get('model_location_rules'))
         for location in location_rules['locations']:
             location['blocked'] = [name for name in dict.fromkeys(location['blocked']) if name in valid_profile_names]
@@ -172286,6 +176238,36 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         globals_copy = (getattr(self, 'settings_store', None) or {}).get('globals')
         if isinstance(globals_copy, dict):
             globals_copy[HISTORY_WAIT_SECONDS_KEY] = seconds
+
+    def _fill_task_wait(self, value):
+        """A value the list does not offer (set by asking Broccoli) is added."""
+        try:
+            minutes = max(0, int(value))
+        except (TypeError, ValueError):
+            minutes = TASK_WAIT_MINUTES_DEFAULT
+        combo = self.task_wait_combo
+        self._task_wait_filling = True
+        try:
+            if combo.findData(minutes) < 0:
+                combo.clear()
+                for item in sorted(set(TASK_WAIT_MINUTES_CHOICES) | {minutes}, key=lambda n: n or float('inf')):
+                    combo.addItem(_tr('{n} min').format(n=item) if item else _tr('No limit'), item)
+            combo.setCurrentIndex(combo.findData(minutes))
+        finally:
+            self._task_wait_filling = False
+
+    def _save_task_wait(self, *_args):
+        if self._task_wait_filling:
+            return
+        minutes = int(self.task_wait_combo.currentData() or 0)
+        try:
+            update_settings_globals({TASK_WAIT_MINUTES_KEY: minutes})
+        except Exception:
+            logging.exception('Saving the wait for another conversation failed.')
+            return
+        globals_copy = (getattr(self, 'settings_store', None) or {}).get('globals')
+        if isinstance(globals_copy, dict):
+            globals_copy[TASK_WAIT_MINUTES_KEY] = minutes
 
     def _fill_step_card_lines(self, value):
         """Shows the process card's height; a value the list does not offer (set by asking Broccoli) is added."""
@@ -173567,6 +177549,9 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
 
     def _online_memory_profile(self):
         # (2026-11-30: the default model = Default chat's first; the profiles page's only without one)
+        chosen = side_job_chosen_profile(SIDE_JOB_MEMORY, self.settings_store)     # (2026-12-17: its row first)
+        if chosen is not None:
+            return chosen
         for name in ordered_usable_profile_candidates(self.settings_store, 'final_answer'):
             chosen = self.get_profile_by_name(name)
             if chosen is not None and not model_location_profile_blocked(chosen, self.settings_store):
@@ -174715,7 +178700,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             self.userscript_list_widget.setStyleSheet(list_style)
             self.external_context_list_widget.setStyleSheet(list_style)
             self.code_runner_list_widget.setStyleSheet(list_style)
-            self.background_vision_profile_list_widget.setStyleSheet(list_style)
             self.online_memory_source_list_widget.setStyleSheet(list_style)
             self.online_memory_from_list_widget.setStyleSheet(list_style)
             self.online_memory_to_list_widget.setStyleSheet(list_style)
@@ -174789,6 +178773,8 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                 self.background_vision_max_history_input,
                 self.background_vision_capture_dir_input,
                 self.background_vision_max_records_input,
+                self.background_vision_quiet_start_box,
+                self.background_vision_quiet_end_box,
                 self.browser_use_cdp_url_input,
                 self.browser_use_chrome_executable_input,
                 self.browser_use_user_data_dir_input,
@@ -178110,6 +182096,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         conversation_form.addRow(general_checkbox_block)
         conversation_form.addRow(_tr('Displayed history max chars'), self.display_history_limit_input)
         conversation_form.addRow(_tr('Wait for the summary'), self.history_wait_combo)
+        conversation_form.addRow(_tr('Wait for another conversation'), self.task_wait_combo)
         conversation_form.addRow(_tr('Web / Localhost energy mode'), self.web_lifecycle_mode_combo)
         custom_services_row = QWidget()
         custom_services_row_layout = QHBoxLayout()
@@ -178442,7 +182429,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         shown = follow_profile_names_in_globals(copy.deepcopy(snapshot.get('globals') or {}), follow)
         view = copy.deepcopy(self.settings_store.get('globals') or {})
         for key in ('embedding_profile', 'specialized_profiles', 'specialized_profile_candidates', 'browser_use_profile',
-                    'background_vision_profile_names', 'guest_model_profile'):
+                    'guest_model_profile'):
             if key in shown:
                 view[key] = shown[key]
         stored = self.settings_store.get('globals')
@@ -178992,6 +182979,18 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.voice_language_combo.currentIndexChanged.connect(self._on_voice_form_changed)
         form.addRow(_tr('Language'), self.voice_language_combo)
         layout.addLayout(form)
+        self.voice_send_checkbox = QCheckBox(_tr('Send as soon as I finish speaking'), self)
+        self.voice_send_checkbox.toggled.connect(self._mark_dirty_if_needed)
+        layout.addWidget(self.voice_send_checkbox)
+        send_explain = QLabel(_tr(
+            'For Broccoli\'s own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is '
+            'sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when '
+            'you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak '
+            'still finishes the last words first.'), self)
+        send_explain.setWordWrap(True)
+        send_explain.setStyleSheet(caption)
+        layout.addWidget(send_explain)
+        layout.addSpacing(6)
         explain = QLabel(_tr(
             'Click the microphone at the right of a prompt box and speak; click again to stop. What you say is '
             'turned into text on this Mac, in one language at a time. “Automatic” listens in the first language '
@@ -179387,6 +183386,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             VOICE_INPUT_DEVICE_NAME_KEY: name if device else '',
             VOICE_INPUT_LANGUAGE_KEY: str(self.voice_language_combo.currentData() or ''),
             VOICE_INPUT_TIDY_KEY: self.voice_tidy_checkbox.isChecked(),
+            VOICE_INPUT_SEND_KEY: self.voice_send_checkbox.isChecked(),
             VOICE_SOUND_DETECTOR_KEY: self.voice_sound_detector_checkbox.isChecked(),
             VOICE_SOUND_GAIN_KEY: self.voice_sound_gain_checkbox.isChecked(),
             VOICE_SOUND_DENOISE_KEY: self.voice_sound_denoise_checkbox.isChecked(),
@@ -179437,6 +183437,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self._fill_voice_language_combo(str(globals_store.get(VOICE_INPUT_LANGUAGE_KEY, '') or ''))
         self._fill_voice_device_combo(device, self._voice_stored_device_name)
         self.voice_tidy_checkbox.setChecked(bool(globals_store.get(VOICE_INPUT_TIDY_KEY, False)))
+        self.voice_send_checkbox.setChecked(bool(globals_store.get(VOICE_INPUT_SEND_KEY, False)))
         self.voice_sound_detector_checkbox.setChecked(bool(globals_store.get(VOICE_SOUND_DETECTOR_KEY, True)))
         self.voice_sound_gain_checkbox.setChecked(bool(globals_store.get(VOICE_SOUND_GAIN_KEY, True)))
         self.voice_sound_denoise_checkbox.setChecked(bool(globals_store.get(VOICE_SOUND_DENOISE_KEY, False)))
@@ -179725,6 +183726,21 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         layout.addWidget(status_row)
         layout.addWidget(self.usage_bar_details_label)
         layout.addWidget(self.usage_bar_licence_label)
+        # the model bar below the window (2026-12-15, Ryan: "设置里要有开关，可以显示或关闭"): saved at once, like the
+        # number of bars above
+        layout.addSpacing(8)
+        self.model_strip_checkbox = QCheckBox(_tr('Show the model bar below the window'), self)
+        self.model_strip_checkbox.setChecked(True)
+        self.model_strip_checkbox.toggled.connect(self._save_model_strip_enabled)
+        model_strip_explain = QLabel(_tr(
+            'Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use '
+            'now, and the thinking strength it is sent with. When a model is used up or fails and the next one '
+            'takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models '
+            'button is back above ♻️ View.'), self)
+        model_strip_explain.setWordWrap(True)
+        model_strip_explain.setStyleSheet(caption)
+        layout.addWidget(self.model_strip_checkbox)
+        layout.addWidget(model_strip_explain)
         layout.addStretch(1)
         self._fill_usage_provider_combos([])
         self._show_usage_bar_rows(USAGE_BAR_COUNT_DEFAULT)
@@ -179746,6 +183762,28 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         finally:
             self._usage_bar_count_filling = False
         self._show_usage_bar_rows(count)
+
+    def _fill_model_strip_checkbox(self, value):
+        box = getattr(self, 'model_strip_checkbox', None)
+        if box is not None:
+            with QSignalBlocker(box):
+                box.setChecked(bool(value))
+
+    def _save_model_strip_enabled(self, checked: bool):
+        """The model bar's switch: saved at once (the page's Save does not hold it), the bar and the 🧠 Models capsule
+        follow now."""
+        checked = bool(checked)
+        try:
+            update_settings_globals({MODEL_STRIP_ENABLED_KEY: checked})
+        except Exception:
+            logging.exception('Saving the model bar switch failed.')
+            return
+        globals_copy = (getattr(self, 'settings_store', None) or {}).get('globals')
+        if isinstance(globals_copy, dict):
+            globals_copy[MODEL_STRIP_ENABLED_KEY] = checked
+        window = self.window()
+        if hasattr(window, 'apply_model_strip_settings'):
+            window.apply_model_strip_settings({MODEL_STRIP_ENABLED_KEY: checked})
 
     def _save_usage_bar_count(self, *_args):
         """Saved at once, like the tidy setting: the page's Save does not hold it (its three-way merge keeps
@@ -179881,6 +183919,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self._fill_usage_provider_combos(usage_bar_selected_providers(
             {'usage_bar_providers': config['providers']}, self._usage_available_providers()))
         self._fill_usage_bar_count(config['count'])
+        self._fill_model_strip_checkbox(globals_store.get(MODEL_STRIP_ENABLED_KEY, True))
         for combo, value in ((self.usage_bar_window_combo, config['window']),
                              (self.usage_bar_display_combo, config['display'])):
             combo.blockSignals(True)
@@ -180208,27 +184247,11 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             '(manifest.json says where each came from); on Ask me, after you click Allow. Clicks, typing and what '
             'is sent elsewhere cannot be copied: every review is a line in the conversation\'s log.jsonl. Tasks '
             'from your iPhone or another Mac are handled the same way.'), self)
-        # the model that reviews every command before it is approved (2026-10-30, Ryan: "不能硬判断");
-        # the same ranked dropdown as the other model choices
-        self.approval_review_profile_combo = RankedDropdownButton(self, always_dark=False, compact_light=True)
-        self.approval_review_profile_combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.approval_review_profile_combo.setMinimumWidth(120)
-        self.approval_review_profile_combo.setMaximumWidth(220)
-        self.approval_review_profile_combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
-        self.approval_review_profile_combo.ranking_changed.connect(self._mark_dirty_if_needed)
-        review_row = QWidget()
-        review_layout = QHBoxLayout(review_row)
-        review_layout.setContentsMargins(0, 0, 0, 0)
-        review_layout.setSpacing(10)
-        review_title = QLabel(_tr('Review model'), self)
-        review_title.setFixedHeight(22)
-        review_layout.addWidget(review_title, 0)
-        review_layout.addStretch(1)
-        review_layout.addWidget(self.approval_review_profile_combo, 0)
+        # the model that reviews every command before it is approved (2026-10-30, Ryan: "不能硬判断") is chosen on
+        # Settings › Models › Side-job models since 2026-12-17 (Ryan: "搬过去"); this page says where
         review_hint = QLabel(_tr(
-            'Reviews every command first, switch on or off: should it be done this way, how risky, what exactly '
-            'it changes. The approval window shows its explanation. Automatic: the planner\'s model, or a chat '
-            'model other than the one that wrote the command.'), self)
+            'The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.'),
+            self)
         for label in (self.approval_level_caption, backup_note, review_hint):
             label.setWordWrap(True)
             label.setStyleSheet(caption)
@@ -180271,7 +184294,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         layout.addWidget(self.approval_level_caption)
         layout.addSpacing(4)
         layout.addWidget(backup_note)
-        layout.addWidget(review_row)
         layout.addWidget(review_hint)
         layout.addWidget(backup_max_row)
         layout.addWidget(backup_max_hint)
@@ -181049,7 +185071,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
             apply_result('', {}, f'compile request failed: {error}')
 
         try:
-            editor_llm_request(messages, None, on_finished, on_failed)
+            editor_llm_request(messages, None, on_finished, on_failed, slot=SIDE_JOB_CU_RULES)  # its row (691)
         except Exception as exc:
             apply_result('', {}, f'compile request could not start: {exc}')
 
@@ -181176,6 +185198,16 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self._history_wait_filling = False
         self._fill_history_wait(HISTORY_WAIT_SECONDS_DEFAULT)
         self.history_wait_combo.currentIndexChanged.connect(self._save_history_wait)
+        # 2026-12-17: how long a conversation waits for another one's result (TASK_WAIT_MINUTES_KEY), saved at once
+        self.task_wait_combo = DropdownButton(self, always_dark=False, compact_light=True)
+        self.task_wait_combo.setMinimumWidth(140)
+        self.task_wait_combo.setToolTip(_tr(
+            'When an answer needs what another conversation is recording or changing right now, it waits until that one '
+            'is done and takes in its result. After this time it goes on with what is known so far, and says that the '
+            'rest is still being recorded.'))
+        self._task_wait_filling = False
+        self._fill_task_wait(TASK_WAIT_MINUTES_DEFAULT)
+        self.task_wait_combo.currentIndexChanged.connect(self._save_task_wait)
         self.checkBox_top = QCheckBox(_tr('Keep the main window always on top'), self)
         self.checkBox_editor_top = QCheckBox(_tr('Keep the editor window always on top'), self)
         self.checkBox_auto_parallel = QCheckBox(_tr('Run independent steps in parallel automatically'), self)
@@ -181776,11 +185808,42 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
 
         self.background_vision_enabled_checkbox = QCheckBox(_tr('Enable background vision'), self)
         self.background_vision_show_overlay_checkbox = QCheckBox(_tr('Show floating vision window'), self)
-        self.background_vision_profile_list_widget = QListWidget(self)
-        self.background_vision_profile_list_widget.setStyleSheet(self.memory_list_widget.styleSheet())
-        self.background_vision_profile_list_widget.setItemDelegate(
-            CheckBoxItemDelegate(self.background_vision_profile_list_widget))
-        self.background_vision_profile_list_widget.itemChanged.connect(self._mark_dirty_if_needed)
+        # its model: Settings › Models › Side-job models › Screen vision (2026-12-17; the list of profiles here went)
+        self.background_vision_model_label = QLabel('', self)
+        self.background_vision_model_label.setWordWrap(True)
+        self.background_vision_model_label.setStyleSheet(
+            'font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #8E8E93;')
+        # when it rests (2026-12-17): saved the moment one is changed
+        self._background_vision_rest_filling = False
+        self.background_vision_quiet_checkbox = QCheckBox(_tr('Every day, do not look from'), self)
+        self.background_vision_quiet_start_box = TimeBox(self)
+        self.background_vision_quiet_to_label = QLabel(_tr('to'), self)
+        self.background_vision_quiet_end_box = TimeBox(self)
+        self.background_vision_idle_checkbox = QCheckBox(_tr('Stop when not in use for'), self)
+        self.background_vision_idle_note = QLabel(_tr(
+            'No mouse movement and no typing for that long. It looks again as soon as you are back.'), self)
+        self.background_vision_idle_note.setWordWrap(True)
+        self.background_vision_idle_note.setContentsMargins(22, 0, 0, 0)    # under the words, past the box
+        self.background_vision_idle_note.setStyleSheet(
+            'font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #8E8E93;')
+        self.background_vision_idle_combo = DropdownButton(self, always_dark=False, compact_light=True)
+        self.background_vision_idle_combo.setMinimumWidth(90)
+        self.background_vision_locked_checkbox = QCheckBox(_tr('Stop while the screen is locked or asleep'), self)
+        self.background_vision_same_checkbox = QCheckBox(
+            _tr('Do not send a picture that is almost the same as the last one'), self)
+        self.background_vision_fresh_label = QLabel(_tr('Add what is on the screen to a question only if seen within'), self)
+        self.background_vision_fresh_label.setWordWrap(True)      # a longer language goes on two lines
+        self.background_vision_fresh_combo = DropdownButton(self, always_dark=False, compact_light=True)
+        self.background_vision_fresh_combo.setMinimumWidth(90)
+        self.background_vision_fresh_combo.setToolTip(_tr(
+            'Never less than two looks. A screen that did not change counts as seen again.'))
+        for widget in (self.background_vision_quiet_checkbox, self.background_vision_idle_checkbox,
+                       self.background_vision_locked_checkbox, self.background_vision_same_checkbox):
+            widget.toggled.connect(self._save_background_vision_rest)
+        for widget in (self.background_vision_quiet_start_box, self.background_vision_quiet_end_box):
+            widget.time_changed.connect(self._save_background_vision_rest)
+        for widget in (self.background_vision_idle_combo, self.background_vision_fresh_combo):
+            widget.currentIndexChanged.connect(self._save_background_vision_rest)
 
         self.background_vision_schedule_combo = DropdownButton(self, always_dark=False, compact_light=True)
         self.background_vision_schedule_combo.setMinimumWidth(220)
@@ -181796,11 +185859,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.background_vision_toast_duration_input = QLineEdit(self)
         self.background_vision_toast_duration_input.setPlaceholderText(str(DEFAULT_BACKGROUND_VISION_TOAST_SECONDS))
         self.background_vision_toast_duration_input.setFixedHeight(22)
-
-        self.background_vision_wait_mode_combo = DropdownButton(self, always_dark=False, compact_light=True)
-        self.background_vision_wait_mode_combo.setMinimumWidth(220)
-        self.background_vision_wait_mode_combo.addItem(_tr('First profile finished'), 'first_done')
-        self.background_vision_wait_mode_combo.addItem(_tr('All profiles finished'), 'all_done')
 
         self.background_vision_max_workers_input = QLineEdit(self)
         self.background_vision_max_workers_input.setPlaceholderText(str(DEFAULT_BACKGROUND_VISION_MAX_WORKERS))
@@ -182272,14 +186330,40 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         background_vision_form.addRow(_tr('Interval (sec)'), self.background_vision_interval_input)
         background_vision_form.addRow(_tr('Completion delay'), self.background_vision_completion_delay_input)
         background_vision_form.addRow(_tr('Floating window seconds'), self.background_vision_toast_duration_input)
-        background_vision_form.addRow(_tr('Profile wait mode'), self.background_vision_wait_mode_combo)
         background_vision_form.addRow(_tr('Max concurrent rounds'), self.background_vision_max_workers_input)
         background_vision_form.addRow(_tr('Image format'), self.background_vision_image_format_combo)
         general_page_5_layout.addWidget(self.background_vision_enabled_checkbox)
         general_page_5_layout.addWidget(self.background_vision_show_overlay_checkbox)
-        general_page_5_layout.addWidget(QLabel(_tr('Background vision profiles')))
-        general_page_5_layout.addWidget(self.background_vision_profile_list_widget, 1)
+        general_page_5_layout.addWidget(self.background_vision_model_label)
         general_page_5_layout.addLayout(background_vision_form)
+        quiet_row = QHBoxLayout()
+        quiet_row.setContentsMargins(0, 0, 0, 0)
+        quiet_row.setSpacing(6)
+        quiet_row.addWidget(self.background_vision_quiet_checkbox)
+        quiet_row.addSpacing(6)     # the Mac style lets a text box reach 3-4 points to its left: keep off the words
+        quiet_row.addWidget(self.background_vision_quiet_start_box)
+        quiet_row.addWidget(self.background_vision_quiet_to_label)
+        quiet_row.addWidget(self.background_vision_quiet_end_box)
+        quiet_row.addStretch(1)
+        idle_row = QHBoxLayout()
+        idle_row.setContentsMargins(0, 0, 0, 0)
+        idle_row.setSpacing(6)
+        idle_row.addWidget(self.background_vision_idle_checkbox)
+        idle_row.addSpacing(6)
+        idle_row.addWidget(self.background_vision_idle_combo)
+        idle_row.addStretch(1)
+        fresh_row = QHBoxLayout()
+        fresh_row.setContentsMargins(0, 0, 0, 0)
+        fresh_row.setSpacing(6)
+        fresh_row.addWidget(self.background_vision_fresh_label, 1)
+        fresh_row.addWidget(self.background_vision_fresh_combo, 0, Qt.AlignmentFlag.AlignVCenter)
+        general_page_5_layout.addSpacing(4)
+        general_page_5_layout.addLayout(quiet_row)
+        general_page_5_layout.addLayout(idle_row)
+        general_page_5_layout.addWidget(self.background_vision_idle_note)
+        general_page_5_layout.addWidget(self.background_vision_locked_checkbox)
+        general_page_5_layout.addWidget(self.background_vision_same_checkbox)
+        general_page_5_layout.addLayout(fresh_row)
         general_page_5_layout.addStretch(1)
 
         general_page_6 = QWidget()
@@ -183156,6 +187240,9 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         for page, title, hint in (
             (models_page_1, _tr('Model roles'),
              _tr('Which profile handles chat, planning, embeddings and each specialized step.')),
+            (self._build_side_job_models_page(), _tr('Side-job models'),
+             _tr('The models of what Broccoli does on the side. Nothing chosen = Default chat\'s model, the one that '
+                 'answers.')),
             (models_page_2, _tr('Model quality profile'),
              _tr('How well each model does on agent steps, used when choosing models.')),
             (models_page_3, _tr('Models by location'),
@@ -183591,6 +187678,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         # ranking_changed——两个都要接，否则改 Default chat 排位 Save 不变红。
         self.final_answer_profile_combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
         self.final_answer_profile_combo.ranking_changed.connect(self._mark_dirty_if_needed)
+        self.final_answer_profile_combo.ranking_changed.connect(lambda _names: self.refresh_side_job_selectors())
         for combo in self.specialized_profile_combos.values():
             combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
             combo.ranking_changed.connect(self._mark_dirty_if_needed)
@@ -183653,9 +187741,7 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
         self.background_vision_enabled_checkbox.toggled.connect(self._mark_dirty_if_needed)
         self.background_vision_enabled_checkbox.toggled.connect(self._update_background_vision_controls)
         self.background_vision_show_overlay_checkbox.toggled.connect(self._mark_dirty_if_needed)
-        self.background_vision_profile_list_widget.itemChanged.connect(self._mark_dirty_if_needed)
         self.background_vision_schedule_combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
-        self.background_vision_wait_mode_combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
         self.background_vision_image_format_combo.currentIndexChanged.connect(self._mark_dirty_if_needed)
         self.browser_use_enabled_checkbox.toggled.connect(self._mark_dirty_if_needed)
         self.browser_use_enabled_checkbox.toggled.connect(self._update_browser_use_controls)
@@ -183899,10 +187985,6 @@ class SettingsPanel(SmoothPanelWidget):  # Customization settings
                                          if hasattr(self, 'computer_use_profile_combo')
                                          and hasattr(self.computer_use_profile_combo, 'ranking')
                                          else []),
-                        APPROVAL_REVIEW_CANDIDATES_KEY: (self.approval_review_profile_combo.ranking()
-                                                         if hasattr(self, 'approval_review_profile_combo')
-                                                         and hasattr(self.approval_review_profile_combo, 'ranking')
-                                                         else []),
                         'final_answer': (self.final_answer_profile_combo.ranking()
                                          if hasattr(self, 'final_answer_profile_combo')
                                          and hasattr(self.final_answer_profile_combo, 'ranking')
@@ -184944,10 +189026,9 @@ class _EditorKindClassifierWorker(QThread):
     def run(self):
         kind = ''
         try:
-            api_key, endpoint = load_runtime_openai_client_config()
+            api_key, endpoint, model = side_job_connection(SIDE_JOB_EDITOR)
             if api_key:
                 client = create_openai_client(api_key, endpoint, min(20, int(load_saved_timeout() or 20)))
-                model = load_runtime_model_name()
                 messages = [
                     {'role': 'system', 'content': 'Classify a file. Return ONLY JSON {"kind":"code"} or {"kind":"text-article"}.'},
                     {'role': 'user', 'content': 'File: %s\n\nSample:\n```\n%s\n```' % (os.path.basename(self._path), self._text)},
@@ -184955,7 +189036,7 @@ class _EditorKindClassifierWorker(QThread):
                 # instructions ride in the user message — relay endpoints may
                 # silently drop system items (see _EditorLLMWorker.run)
                 messages = _merge_leading_system_messages_into_user(messages)
-                response = create_chat_completion_with_failover('final_answer', client, endpoint=endpoint, model=model, messages=messages, temperature=0)
+                response = create_chat_completion_with_failover(SIDE_JOB_EDITOR, client, endpoint=endpoint, model=model, messages=messages, temperature=0)
                 content = str(getattr(response.choices[0].message, 'content', '') or '')
                 raw = _editor_extract_json_object(content) if '_editor_extract_json_object' in globals() else content
                 data = json.loads(raw)
@@ -189706,10 +193787,11 @@ class _EditorLLMWorker(QThread):
     finished_text = pyqtSignal(str)
     failed = pyqtSignal(str)
 
-    def __init__(self, messages, parent=None):
+    def __init__(self, messages, parent=None, slot: str = SIDE_JOB_EDITOR):
         super().__init__(parent)
         self._messages = [dict(m) for m in (messages or []) if isinstance(m, dict)]
         self._stop_event = threading.Event()
+        self._slot = str(slot or SIDE_JOB_EDITOR)     # the row of Settings › Models it asks (2026-12-17)
 
     def stop(self):
         # cooperative cancel — after this no further signals are emitted
@@ -189721,10 +193803,9 @@ class _EditorLLMWorker(QThread):
 
     def run(self):
         try:
-            # config resolved exactly like the main chat send path:
-            # load_runtime_openai_client_config() + modelnow.txt + load_saved_timeout()
-            api_key, endpoint = load_runtime_openai_client_config()
-            model = load_runtime_model_name()
+            # its row of Settings › Models › Side-job models; none chosen = like the main chat send path
+            # (load_runtime_openai_client_config() + modelnow.txt); the timeout: load_saved_timeout()
+            api_key, endpoint, model = side_job_connection(self._slot)
             if not api_key:
                 self._emit_failed(_tr('No API account configured — set one in Settings.'))
                 return
@@ -189735,7 +193816,7 @@ class _EditorLLMWorker(QThread):
             # editor instructions ride inside the user message — same technique as
             # the main send path's OUTPUT_CAPTURE_INSTRUCTIONS.
             send_messages = _merge_leading_system_messages_into_user(self._messages)
-            stream = create_chat_completion_with_failover('final_answer', 
+            stream = create_chat_completion_with_failover(self._slot,
                 client,
                 endpoint=endpoint,
                 model=model,
@@ -189767,9 +193848,10 @@ class _EditorLLMWorker(QThread):
             self._emit_failed(_tr('Request failed: %s') % msg)
 
 
-def editor_llm_request(messages, on_delta, on_finished, on_failed, parent=None):
-    """Start a streaming editor LLM request; returns the started worker (caller keeps the ref)."""
-    worker = _EditorLLMWorker(messages, parent)
+def editor_llm_request(messages, on_delta, on_finished, on_failed, parent=None, slot: str = SIDE_JOB_EDITOR):
+    """Start a streaming editor LLM request; returns the started worker (caller keeps the ref). slot = the row of
+    Settings › Models › Side-job models it asks (the editor's own; a translation: the Translation row)."""
+    worker = _EditorLLMWorker(messages, parent, slot)
     # explicit QueuedConnection (house pattern): delivery lands on the GUI thread
     # even for plain callables/lambdas connected from it
     if callable(on_delta):
@@ -198082,7 +202164,7 @@ class ReaderTranslatePanel(QWidget):
             self._set_status(_tr('Translation failed: %s') % str(message or '')[:120])
             self._drain_pending()
 
-        worker = editor_llm_request(messages, on_delta, on_finished, on_failed)
+        worker = editor_llm_request(messages, on_delta, on_finished, on_failed, slot=SIDE_JOB_TRANSLATE)
         self._workers.append(worker)
 
     # ---- selection re-translate ----
@@ -198156,7 +202238,7 @@ class ReaderTranslatePanel(QWidget):
             self._drain_pending()
             self._set_status(_tr('Re-translate failed: %s') % str(message or '')[:120])
 
-        worker = editor_llm_request(messages, lambda _d: None, on_finished, on_failed)
+        worker = editor_llm_request(messages, lambda _d: None, on_finished, on_failed, slot=SIDE_JOB_TRANSLATE)
         self._workers.append(worker)
 
     # ---- theme ----
@@ -199018,6 +203100,8 @@ def _install_liquid_glass_surfaces():
     def opener_forces_dark(button):
         return bool(getattr(button, '_always_dark', False)) or bool(getattr(button, '_force_dark', False))
 
+    # the clock pop-up of a time box (style book 5.4.1): window glass, corner 9, the system window shadow
+    install_window_liquid_glass(ClockPickerPopup, 9, 0, keep_shadow=True, menu_look=True)
     for list_cls, opener_attr in ((DropdownPopup, 'parent_button'), (TargetSelectorPopup, 'parent_button'),
                                   (RankedSelectPopup, '_button')):
         # The system menu's own material: regular glass, untinted, system window shadow,
@@ -199138,6 +203222,11 @@ if __name__ == '__main__':
         migrate_conversation_flags_on_startup()
     except Exception:
         logging.exception('Moving the conversation settings off the profiles failed.')
+    # 2026-12-17: the profiles ticked for the background look become the Screen vision row (once)
+    try:
+        migrate_background_vision_profiles_on_startup()
+    except Exception:
+        logging.exception('Moving the background vision profiles to the Screen vision row failed.')
     _WINDOWS_BORN_FOR_ALL_SPACES = start_before_windows(action7.isChecked())
     w1 = window_about()  # about
     w2 = window_update()  # update

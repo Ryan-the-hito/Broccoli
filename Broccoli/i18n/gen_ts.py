@@ -969,7 +969,6 @@ TRANSLATIONS = {
     'New': ('新', '新'),
     'New API history': ('新建 API 历史', '新しい API 履歴'),
     'New Claude Code': ('新建 Claude Code', '新しい Claude Code'),
-    'New Claude TUI': ('新建 Claude TUI', '新しい Claude TUI'),
     'New Codex': ('新建 Codex', '新しい Codex'),
     'New MCP HTTP source': ('新建 MCP HTTP 来源', '新しい MCP HTTP ソース'),
     'New MCP stdio source': ('新建 MCP stdio 来源', '新しい MCP stdio ソース'),

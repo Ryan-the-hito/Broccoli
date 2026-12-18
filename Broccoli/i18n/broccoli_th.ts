@@ -572,6 +572,10 @@ It will not use the AI model open in this web page.</source>
         <translation>เพิ่มเว็บ</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>เพิ่ม​สิ่ง​ที่​อยู่​บน​หน้าจอ​ลง​ใน​คำถาม​เฉพาะ​เมื่อ​เห็น​ภายใน</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>เพิ่มจากบทสนทนา “{title}” (ตัวประสานงานของ Broccoli ส่งต่อมา): {note}</translation>
     </message>
@@ -722,10 +726,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>ฉบับเต็มทั้งหมด: {path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>เมื่อทุกโปรไฟล์เสร็จ</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>อนุญาตเครื่องมือ MCP ระหว่างแชต (ยืนยันการเรียกที่เขียน / ไม่ใช่อ่านอย่างเดียว)</translation>
     </message>
@@ -816,6 +816,14 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>กำลังตอบงานอื่นผ่านตัวประสานงาน</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>บทสนทนา Antigravity</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>Antigravity​ยัง​เก็บ​บทสนทนา​นี้​ไว้: บทสนทนา​นี้​เปิด​อยู่​ใน​หน้าต่าง​อื่น ปิด​ที่​นั่น​ก่อน​แล้ว​ลอง​อีก​ครั้ง</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>ถามคำถาม วางข้อความ หรือลากไฟล์มาวางเพื่อเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>เปลี่ยน​เป็น​ถาม​หลัง​คำตอบ​นี้</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Authorization and read-only headers are generated from the fields above.</source
         <translation>การมองเห็นเบื้องหลัง</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>โปรไฟล์การมองเห็นเบื้องหลัง</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>พรอมต์การมองเห็นเบื้องหลัง</translation>
     </message>
@@ -1288,6 +1296,10 @@ Authorization and read-only headers are generated from the fields above.</source
     <message>
         <source>Being changed by “{title}”</source>
         <translation>กำลังถูกแก้ไขโดย “{title}”</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>ใต้หน้าต่าง: โมเดล​ที่งาน​ที่กำลังทำ​ใช้ได้ ตามลำดับ (1, 2, 3 …) โมเดล​ที่กำลังใช้​อยู่ และ​ระดับการคิด​ที่ส่งไป เมื่อโมเดล​ใช้หมด​หรือ​ล้มเหลว​และ​โมเดลถัดไป​รับช่วงต่อ แถบ​จะแจ้ง คลิก​เพื่อเลือก​โมเดลของ​บทสนทนา ปิด: ปุ่ม 🧠 Models กลับไป​อยู่เหนือ ♻️ View</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ Broccoli จะเปิดหน้าต่าง Chrome แยกต่าง
         <translation>คลิกไมโครโฟนทางขวาของช่องป้อนข้อความแล้วพูด คลิกอีกครั้งเพื่อหยุด สิ่งที่คุณพูดจะถูกแปลงเป็นข้อความบน Mac เครื่องนี้ ครั้งละหนึ่งภาษา “อัตโนมัติ” จะฟังเป็นภาษาแรกในการตั้งค่า → ภาษา</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>คลิก​เพื่อเลือก​โมเดลของ​บทสนทนานี้</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>คลิก: เปิด / ปิด · คลิก​ขวา: ตั้งค่า</translation>
     </message>
@@ -2200,6 +2216,10 @@ Broccoli จะเปิดหน้าต่าง Chrome แยกต่าง
         <translation>กฎจากประสบการณ์ของ Computer Use</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>กฎ​ของ Computer Use</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>แนวคิด</translation>
     </message>
@@ -2274,6 +2294,10 @@ Broccoli จะเปิดหน้าต่าง Chrome แยกต่าง
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>ย้ายบทสนทนาไปยัง {device} แล้ว ตอนนี้บทสนทนาอยู่และทำงานที่นั่น</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>สรุป​บทสนทนา ย่อ​ข้อความ​ยาว​ก่อน​หน้า ความ​จำ​รายวัน Wiki การ​จัด​ระเบียบ​รายสัปดาห์ การ​เรียนรู้​จาก​การ​แก้ไข​ของ​คุณ ความ​จำ​ออนไลน์</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>อักขระสูงสุดของประวัติ</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>ไม่​ส่ง​ภาพ​ที่​เกือบ​เหมือน​ภาพ​ก่อน​หน้า</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>เอกสาร</translation>
     </message>
@@ -3096,6 +3124,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ตัวแก้ไข</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>ตัว​แก้ไข​และ​ภาพ​หน้าจอ</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>ไม่ได้ปรับใช้การแก้ไขในตัวแก้ไข</translation>
     </message>
@@ -3228,6 +3260,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ทุกการกระทำที่เปลี่ยนแปลงบางอย่างจะรอให้คุณคลิก</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>ทุก​วัน ไม่​ดู​ตั้งแต่</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>ทุกโมเดลจากบัญชีที่คุณลงชื่อเข้าเป็นโปรไฟล์อยู่แล้ว</translation>
     </message>
@@ -3304,6 +3340,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>จัดรูปแบบคำตอบภายนอกเสร็จแล้ว</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>คำตอบ​จาก​ภายนอก</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>บริบทภายนอกและ MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Extra headers</source>
         <translation>เฮดเดอร์เพิ่มเติม</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>สูงมาก</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>กำลังสรุปคำตอบจากผลลัพธ์ของเครื่องมือ MCP</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>เมื่อโปรไฟล์แรกเสร็จ</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>คำถามแรก: {text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>ใช้ขั้นตอนประจำของกลุ่ม “{name}” การแก้ไขที่นี่จะทำให้เป็นขั้นตอนของบทสนทนานี้เอง</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>ใช้กับช่องป้อนข้อความของ Broccoli เอง: การคลิก (หรือปุ่มลัด) ที่จบการฟังจะส่งข้อความด้วย จะไม่ส่งหากไม่ได้ยินอะไร เกิดข้อผิดพลาด คุณแก้ข้อความระหว่างพูด หรือย้ายไปบทสนทนาหรือหน้าอื่น เมื่อปิด: ข้อความจะรออยู่ในช่อง และหากกดส่งระหว่างพูด ระบบจะรอให้คำสุดท้ายครบก่อนแล้วจึงส่ง</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ให้ขั้นตอนเบราว์เซอร์แบบขนานแต่ละขั้นมี Chrome ของตัวเอง</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>เปลี่ยน​เป็น​ส่ง​ให้​งาน​ที่​กำลัง​ทำ​ตอนนี้</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>ตั้งชื่อสั้นให้บทสนทนาใหม่ (ใช้คำของคุณเองเท่านั้น)</translation>
     </message>
@@ -3976,6 +4024,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Horizontal Paging</source>
         <translation>พลิกหน้าแนวนอน</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>ชั่วโมง</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>สวิตช์หลัก: ลงทะเบียนอุปกรณ์นี้ในโฟลเดอร์ iCloud ที่แชร์ และแลกเปลี่ยนงาน เหตุการณ์ และไฟล์กับ Broccoli เครื่องอื่นของคุณ ทุกอย่างด้านล่างต้องใช้สวิตช์นี้ (M3 · BROCCOLI_M3_TRANSPORT)</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>สูงสุด</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>จำนวนรายการ JSON สูงสุด</translation>
     </message>
@@ -4776,6 +4832,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Memory</source>
         <translation>ความจำ</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>ความ​จำ​และ​สรุป</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>การย้ายถูกบล็อกโดย {blockers}</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>ต่ำสุด</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>ย่อการ์ด</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>ค่าความคล้ายโคไซน์ขั้นต่ำ (0–1) ที่รายการต้องถึงจึงจะถูกรวมเป็นบริบท 0 = ไม่มีเกณฑ์ (ใช้รายการที่ตรงที่สุดตามอันดับ) ค่ายิ่งสูงยิ่งเข้มงวด: รายการน้อยลงแต่เกี่ยวข้องมากขึ้น</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>นาที</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>จำนวนครั้งที่เรียกโมเดลต่อหนึ่งคำตอบ (หลังจากนั้นบทบาทจะดูอย่างเดียว)</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>ค่าเริ่มต้นของ​โมเดล</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
     <message>
         <source>Model: {model} (user override)</source>
         <translation>โมเดล: {model} (ผู้ใช้กำหนด)</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>โมเดล: {name} — เลือก​ได้​ที่ การตั้งค่า › โมเดล › โมเดล​สำหรับ​งาน​เสริม › การ​มอง​หน้าจอ</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ให้บทบาทเสนอชื่อ</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>ชื่อ​และ​คำถาม​ถัด​ไป</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>ชื่อ บุคคล และแนวคิดจากบทสนทนาของคุณ และที่ที่ถูกกล่าวถึง</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>ตั้ง​ชื่อ​บทสนทนา และ​คำถาม​ถัด​ไป​ที่​แนะนำ​หลัง​คำตอบ</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ไม่มีทั้งสองอย่าง? เลี้ยงกาแฟฉันสักแก้ว~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>ไม่​น้อย​กว่า​การ​ดู​สอง​ครั้ง หน้าจอ​ที่​ไม่​เปลี่ยน​นับ​ว่า​เห็น​อีก​ครั้ง</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>ใหม่</translation>
     </message>
@@ -5142,12 +5230,12 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ประวัติ API ใหม่</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>Claude Code ใหม่</translation>
+        <source>New Antigravity</source>
+        <translation>Antigravity ใหม่</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>Claude TUI ใหม่</translation>
+        <source>New Claude Code</source>
+        <translation>Claude Code ใหม่</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ URL ของเอนด์พอยต์ว่างเปล่า</translat
         <translation>ไม่มีโมเดลที่ทำงานที่นี่ได้ตรงกับคำค้น</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>ไม่มี​การ​ขยับ​เมาส์​และ​ไม่มี​การ​พิมพ์​นาน​เท่านี้ พอ​คุณ​กลับ​มา​ก็​จะ​ดู​อีก​ทันที</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>ไม่ได้เลือกแหล่งความจำออนไลน์</translation>
     </message>
@@ -5602,6 +5694,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Not available on this Mac</source>
         <translation>ใช้ไม่ได้บน Mac เครื่องนี้</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>ไม่ได้ลบ</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Goal: {goal}</source>
         <translation>แหล่งที่มาของโปรไฟล์: ไม่มี</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>โหมดการรอโปรไฟล์</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>โปรไฟล์: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Goal: {goal}</source>
     <message>
         <source>Queued</source>
         <translation>อยู่ในคิว</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>เพิ่มคำขอใหม่เข้าคิวแล้ว จะทำงานหลังคำตอบนี้เสร็จ</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Reason: {reason}</source>
         <translation>รายงาน</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>รายงาน​และ​รูปแบบ</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>รายงานเขียนด้วยโมเดลเริ่มต้น จากคำถามและคำตอบของวันนั้น และจะแสดงใต้ข้อความต้อนรับในหน้าเอเจนต์</translation>
     </message>
@@ -7720,6 +7812,10 @@ Query: {query}</source>
         <translation>ต้องการบันทึกทักษะ “{name}” ไว้ในการตั้งค่า › ทักษะหรือไม่</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>บันทึก​เป็นไฟล์…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>บันทึกลงความจำถาวร</translation>
     </message>
@@ -7810,6 +7906,10 @@ Query: {query}</source>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>งานตามกำหนดเวลา หลังรันแต่ละครั้ง</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>การ​มอง​หน้าจอ</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Query: {query}</source>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>ส่งตัวเลขเพื่อเลือก หรือพิมพ์คำตอบของคุณ</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>ส่งทันทีเมื่อพูดจบ</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Query: {query}</source>
         <translation>แสดงปุ่มที่ย่อไว้ขณะหน้าต่างหลักเปิดอยู่</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>แสดง​แถบโมเดล​ใต้หน้าต่าง</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>แสดงช่องป้อนข้อความของเว็บ</translation>
     </message>
@@ -8322,6 +8430,10 @@ Query: {query}</source>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>แสดงหรือซ่อนปุ่มกลมขณะหน้าต่างหลักเปิดอยู่</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>โมเดล​สำหรับ​งาน​เสริม</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Goal: {goal}</source>
         <translation>หยุด</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>หยุดแล้วส่ง</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>หยุดดาวน์โหลด</translation>
     </message>
@@ -8648,6 +8764,14 @@ Goal: {goal}</source>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>หยุดการบันทึกนี้ทันทีและทิ้งไป: จะไม่พิมพ์ คัดลอก หรือเก็บอะไรไว้</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>หยุด​เมื่อ​ไม่ได้​ใช้​นาน</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>หยุด​ขณะ​หน้าจอ​ล็อก​หรือ​พัก​เครื่อง</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Goal: {goal}</source>
         <translation>เมื่อปิด ผู้ส่งรายนั้นจะเห็น Mac เครื่องนี้เป็นออฟไลน์ และสิ่งที่ผู้ส่งส่งมาจะรออยู่ใน iCloud จนกว่าคุณจะเปิดอีกครั้ง</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>การสลับ​ในการทำงาน​ครั้งนี้:</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>ซิงค์บทสนทนาเว็บปัจจุบันไปยัง API</translation>
     </message>
@@ -8910,6 +9038,10 @@ Goal: {goal}</source>
     <message>
         <source>Task reasoning</source>
         <translation>การให้เหตุผลของงาน</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>รายงาน​งาน คำตอบ​ที่​เขียน​ใหม่​ตาม​รูปแบบ​ของ​งาน Task Capsules</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Goal: {goal}</source>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>ตอนนี้แท็บ @{alias} แสดง:</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>AI ใน​ตัว​แก้ไข (หา​บั๊ก แผนภาพ อธิบาย แก้ไข) การ​เจาะ​ลึก​ภาพ​หน้าจอ ส่ง​ออก​ไป​ยัง Apple Notes</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Goal: {goal}</source>
         <translation>หัวหน้าตัดสิน</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>การ​ดู​หน้าจอ​เบื้องหลัง (การตั้งค่า › ทั่วไป › การมองเห็นเบื้องหลัง)</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>หน้าต่างหลักเปิดประวัติ ลิงก์ การตั้งค่า และอื่นๆ จากแถบตามขอบหน้าต่าง เมื่อเปิดตัวเลือกนี้ การวางตัวชี้ค้างไว้บนแถบจะแสดงแถบเป็นกระจกพร้อมป้ายเล็กๆ ที่บอกว่าแถบนั้นเปิดอะไร</translation>
     </message>
@@ -9380,8 +9520,16 @@ Goal: {goal}</source>
         <translation>โมเดลส่งคำตอบว่างเปล่ากลับมา</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>โมเดล​ที่​ตรวจทาน​ทุก​คำสั่ง​เลือก​ได้​ที่ การตั้งค่า › โมเดล › โมเดล​สำหรับ​งาน​เสริม › โมเดลตรวจทาน</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>โมเดลที่บทบาทนี้ใช้ในทุกบทสนทนาที่ไม่ได้เลือกโมเดลให้</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>โมเดล​ของ​งาน​ที่ Broccoli ทำ​ควบคู่​ไป ไม่ได้​เลือก = โมเดล​ของ แชตเริ่มต้น ​ซึ่ง​เป็น​ตัว​ที่​ตอบ</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 ต้นฉบับจะถูกเก็บถาวร ไม่ได้ถูกลบ คุณกู้คืนได้ในการตั้งค่า › ทั่วไป › เก็บถาวรและลบประวัติ</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>การคิด: {level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ With headphones this does not happen.</source>
         <translation>ตอนจัดระเบียบ เก็บข้อความเดิมไว้</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>จัด​ระเบียบ​คำตอบ​ที่​นำ​มา​จาก​หน้า​เว็บ (@ ChatGPT, Gemini และ​อื่น ๆ): เอา​สิ่ง​รก​ของ​หน้า​ออก จัด​รูป​แบบ​ให้​ถูก​ต้อง เนื้อหา​ไม่​เปลี่ยน</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>จัด​ข้อความ​ที่​ได้​ยิน และ​แปล​ขณะ​คุณ​พูด</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>กำลังเรียบเรียงสิ่งที่คุณพูดแล้วจะส่ง… คลิกเพื่อส่งตามเดิม</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>กำลังเรียบเรียงสิ่งที่คุณพูด…</translation>
     </message>
@@ -10036,6 +10200,10 @@ With headphones this does not happen.</source>
         <translation>กำลังแปลหน้า %d…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>แปล​ข้อความ​ที่​เลือก ภาพ​หน้าจอ หรือ​หน้า PDF</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>กำลังแปล...</translation>
     </message>
@@ -10102,6 +10270,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>แปลงสิ่งที่พูดในไฟล์นี้เป็นข้อความ โดยแยกเป็นบทสนทนาของตัวเอง</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>แปลง​กฎ​จาก​ประสบการณ์​แต่ละ​ข้อ​ของ Computer Use (การตั้งค่า › ทั่วไป › กฎจากประสบการณ์ของ Computer Use) ให้​เป็น​ขั้น​ตอน​ที่​ทำ​ตาม</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ With headphones this does not happen.</source>
         <translation>การมองเห็น</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>เสียง</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>ป้อนด้วยเสียง</translation>
     </message>
@@ -10500,8 +10676,16 @@ With headphones this does not happen.</source>
         <translation>กำลังลงคะแนน</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>เวลารอบทสนทนาอื่น</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>เวลารอสรุป</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>กำลังรอผลของอีกบทสนทนา</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>กำลังรอผลลัพธ์จากเป้าหมายเทอร์มินัล...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>กำลังรอผลของ “{title}”: คำตอบนี้ต้องใช้</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ With headphones this does not happen.</source>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>เมื่อไฟล์ที่เฝ้าดูเปลี่ยนแปลง โมเดลจะอ่านการเปลี่ยนแปลง (พร้อมคำสั่ง หากคุณเขียนไว้) แล้วแบ่งเป็นงาน: แต่ละงานเป็นบทสนทนาของตัวเองในกลุ่มนี้ งานจะทำพร้อมกัน เว้นแต่จะเปลี่ยนไฟล์เดียวกันหรืองานหนึ่งต้องใช้ผลลัพธ์ของอีกงาน — กรณีนั้นงานจะรอกัน สิ่งที่งานเขียนจะไม่นับเป็นการเปลี่ยนแปลงใหม่ ส่วนการเปลี่ยนแปลงที่คุณทำระหว่างที่งานทำอยู่จะถูกรับไปเมื่องานเสร็จ งานจะหยุดรอการอนุมัติ เว้นแต่จะเปิด “การอนุมัติอัตโนมัติ” ไว้</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>เมื่อคำตอบต้องใช้สิ่งที่อีกบทสนทนากำลังบันทึกหรือแก้ไขอยู่ จะรอจนบทสนทนานั้นเสร็จแล้วนำผลมาใช้ หากเกินเวลานี้จะทำต่อด้วยข้อมูลที่มีอยู่ และแจ้งว่าส่วนที่เหลือยังบันทึกไม่เสร็จ</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ With headphones this does not happen.</source>
         <translation>อยู่ในคำตอบล่าสุด ยังไม่ได้เก็บ</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>กำลังใช้</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>ใน {folder}</translation>
     </message>
@@ -11486,6 +11682,10 @@ With headphones this does not happen.</source>
     <message>
         <source>its saved move state is damaged</source>
         <translation>สถานะการย้ายที่บันทึกไว้ของอุปกรณ์นั้นเสียหาย</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>เพิ่ง​ล้มเหลว: ลองเป็น​ลำดับสุดท้าย​หนึ่งนาที</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ With headphones this does not happen.</source>
     <message>
         <source>not applied</source>
         <translation>ยังไม่มีผล</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>ใช้​ไม่ได้</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ With headphones this does not happen.</source>
         <translation>ความคิดเห็นระบุเวลา</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>ถึง</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>ไม่มีข้อมูล</translation>
     </message>
@@ -11966,6 +12174,18 @@ With headphones this does not happen.</source>
     <message>
         <source>untitled</source>
         <translation>ไม่มีชื่อ</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>ใช้ก่อน</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>ใช้​หมดแล้ว</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>ใช้หมด​ในการทำงาน​ครั้งนี้</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ With headphones this does not happen.</source>
         <translation>{label} ({role}, {width}×{height} ที่ ({x}, {y}))</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label} — คำถาม​ถัดไป​ใช้โมเดล​เหล่านี้​ตามลำดับนี้</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height} ที่ ({x}, {y}) — {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} messages detected</source>
         <translation>ตรวจพบ {n} ข้อความ</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n} นาที</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ With headphones this does not happen.</source>
         <translation>“{a}” ปล่อย {files} แล้ว</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>“{a}” ได้ผลของ “{b}” แล้ว (รอ {s} วินาที)</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>“{a}” เป็นคิวถัดไปสำหรับ {file} ต่อจาก “{b}”</translation>
     </message>
@@ -12480,8 +12712,16 @@ With headphones this does not happen.</source>
         <translation>“{a}” เริ่มหลังรอ {s} วินาที</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>“{a}” กำลังรอผลของ “{b}”</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>“{a}” กำลังรอ “{b}” ({files})</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>“{a}” ทำต่อหลังรอ {s} วินาที: “{b}” ยังไม่เสร็จ</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ With headphones this does not happen.</source>
         <translation>↳ รายละเอียด</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · จะ​ถาม​หลัง​คำตอบ​นี้</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ กำลังตอบ “{question}” · {detail} · คลิกที่นี่เพื่อกลับไป</translation>
     </message>
@@ -12784,10 +13028,6 @@ With headphones this does not happen.</source>
         <translation>✗ {account}: {reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ เพิ่มหมายเหตุ</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 ตรวจหารายการอัปเดต</translation>
     </message>
@@ -12828,6 +13068,10 @@ With headphones this does not happen.</source>
         <translation>💬 ตอบกลับ</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · กำลังตัดสิน: สำหรับ​งาน​ที่​กำลัง​ทำ หรือ​คำถาม​สำหรับ​หลัง​จากนั้น…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 ตารางผลลัพธ์ที่ใช้ร่วมกัน · %d รายการที่พบ · %d ไม่ตรงกัน · %d ยังขาด</translation>
     </message>
@@ -12844,8 +13088,12 @@ With headphones this does not happen.</source>
         <translation>📝 หมายเหตุของคุณถึงขั้นตอนที่กำลังทำอยู่แล้ว: {notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 คิว</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · ส่ง​ให้​งาน​ที่​กำลัง​ทำ​แล้ว</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · งาน​ที่​กำลัง​ทำ​อ่าน​แล้ว</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ With headphones this does not happen.</source>
         <translation>🔺 แชร์</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 บันทึก</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ เปิดเมื่อเข้าสู่ระบบ</translation>
     </message>
@@ -12882,10 +13126,6 @@ With headphones this does not happen.</source>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 โมเดล</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 คิว</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

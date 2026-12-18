@@ -572,6 +572,10 @@ It will not use the AI model open in this web page.</source>
         <translation>웹 추가</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>이 시간 안에 본 화면 내용만 질문에 덧붙이기:</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>대화 “{title}”에서 추가됨(Broccoli의 코디네이터가 전달): {note}</translation>
     </message>
@@ -722,10 +726,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>전체 내용: {path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>모든 프로필 완료 후</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>대화 중 MCP 도구 허용(쓰기 / 읽기 전용이 아닌 호출은 확인)</translation>
     </message>
@@ -816,6 +816,14 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>코디네이터를 통해 다른 작업에 답하는 중</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>Antigravity 대화</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>Antigravity가 이 대화를 지우지 않았습니다. 다른 창에서 열려 있습니다. 그 창에서 닫은 뒤 다시 시도하세요.</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>질문하거나, 텍스트를 붙여넣거나, 파일을 끌어다 놓아 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>이 답변 뒤에 묻기로 바꾸기</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
         <translation>백그라운드 비전</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>백그라운드 비전 프로필</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>백그라운드 비전 프롬프트</translation>
     </message>
@@ -1288,6 +1296,10 @@ Authorization 및 읽기 전용 헤더는 위 필드에서 생성됩니다.</tra
     <message>
         <source>Being changed by “{title}”</source>
         <translation>“{title}”에서 변경 중</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>창 아래에 진행 중인 작업이 쓸 수 있는 모델을 순서대로(1, 2, 3 …), 지금 사용 중인 모델, 보내는 추론 강도를 표시합니다. 모델의 사용량이 소진되거나 실패해 다음 모델로 넘어가면 막대가 알려 줍니다. 클릭하면 대화의 모델을 선택할 수 있습니다. 끄면 🧠 Models 버튼이 다시 ♻️ View 위에 나타납니다.</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ Broccoli가 이 프로필로 별도의 Chrome 윈도우를 실행합니다. 그�
         <translation>입력 상자 오른쪽의 마이크를 클릭하고 말하세요. 다시 클릭하면 중지합니다. 말한 내용은 이 Mac에서 텍스트로 변환되며, 한 번에 한 가지 언어만 인식합니다. “자동”은 설정 → 언어의 첫 번째 언어로 듣습니다.</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>클릭해 이 대화의 모델을 선택합니다.</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>클릭: 켜기 / 끄기 · 오른쪽 클릭: 설정</translation>
     </message>
@@ -2200,6 +2216,10 @@ Broccoli가 이 프로필로 별도의 Chrome 윈도우를 실행합니다. 그�
         <translation>Computer Use 경험 규칙</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>Computer Use 규칙</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>개념</translation>
     </message>
@@ -2274,6 +2294,10 @@ Broccoli가 이 프로필로 별도의 Chrome 윈도우를 실행합니다. 그�
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>대화가 {device}(으)로 이동했습니다. 이제 그곳에 저장되고 실행됩니다.</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>대화 요약, 예전의 긴 메시지 줄이기, 매일의 기억, 위키, 매주 정리, 수정에서 배우기, 온라인 기억.</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ Endpoint URL is empty.</source>
         <translation>표시 기록 최대 글자 수</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>직전과 거의 같은 화면은 보내지 않기</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>문서</translation>
     </message>
@@ -3096,6 +3124,10 @@ Endpoint URL is empty.</source>
         <translation>편집기</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>편집기와 스크린샷</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>편집기 편집이 적용되지 않음</translation>
     </message>
@@ -3228,6 +3260,10 @@ Endpoint URL is empty.</source>
         <translation>무언가를 바꾸는 동작은 모두 클릭을 기다립니다.</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>매일 보지 않는 시간:</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>로그인한 구독의 모든 모델이 이미 프로필로 추가되어 있습니다.</translation>
     </message>
@@ -3304,6 +3340,10 @@ Endpoint URL is empty.</source>
         <translation>외부 답변 서식 정리 완료</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>외부 답변</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>외부 컨텍스트 및 MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Extra headers</source>
         <translation>추가 헤더</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>매우 높음</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ Endpoint URL is empty.</source>
         <translation>MCP 도구 결과로 답변 마무리 중</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>첫 번째 프로필 완료 후</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>첫 질문: {text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>그룹 “{name}”의 평소 단계를 따릅니다. 여기에서 변경하면 이 대화만의 단계가 됩니다.</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>Broccoli의 입력 상자에 적용됩니다. 클릭(또는 단축키)으로 듣기를 끝내면 바로 보냅니다. 아무것도 들리지 않았거나, 오류가 생겼거나, 말하는 동안 텍스트를 바꿨거나, 다른 대화나 페이지로 옮겼다면 보내지 않습니다. 끔: 말한 내용은 입력 상자에 남아 있습니다. 말하는 도중에 보내기를 눌러도 마지막 말까지 인식한 뒤 보냅니다.</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ Endpoint URL is empty.</source>
         <translation>병렬 브라우저 단계마다 별도의 Chrome 사용</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>지금 진행 중인 작업에 주기로 바꾸기</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>새 대화에 짧은 이름 붙이기(내가 쓴 말만 사용)</translation>
     </message>
@@ -3976,6 +4024,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Horizontal Paging</source>
         <translation>가로로 페이지 넘기기</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>시</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ Endpoint URL is empty.</source>
         <translation>마스터 스위치: 이 기기를 공유 iCloud 폴더에 등록하고 다른 Broccoli와 작업, 이벤트, 파일을 주고받습니다. 아래의 모든 항목에 이 설정이 필요합니다. (M3 · BROCCOLI_M3_TRANSPORT)</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>최대</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>최대 JSON 레코드 수</translation>
     </message>
@@ -4776,6 +4832,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Memory</source>
         <translation>메모리</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>기억과 요약</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ Endpoint URL is empty.</source>
         <translation>{blockers} 때문에 이전할 수 없습니다.</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>최소</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>카드 접기</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>레코드가 컨텍스트에 포함되기 위해 도달해야 하는 최소 코사인 유사도(0–1)입니다. 0 = 기준 없음(순위대로 상위 일치 항목 사용). 높을수록 엄격해져 레코드 수는 줄지만 관련성은 높아집니다.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>분</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>답변 하나당 모델 호출 수(이후 역할은 지켜보기만 함)</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>모델 기본값</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ Endpoint URL is empty.</source>
     <message>
         <source>Model: {model} (user override)</source>
         <translation>모델: {model}(사용자 지정)</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>모델: {name} — 설정 › 모델 › 부가 작업 모델 › 화면 인식에서 고릅니다.</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ Endpoint URL is empty.</source>
         <translation>역할들이 지명</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>이름과 다음 질문</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>대화에 나온 이름, 사람, 아이디어와 그것이 언급된 곳.</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>대화 이름 짓기, 답변 뒤에 제안하는 다음 질문.</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ Endpoint URL is empty.</source>
         <translation>위 둘 다 없나요? 커피 한 잔 사 주세요~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>최소 두 번 보는 간격입니다. 바뀌지 않은 화면도 다시 본 것으로 칩니다.</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>신규</translation>
     </message>
@@ -5142,12 +5230,12 @@ Endpoint URL is empty.</source>
         <translation>새 API 기록</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>새 Claude Code</translation>
+        <source>New Antigravity</source>
+        <translation>새 Antigravity</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>새 Claude TUI</translation>
+        <source>New Claude Code</source>
+        <translation>새 Claude Code</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ Endpoint URL is empty.</source>
         <translation>여기서 실행할 수 있는 모델 중 일치하는 것이 없습니다.</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>그 시간 동안 마우스 움직임도 입력도 없을 때. 돌아오면 바로 다시 봅니다.</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>선택된 온라인 메모리 소스가 없습니다.</translation>
     </message>
@@ -5602,6 +5694,10 @@ Web search shape: POST {endpoint}/api/web_search with Bearer key (e.g. endpoint 
     <message>
         <source>Not available on this Mac</source>
         <translation>이 Mac에서 사용할 수 없음</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>삭제되지 않음</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Goal: {goal}</source>
         <translation>프로필 소스: 없음</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>프로필 대기 모드</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>프로필: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Goal: {goal}</source>
     <message>
         <source>Queued</source>
         <translation>대기열에 있음</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>새 요청을 대기열에 추가했습니다. 이 답변이 끝나면 실행됩니다.</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Reason: {reason}</source>
         <translation>보고서</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>보고서와 형식</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>보고서는 그날의 질문과 답변을 바탕으로 기본 모델이 작성합니다. 에이전트 페이지의 환영 문구 아래에 표시됩니다.</translation>
     </message>
@@ -7720,6 +7812,10 @@ Query: {query}</source>
         <translation>"{name}" 스킬을 설정 › 스킬에 저장하시겠습니까?</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>파일로 저장…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>영구 메모리에 저장</translation>
     </message>
@@ -7810,6 +7906,10 @@ Query: {query}</source>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>예약 작업 실행 후</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>화면 인식</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Query: {query}</source>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>번호를 보내 선택하거나 답을 직접 입력하세요.</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>말을 마치면 바로 보내기</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Query: {query}</source>
         <translation>메인 윈도우가 열려 있을 때도 접힌 버튼 표시</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>창 아래에 모델 막대 표시</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>웹 입력 상자 보기</translation>
     </message>
@@ -8322,6 +8430,10 @@ Query: {query}</source>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>메인 윈도우가 열려 있는 동안 둥근 버튼을 보여 주거나 가립니다.</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>부가 작업 모델</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Goal: {goal}</source>
         <translation>중지</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>중지하고 보내기</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>다운로드 중지</translation>
     </message>
@@ -8648,6 +8764,14 @@ Goal: {goal}</source>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>지금 이 녹음을 중단하고 버리기: 아무것도 입력, 복사, 보관되지 않음</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>사용하지 않으면 중지:</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>화면이 잠기거나 잠자기 중이면 중지</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Goal: {goal}</source>
         <translation>끄면 해당 발신자에게 이 Mac이 오프라인으로 표시되고, 발신자가 보낸 내용은 다시 켤 때까지 iCloud에서 기다립니다.</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>이번 실행의 전환:</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>현재 웹 대화를 API로 동기화</translation>
     </message>
@@ -8910,6 +9038,10 @@ Goal: {goal}</source>
     <message>
         <source>Task reasoning</source>
         <translation>작업 추론</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>작업 보고서, 작업 형식으로 다시 쓴 답변, Task Capsule.</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Goal: {goal}</source>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>지금 @{alias} 탭에 열려 있는 대화:</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>편집기의 AI(버그 찾기, 다이어그램, 설명, 수정), 스크린샷 깊이 파기, Apple 메모로 내보내기.</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Goal: {goal}</source>
         <translation>리더가 결정함</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>백그라운드에서 화면 보기(설정 › 일반 › 백그라운드 비전).</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>메인 윈도우는 가장자리를 따라 있는 띠에서 기록, 링크, 설정 등을 엽니다. 이 옵션을 켜면 포인터를 띠 위에 올려 두었을 때 띠가 유리로 표시되고 무엇이 열리는지 알려 주는 작은 레이블이 나타납니다.</translation>
     </message>
@@ -9380,8 +9520,16 @@ Goal: {goal}</source>
         <translation>모델이 빈 답변을 반환했습니다.</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>모든 명령을 검토하는 모델은 설정 › 모델 › 부가 작업 모델 › 검토 모델에서 고릅니다.</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>이 역할에 모델을 따로 지정하지 않은 모든 대화에서 이 역할이 사용하는 모델입니다.</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>Broccoli가 곁들여 하는 일에 쓰는 모델입니다. 선택 안 함 = 기본 채팅의 모델(답변하는 모델).</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 원본은 삭제되지 않고 아카이브됩니다. 설정 › 일반 › 기록 아카이브 및 삭제에서 복원할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>추론: {level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ With headphones this does not happen.</source>
         <translation>정리할 때 원문 그대로 둘 기간</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>웹 페이지에서 가져온 답변 정리(@ ChatGPT, Gemini 등): 페이지 잡동사니 제거, 레이아웃 정돈, 내용은 그대로.</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>받아 적은 글 정리, 말하는 동안의 번역.</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>말한 내용을 정리한 뒤 보냅니다… 그대로 보내려면 클릭하세요.</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>말한 내용 정리 중…</translation>
     </message>
@@ -10036,6 +10200,10 @@ With headphones this does not happen.</source>
         <translation>%d페이지 번역 중…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>선택한 텍스트, 스크린샷, PDF 페이지 번역.</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>번역 중...</translation>
     </message>
@@ -10102,6 +10270,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>이 파일에서 말한 내용을 텍스트로 변환해 별도의 대화로 만듭니다.</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>Computer Use의 경험 규칙(설정 › 일반 › Computer Use 경험 규칙)을 하나씩 따라 할 단계로 바꾸기.</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ With headphones this does not happen.</source>
         <translation>비전</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>음성</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>음성 입력</translation>
     </message>
@@ -10500,8 +10676,16 @@ With headphones this does not happen.</source>
         <translation>투표 중</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>다른 대화 대기 시간</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>요약 대기 시간</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>다른 대화의 결과 대기 중</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ With headphones this does not happen.</source>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>터미널 대상 출력 기다리는 중...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>“{title}”의 결과 대기 중: 이 답변에 필요합니다</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ With headphones this does not happen.</source>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>감시 중인 파일이 변경되면 모델이 변경 내용을 읽고(지침을 작성했다면 함께) 작업으로 나눕니다. 각 작업은 이 그룹의 개별 대화입니다. 작업들은 동시에 실행되지만, 같은 파일을 변경하거나 한 작업이 다른 작업의 결과를 필요로 하면 서로를 기다립니다. 작업이 쓴 내용은 새 변경으로 취급하지 않으며, 작업 실행 중에 사용자가 변경한 내용은 작업이 끝난 후 처리합니다. 자동 승인이 켜져 있지 않으면 작업은 승인이 필요할 때 멈춥니다.</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>답변에 다른 대화가 지금 기록하거나 변경 중인 내용이 필요하면, 그 대화가 끝날 때까지 기다렸다가 결과를 반영합니다. 이 시간이 지나면 지금까지 알려진 내용으로 계속하고, 나머지는 아직 기록 중이라고 알려 줍니다.</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ With headphones this does not happen.</source>
         <translation>최신 답변에서 나옴, 아직 유지하지 않음</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>사용 중</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>{folder}에서</translation>
     </message>
@@ -11486,6 +11682,10 @@ With headphones this does not happen.</source>
     <message>
         <source>its saved move state is damaged</source>
         <translation>저장된 이동 상태가 손상됨</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>방금 실패: 1분 동안 마지막에 시도</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ With headphones this does not happen.</source>
     <message>
         <source>not applied</source>
         <translation>적용되지 않음</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>사용 불가</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ With headphones this does not happen.</source>
         <translation>시간 코멘트</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>~</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>확인할 수 없음</translation>
     </message>
@@ -11966,6 +12174,18 @@ With headphones this does not happen.</source>
     <message>
         <source>untitled</source>
         <translation>제목 없음</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>먼저 사용</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>사용량 소진</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>이번 실행에서 사용량 소진</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ With headphones this does not happen.</source>
         <translation>{label}({role}, {width}×{height}, 위치 ({x}, {y}))</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label} — 다음 질문은 이 순서로 모델을 사용합니다</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height}, 위치 ({x}, {y}) — {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ With headphones this does not happen.</source>
     <message>
         <source>{n} messages detected</source>
         <translation>메시지 {n}개 감지됨</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n}분</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ With headphones this does not happen.</source>
         <translation>“{a}”에서 {files} 반환함</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>“{a}”: “{b}”의 결과를 받았습니다({s}초 대기)</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>“{a}”: “{b}” 다음으로 {file} 대기 중</translation>
     </message>
@@ -12480,8 +12712,16 @@ With headphones this does not happen.</source>
         <translation>“{a}”: {s}초 대기 후 시작됨</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>“{a}”: “{b}”의 결과 대기 중</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>“{a}”: “{b}” 대기 중({files})</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>“{a}”: {s}초 기다린 뒤 계속했습니다. “{b}”은(는) 아직 끝나지 않았습니다</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ With headphones this does not happen.</source>
         <translation>↳ 세부사항</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · 이 답변 뒤에 묻습니다</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ “{question}”에 답하는 중 · {detail} · 여기를 클릭해 돌아가기</translation>
     </message>
@@ -12784,10 +13028,6 @@ With headphones this does not happen.</source>
         <translation>✗ {account}: {reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ 지시 추가</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 업데이트 확인</translation>
     </message>
@@ -12828,6 +13068,10 @@ With headphones this does not happen.</source>
         <translation>💬 답하기</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · 판단 중: 지금 진행 중인 작업에 줄 말인지, 끝난 뒤에 물을 질문인지…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 공유 결과 시트 · %d개 찾음 · %d개 불일치 · %d개 누락</translation>
     </message>
@@ -12844,8 +13088,12 @@ With headphones this does not happen.</source>
         <translation>📝 지시가 실행 중인 단계에 전달되었습니다: {notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 대기열</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · 진행 중인 작업에 전달함</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · 진행 중인 작업이 읽었습니다</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ With headphones this does not happen.</source>
         <translation>🔺 공유</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 저장</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ 로그인 시 실행</translation>
     </message>
@@ -12882,10 +13126,6 @@ With headphones this does not happen.</source>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 모델</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 대기열</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

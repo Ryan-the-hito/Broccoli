@@ -572,6 +572,10 @@ Não vai usar o modelo de IA aberto nesta página web.</translation>
         <translation>+ Web</translation>
     </message>
     <message>
+        <source>Add what is on the screen to a question only if seen within</source>
+        <translation>Adicionar o que está na tela a uma pergunta só se visto nos últimos</translation>
+    </message>
+    <message>
         <source>Added from the conversation “{title}” (Broccoli’s coordinator handed it over): {note}</source>
         <translation>Adicionado a partir da conversa “{title}” (repassado pelo coordenador do Broccoli): {note}</translation>
     </message>
@@ -722,10 +726,6 @@ Os cabeçalhos Authorization e os somente leitura são gerados a partir dos camp
         <translation>Todos completos: {path}</translation>
     </message>
     <message>
-        <source>All profiles finished</source>
-        <translation>Ao terminarem todos os perfis</translation>
-    </message>
-    <message>
         <source>Allow MCP tools during chat (confirm write / non-read-only calls)</source>
         <translation>Permitir ferramentas MCP no chat (confirmar se não for somente leitura)</translation>
     </message>
@@ -816,6 +816,14 @@ Os cabeçalhos Authorization e os somente leitura são gerados a partir dos camp
     <message>
         <source>Answering another task through the coordinator</source>
         <translation>Respondendo a outra tarefa pelo coordenador</translation>
+    </message>
+    <message>
+        <source>Antigravity conversation</source>
+        <translation>Conversa do Antigravity</translation>
+    </message>
+    <message>
+        <source>Antigravity kept this conversation: it is open in another window. Close it there and try again.</source>
+        <translation>O Antigravity manteve esta conversa: ela está aberta em outra janela. Feche-a lá e tente de novo.</translation>
     </message>
     <message>
         <source>App password</source>
@@ -972,6 +980,10 @@ Os cabeçalhos Authorization e os somente leitura são gerados a partir dos camp
     <message>
         <source>Ask a question, paste some text, or drop in a file to get started.</source>
         <translation>Para começar, faça uma pergunta, cole um texto ou solte um arquivo aqui.</translation>
+    </message>
+    <message>
+        <source>Ask it after this answer instead</source>
+        <translation>Perguntar depois desta resposta</translation>
     </message>
     <message>
         <source>Ask me</source>
@@ -1222,10 +1234,6 @@ Os cabeçalhos Authorization e os somente leitura são gerados a partir dos camp
         <translation>Visão em segundo plano</translation>
     </message>
     <message>
-        <source>Background vision profiles</source>
-        <translation>Perfis de visão em segundo plano</translation>
-    </message>
-    <message>
         <source>Background vision prompt</source>
         <translation>Prompt de visão em segundo plano</translation>
     </message>
@@ -1288,6 +1296,10 @@ Os cabeçalhos Authorization e os somente leitura são gerados a partir dos camp
     <message>
         <source>Being changed by “{title}”</source>
         <translation>Sendo alterado por “{title}”</translation>
+    </message>
+    <message>
+        <source>Below the window: the models the work going on may use, in their order (1, 2, 3 …), the one in use now, and the thinking strength it is sent with. When a model is used up or fails and the next one takes over, the bar says so. Click it to choose the models of the conversation. Off: the 🧠 Models button is back above ♻️ View.</source>
+        <translation>Abaixo da janela: os modelos que o trabalho em andamento pode usar, na ordem (1, 2, 3 …), o que está em uso agora e a intensidade de raciocínio pedida. Quando um modelo se esgota ou falha e o próximo assume, a barra avisa. Clique para escolher os modelos da conversa. Desligada: o botão 🧠 Models volta para cima de ♻️ View.</translation>
     </message>
     <message>
         <source>Bigger than this, nothing is copied: the command asks for your approval instead and says why. Read-only commands are never copied; a folder copied earlier in the same task and unchanged since is not copied again. Default 500 MB.</source>
@@ -2012,6 +2024,10 @@ O Broccoli vai abrir uma janela separada do Chrome com esse perfil. Inicie a ses
         <translation>Clique no microfone à direita de um campo de entrada e fale; clique de novo para parar. O que você diz é convertido em texto neste Mac, em um idioma por vez. “Automático” escuta no primeiro idioma de Ajustes → Idiomas.</translation>
     </message>
     <message>
+        <source>Click to choose the models of this conversation.</source>
+        <translation>Clique para escolher os modelos desta conversa.</translation>
+    </message>
+    <message>
         <source>Click: on / off · Right-click: settings</source>
         <translation>Clique: ligar / desligar · Clique direito: ajustes</translation>
     </message>
@@ -2200,6 +2216,10 @@ O Broccoli vai abrir uma janela separada do Chrome com esse perfil. Inicie a ses
         <translation>Regras de experiência do Computer Use</translation>
     </message>
     <message>
+        <source>Computer Use rules</source>
+        <translation>Regras do Computer Use</translation>
+    </message>
+    <message>
         <source>Concept</source>
         <translation>Conceito</translation>
     </message>
@@ -2274,6 +2294,10 @@ O Broccoli vai abrir uma janela separada do Chrome com esse perfil. Inicie a ses
     <message>
         <source>Conversation moved to {device}. It now lives and runs there.</source>
         <translation>Conversa movida para {device}. Agora ela fica e é executada lá.</translation>
+    </message>
+    <message>
+        <source>Conversation summaries, shortening long earlier messages, the daily memory, the Wiki, the weekly tidy, learning from your edits, online memory.</source>
+        <translation>Resumos de conversas, encurtar mensagens anteriores longas, a memória diária, a Wiki, a arrumação semanal, aprender com suas edições, memória online.</translation>
     </message>
     <message>
         <source>Conversations</source>
@@ -2892,6 +2916,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Histórico: máx. caracteres</translation>
     </message>
     <message>
+        <source>Do not send a picture that is almost the same as the last one</source>
+        <translation>Não enviar uma imagem quase igual à anterior</translation>
+    </message>
+    <message>
         <source>Document</source>
         <translation>Documento</translation>
     </message>
@@ -3096,6 +3124,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Editor</translation>
     </message>
     <message>
+        <source>Editor and screenshots</source>
+        <translation>Editor e capturas</translation>
+    </message>
+    <message>
         <source>Editor edit not applied</source>
         <translation>Edição do editor não aplicada</translation>
     </message>
@@ -3228,6 +3260,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Toda ação que muda algo espera o seu clique.</translation>
     </message>
     <message>
+        <source>Every day, do not look from</source>
+        <translation>Todo dia, não olhar das</translation>
+    </message>
+    <message>
         <source>Every model of your sign-ins is a profile already.</source>
         <translation>Todos os modelos das contas em que você iniciou sessão já são perfis.</translation>
     </message>
@@ -3304,6 +3340,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Formatação da resposta externa concluída</translation>
     </message>
     <message>
+        <source>External answers</source>
+        <translation>Respostas externas</translation>
+    </message>
+    <message>
         <source>External context &amp; MCP</source>
         <translation>Contexto externo e MCP</translation>
     </message>
@@ -3358,6 +3398,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Extra headers</source>
         <translation>Cabeçalhos extras</translation>
+    </message>
+    <message>
+        <source>Extra high</source>
+        <translation>Muito alto</translation>
     </message>
     <message>
         <source>Extracting read page text...</source>
@@ -3484,10 +3528,6 @@ O URL do endpoint está vazio.</translation>
         <translation>Concluindo a resposta com os resultados das ferramentas MCP</translation>
     </message>
     <message>
-        <source>First profile finished</source>
-        <translation>Ao terminar o primeiro perfil</translation>
-    </message>
-    <message>
         <source>First question: {text}</source>
         <translation>Primeira pergunta: {text}</translation>
     </message>
@@ -3610,6 +3650,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Follows the usual steps of group “{name}”. A change here makes them this conversation’s own.</source>
         <translation>Segue as etapas habituais do grupo “{name}”. Uma alteração aqui torna essas etapas próprias desta conversa.</translation>
+    </message>
+    <message>
+        <source>For Broccoli's own prompt boxes: the click (or shortcut) that ends the listening also sends. Nothing is sent when nothing was heard, when something went wrong, when you changed the text while speaking, or when you moved to another conversation or page. Off: the words wait in the box; pressing Send while you speak still finishes the last words first.</source>
+        <translation>Para os campos de entrada do Broccoli: o clique (ou atalho) que encerra a escuta também envia. Nada é enviado se nada foi ouvido, se houve um erro, se você mudou o texto enquanto falava ou se passou para outra conversa ou página. Desativado: o texto espera no campo; se você tocar em Enviar enquanto fala, as últimas palavras são concluídas primeiro.</translation>
     </message>
     <message>
         <source>For each question from the iPhone, a reminder in the Reminders list “Broccoli” goes off about a minute after its Note is written (✅ answered, ⚠️ not answered, ⏳ waiting for you), and is ticked off by itself a day later. (M6 · BROCCOLI_M6_PHONE_REMINDERS)</source>
@@ -3810,6 +3854,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Dar a cada etapa paralela de navegador um Chrome próprio</translation>
     </message>
     <message>
+        <source>Give it to the work now instead</source>
+        <translation>Entregar agora ao trabalho em andamento</translation>
+    </message>
+    <message>
         <source>Give new conversations short names (only your own words)</source>
         <translation>Dar nomes curtos às novas conversas (só com suas próprias palavras)</translation>
     </message>
@@ -3976,6 +4024,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Horizontal Paging</source>
         <translation>Paginação horizontal</translation>
+    </message>
+    <message>
+        <source>Hour</source>
+        <translation>Hora</translation>
     </message>
     <message>
         <source>Hover Compare or Verify to add model branches.</source>
@@ -4742,6 +4794,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Interruptor geral: registra este dispositivo na pasta compartilhada do iCloud e troca tarefas, eventos e arquivos com seus outros Broccolis. Tudo abaixo depende disso. (M3 · BROCCOLI_M3_TRANSPORT)</translation>
     </message>
     <message>
+        <source>Max</source>
+        <translation>Máx.</translation>
+    </message>
+    <message>
         <source>Max JSON records</source>
         <translation>Máx. de registros JSON</translation>
     </message>
@@ -4776,6 +4832,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Memory</source>
         <translation>Memória</translation>
+    </message>
+    <message>
+        <source>Memory and summaries</source>
+        <translation>Memória e resumos</translation>
     </message>
     <message>
         <source>Memory endpoint</source>
@@ -4886,12 +4946,20 @@ O URL do endpoint está vazio.</translation>
         <translation>Migração bloqueada por {blockers}.</translation>
     </message>
     <message>
+        <source>Minimal</source>
+        <translation>Mínimo</translation>
+    </message>
+    <message>
         <source>Minimize cards</source>
         <translation>Minimizar cartões</translation>
     </message>
     <message>
         <source>Minimum cosine similarity (0–1) a record must reach to be included as context. 0 = no threshold (top matches are used as ranked). Higher = stricter: fewer but more relevant records.</source>
         <translation>Similaridade de cosseno mínima (0–1) que um registro precisa atingir para ser incluído como contexto. 0 = sem limite (as melhores correspondências são usadas conforme a classificação). Maior = mais rigoroso: menos registros, porém mais relevantes.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minuto</translation>
     </message>
     <message>
         <source>Minutes of talk for one answer (then the roles only watch)</source>
@@ -4920,6 +4988,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Model calls for one answer (then the roles only watch)</source>
         <translation>Chamadas ao modelo por resposta (depois os papéis só observam)</translation>
+    </message>
+    <message>
+        <source>Model default</source>
+        <translation>Padrão do modelo</translation>
     </message>
     <message>
         <source>Model did not return a valid flow.</source>
@@ -4968,6 +5040,10 @@ O URL do endpoint está vazio.</translation>
     <message>
         <source>Model: {model} (user override)</source>
         <translation>Modelo: {model} (definido pelo usuário)</translation>
+    </message>
+    <message>
+        <source>Model: {name} — chosen in Settings › Models › Side-job models › Screen vision.</source>
+        <translation>Modelo: {name} — escolhido em Ajustes › Modelos › Modelos de tarefas secundárias › Visão da tela.</translation>
     </message>
     <message>
         <source>Models</source>
@@ -5110,8 +5186,16 @@ O URL do endpoint está vazio.</translation>
         <translation>Indicado pelos papéis</translation>
     </message>
     <message>
+        <source>Names and next question</source>
+        <translation>Nomes e próxima pergunta</translation>
+    </message>
+    <message>
         <source>Names, people and ideas from your conversations, and where they came up.</source>
         <translation>Nomes, pessoas e ideias das suas conversas, e onde apareceram.</translation>
+    </message>
+    <message>
+        <source>Naming conversations, and the next question suggested after an answer.</source>
+        <translation>Dar nome às conversas e a próxima pergunta sugerida após uma resposta.</translation>
     </message>
     <message>
         <source>Native shortcut listener is not ready. Check Accessibility/Input Monitoring permissions for Broccoli.</source>
@@ -5134,6 +5218,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Nenhum dos dois? Me pague um café~</translation>
     </message>
     <message>
+        <source>Never less than two looks. A screen that did not change counts as seen again.</source>
+        <translation>Nunca menos que duas olhadas. Uma tela que não mudou conta como vista de novo.</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>Novo</translation>
     </message>
@@ -5142,12 +5230,12 @@ O URL do endpoint está vazio.</translation>
         <translation>Novo histórico da API</translation>
     </message>
     <message>
-        <source>New Claude Code</source>
-        <translation>Novo Claude Code</translation>
+        <source>New Antigravity</source>
+        <translation>Novo Antigravity</translation>
     </message>
     <message>
-        <source>New Claude TUI</source>
-        <translation>Novo Claude TUI</translation>
+        <source>New Claude Code</source>
+        <translation>Novo Claude Code</translation>
     </message>
     <message>
         <source>New Codex</source>
@@ -5434,6 +5522,10 @@ O URL do endpoint está vazio.</translation>
         <translation>Nenhum modelo que rode aqui corresponde.</translation>
     </message>
     <message>
+        <source>No mouse movement and no typing for that long. It looks again as soon as you are back.</source>
+        <translation>Sem mover o mouse e sem digitar por esse tempo. Volta a olhar assim que você voltar.</translation>
+    </message>
+    <message>
         <source>No online memory source selected.</source>
         <translation>Nenhuma origem de memória online selecionada.</translation>
     </message>
@@ -5602,6 +5694,10 @@ Formato da busca na web: POST {endpoint}/api/web_search com chave Bearer (ex.: e
     <message>
         <source>Not available on this Mac</source>
         <translation>Não disponível neste Mac</translation>
+    </message>
+    <message>
+        <source>Not deleted</source>
+        <translation>Não excluída</translation>
     </message>
     <message>
         <source>Not done yet — keeps going: {missing}</source>
@@ -6592,10 +6688,6 @@ Objetivo: {goal}</translation>
         <translation>Fontes do perfil: nenhuma</translation>
     </message>
     <message>
-        <source>Profile wait mode</source>
-        <translation>Modo de espera dos perfis</translation>
-    </message>
-    <message>
         <source>Profile: {name}</source>
         <translation>Perfil: {name}</translation>
     </message>
@@ -6718,10 +6810,6 @@ Objetivo: {goal}</translation>
     <message>
         <source>Queued</source>
         <translation>Na fila</translation>
-    </message>
-    <message>
-        <source>Queued a new request; it runs after this answer finishes.</source>
-        <translation>Novo pedido na fila; ele será executado quando esta resposta terminar.</translation>
     </message>
     <message>
         <source>Queued on the target device; it runs after the current task there…</source>
@@ -7246,6 +7334,10 @@ Motivo: {reason}</translation>
         <translation>Relatórios</translation>
     </message>
     <message>
+        <source>Reports and formats</source>
+        <translation>Relatórios e formatos</translation>
+    </message>
+    <message>
         <source>Reports are written with the default model, from the questions and answers of that day. They show under the welcome text on the Agent page.</source>
         <translation>Os relatórios são escritos com o modelo padrão, a partir das perguntas e respostas daquele dia. Eles aparecem abaixo do texto de boas-vindas na página Agente.</translation>
     </message>
@@ -7720,6 +7812,10 @@ Consulta: {query}</translation>
         <translation>Salvar a habilidade "{name}" em Ajustes › Habilidades?</translation>
     </message>
     <message>
+        <source>Save to file…</source>
+        <translation>Salvar em arquivo…</translation>
+    </message>
+    <message>
         <source>Save to permanent memory</source>
         <translation>Salvar na memória permanente</translation>
     </message>
@@ -7810,6 +7906,10 @@ Consulta: {query}</translation>
     <message>
         <source>Scheduled tasks, after each run</source>
         <translation>Tarefas agendadas, após cada execução</translation>
+    </message>
+    <message>
+        <source>Screen vision</source>
+        <translation>Visão da tela</translation>
     </message>
     <message>
         <source>Screenshot</source>
@@ -8026,6 +8126,10 @@ Consulta: {query}</translation>
     <message>
         <source>Send a number to choose, or type your answer.</source>
         <translation>Envie um número para escolher ou digite sua resposta.</translation>
+    </message>
+    <message>
+        <source>Send as soon as I finish speaking</source>
+        <translation>Enviar assim que eu terminar de falar</translation>
     </message>
     <message>
         <source>Send from</source>
@@ -8292,6 +8396,10 @@ Consulta: {query}</translation>
         <translation>Mostrar o botão recolhido enquanto a janela principal está aberta</translation>
     </message>
     <message>
+        <source>Show the model bar below the window</source>
+        <translation>Mostrar a barra de modelos abaixo da janela</translation>
+    </message>
+    <message>
         <source>Show the web prompt box</source>
         <translation>Mostrar o campo de entrada da web</translation>
     </message>
@@ -8322,6 +8430,10 @@ Consulta: {query}</translation>
     <message>
         <source>Shows or hides the round button while the main window is open.</source>
         <translation>Mostra ou oculta o botão redondo enquanto a janela principal está aberta.</translation>
+    </message>
+    <message>
+        <source>Side-job models</source>
+        <translation>Modelos de tarefas secundárias</translation>
     </message>
     <message>
         <source>Sign in</source>
@@ -8630,6 +8742,10 @@ Objetivo: {goal}</translation>
         <translation>Parar</translation>
     </message>
     <message>
+        <source>Stop and send</source>
+        <translation>Parar e enviar</translation>
+    </message>
+    <message>
         <source>Stop download</source>
         <translation>Parar download</translation>
     </message>
@@ -8648,6 +8764,14 @@ Objetivo: {goal}</translation>
     <message>
         <source>Stop this recording now and throw it away: nothing is typed, copied or kept</source>
         <translation>Parar esta gravação agora e descartá-la: nada é digitado, copiado nem guardado</translation>
+    </message>
+    <message>
+        <source>Stop when not in use for</source>
+        <translation>Parar quando sem uso por</translation>
+    </message>
+    <message>
+        <source>Stop while the screen is locked or asleep</source>
+        <translation>Parar enquanto a tela estiver bloqueada ou em repouso</translation>
     </message>
     <message>
         <source>Stop, queue, follow-ups and comments reach the executing device as events; it confirms before anything is shown as done. (M5 · BROCCOLI_M5_REMOTE_LIFECYCLE)</source>
@@ -8782,6 +8906,10 @@ Objetivo: {goal}</translation>
         <translation>Desativado, este Mac aparece como offline para esse remetente, e o que ele envia aguarda no iCloud até você ativar de novo.</translation>
     </message>
     <message>
+        <source>Switches in this run:</source>
+        <translation>Trocas nesta execução:</translation>
+    </message>
+    <message>
         <source>Sync current web conversation to API</source>
         <translation>Sincronizar a conversa web atual com a API</translation>
     </message>
@@ -8910,6 +9038,10 @@ Objetivo: {goal}</translation>
     <message>
         <source>Task reasoning</source>
         <translation>Raciocínio da tarefa</translation>
+    </message>
+    <message>
+        <source>Task reports, an answer written again in its task's format, Task Capsules.</source>
+        <translation>Relatórios de tarefas, uma resposta reescrita no formato da tarefa, Task Capsules.</translation>
     </message>
     <message>
         <source>Task running</source>
@@ -9098,6 +9230,10 @@ Objetivo: {goal}</translation>
     <message>
         <source>The @{alias} tab now shows:</source>
         <translation>A aba @{alias} agora mostra:</translation>
+    </message>
+    <message>
+        <source>The AI in the editor (finding bugs, diagrams, explaining, revising), the screenshot deep dig, Apple Notes export.</source>
+        <translation>A IA do editor (achar bugs, diagramas, explicar, revisar), a análise profunda de capturas, exportar para o Notas da Apple.</translation>
     </message>
     <message>
         <source>The AI wants to change this document with a script. It was tried on the open document — the file itself is not changed yet. The editor shows the result now.</source>
@@ -9356,6 +9492,10 @@ Objetivo: {goal}</translation>
         <translation>O líder decidiu</translation>
     </message>
     <message>
+        <source>The look at the screen in the background (Settings › General › Background vision).</source>
+        <translation>O olhar na tela em segundo plano (Ajustes › Geral › Visão em segundo plano).</translation>
+    </message>
+    <message>
         <source>The main window opens History, Links, Settings and more from strips along its edges. With this on, resting the pointer on one shows the strip in glass and a small label with what it opens.</source>
         <translation>A janela principal abre Histórico, Links, Ajustes e mais a partir de faixas ao longo das bordas. Com isto ativado, parar o cursor sobre uma delas mostra a faixa em vidro e uma pequena etiqueta com o que ela abre.</translation>
     </message>
@@ -9380,8 +9520,16 @@ Objetivo: {goal}</translation>
         <translation>O modelo retornou uma resposta vazia.</translation>
     </message>
     <message>
+        <source>The model that reviews every command is chosen in Settings › Models › Side-job models › Review model.</source>
+        <translation>O modelo que revisa cada comando é escolhido em Ajustes › Modelos › Modelos de tarefas secundárias › Modelo de revisão.</translation>
+    </message>
+    <message>
         <source>The model this role uses in every conversation that does not choose one for it.</source>
         <translation>O modelo que este papel usa em toda conversa que não escolher um para ele.</translation>
+    </message>
+    <message>
+        <source>The models of what Broccoli does on the side. Nothing chosen = Default chat's model, the one that answers.</source>
+        <translation>Os modelos do que o Broccoli faz de lado. Nada escolhido = o modelo de Chat padrão, o que responde.</translation>
     </message>
     <message>
         <source>The models on this Mac could not be started.</source>
@@ -9634,6 +9782,10 @@ The originals are archived, not deleted. You can restore them in Settings › Ge
 {titles}
 
 As originais são arquivadas, não apagadas. Você pode restaurá-las em Ajustes › Geral › Arquivar e apagar histórico.</translation>
+    </message>
+    <message>
+        <source>Thinking: {level}</source>
+        <translation>Raciocínio: {level}</translation>
     </message>
     <message>
         <source>Thinking…</source>
@@ -9898,6 +10050,18 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>Ao organizar, manter sem alterar</translation>
     </message>
     <message>
+        <source>Tidying up an answer taken from a web page (@ ChatGPT, Gemini and the like): page clutter out, the layout put right, the content unchanged.</source>
+        <translation>Arrumar uma resposta tirada de uma página web (@ ChatGPT, Gemini e afins): sem os restos da página, layout corrigido, conteúdo inalterado.</translation>
+    </message>
+    <message>
+        <source>Tidying up what was heard, and translating it while you speak.</source>
+        <translation>Organizar o que foi ouvido e traduzir enquanto você fala.</translation>
+    </message>
+    <message>
+        <source>Tidying what you said, then sending… Click to send it as it is.</source>
+        <translation>Arrumando o que você disse para enviar… Clique para enviar como está.</translation>
+    </message>
+    <message>
         <source>Tidying what you said…</source>
         <translation>Arrumando o que você disse…</translation>
     </message>
@@ -10036,6 +10200,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>Traduzindo a página %d…%s</translation>
     </message>
     <message>
+        <source>Translating selected text, a screenshot or a PDF page.</source>
+        <translation>Traduzir texto selecionado, uma captura ou uma página PDF.</translation>
+    </message>
+    <message>
         <source>Translating...</source>
         <translation>Traduzindo...</translation>
     </message>
@@ -10102,6 +10270,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>Turn what is said in this file into text, as a conversation of its own.</source>
         <translation>Converter em texto o que é dito neste arquivo, como uma conversa própria.</translation>
+    </message>
+    <message>
+        <source>Turning each experience rule of Computer Use (Settings › General › Computer Use experience rules) into the steps it follows.</source>
+        <translation>Transformar cada regra de experiência do Computer Use (Ajustes › Geral › Regras de experiência do Computer Use) nos passos que ele segue.</translation>
     </message>
     <message>
         <source>Two shortcuts use the same keys: one for either side and one for one side only. Give them different keys, or different sides.</source>
@@ -10468,6 +10640,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>Visão</translation>
     </message>
     <message>
+        <source>Voice</source>
+        <translation>Voz</translation>
+    </message>
+    <message>
         <source>Voice input</source>
         <translation>Entrada de voz</translation>
     </message>
@@ -10500,8 +10676,16 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>Em votação</translation>
     </message>
     <message>
+        <source>Wait for another conversation</source>
+        <translation>Espera por outra conversa</translation>
+    </message>
+    <message>
         <source>Wait for the summary</source>
         <translation>Espera pelo resumo</translation>
+    </message>
+    <message>
+        <source>Waiting for another conversation's result</source>
+        <translation>Aguardando o resultado de outra conversa</translation>
     </message>
     <message>
         <source>Waiting for chat response...</source>
@@ -10518,6 +10702,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>Waiting for terminal target output...</source>
         <translation>Aguardando a saída do destino de terminal...</translation>
+    </message>
+    <message>
+        <source>Waiting for the result of “{title}”: this answer needs it</source>
+        <translation>Aguardando o resultado de “{title}”: esta resposta precisa dele</translation>
     </message>
     <message>
         <source>Waiting for the sign-in to {name} in your browser…</source>
@@ -10726,6 +10914,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>When a watched file changes, the model reads the change (with the instruction, if you wrote one) and splits it into tasks: each task is its own conversation in this group. They run at the same time unless they change the same files or one needs another's result — then they wait for each other. What the tasks write is not taken as a new change; a change you make while they run is picked up when they are done. Tasks stop at approvals unless Automatic approval is on.</source>
         <translation>Quando um arquivo monitorado muda, o modelo lê a mudança (com a instrução, se você escreveu uma) e a divide em tarefas: cada tarefa é uma conversa própria neste grupo. Elas são executadas ao mesmo tempo, a menos que alterem os mesmos arquivos ou uma precise do resultado de outra — nesse caso, uma espera pela outra. O que as tarefas escrevem não é tratado como uma nova mudança; uma mudança que você fizer enquanto elas estão em execução é captada quando terminarem. As tarefas param nas aprovações, a menos que a Aprovação automática esteja ativada.</translation>
+    </message>
+    <message>
+        <source>When an answer needs what another conversation is recording or changing right now, it waits until that one is done and takes in its result. After this time it goes on with what is known so far, and says that the rest is still being recorded.</source>
+        <translation>Quando uma resposta precisa do que outra conversa está registrando ou alterando naquele momento, ela espera essa conversa terminar e usa o resultado. Depois desse tempo, continua com o que já se sabe e avisa que o restante ainda está sendo registrado.</translation>
     </message>
     <message>
         <source>When needed</source>
@@ -11440,6 +11632,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>na última resposta, ainda não mantida</translation>
     </message>
     <message>
+        <source>in use now</source>
+        <translation>em uso</translation>
+    </message>
+    <message>
         <source>in {folder}</source>
         <translation>em {folder}</translation>
     </message>
@@ -11486,6 +11682,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>its saved move state is damaged</source>
         <translation>o estado salvo da movimentação está danificado</translation>
+    </message>
+    <message>
+        <source>just failed: tried last for a minute</source>
+        <translation>acabou de falhar: tentado por último por um minuto</translation>
     </message>
     <message>
         <source>just now</source>
@@ -11610,6 +11810,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>not applied</source>
         <translation>não aplicado</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>indisponível</translation>
     </message>
     <message>
         <source>not found</source>
@@ -11940,6 +12144,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>comentário de tempo</translation>
     </message>
     <message>
+        <source>to</source>
+        <translation>às</translation>
+    </message>
+    <message>
         <source>unavailable</source>
         <translation>indisponível</translation>
     </message>
@@ -11966,6 +12174,18 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>untitled</source>
         <translation>sem título</translation>
+    </message>
+    <message>
+        <source>used first</source>
+        <translation>usado primeiro</translation>
+    </message>
+    <message>
+        <source>used up</source>
+        <translation>esgotado</translation>
+    </message>
+    <message>
+        <source>used up in this run</source>
+        <translation>esgotado nesta execução</translation>
     </message>
     <message>
         <source>values differ, all kept:</source>
@@ -12184,6 +12404,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>{label} ({role}, {width}×{height} em ({x}, {y}))</translation>
     </message>
     <message>
+        <source>{label} — the next question uses these models in this order</source>
+        <translation>{label}: a próxima pergunta usa estes modelos nesta ordem</translation>
+    </message>
+    <message>
         <source>{label}{main} — {width}×{height} at ({x}, {y}) — {scope}</source>
         <translation>{label}{main} — {width}×{height} em ({x}, {y}) — {scope}</translation>
     </message>
@@ -12306,6 +12530,10 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>{n} messages detected</source>
         <translation>{n} mensagens detectadas</translation>
+    </message>
+    <message>
+        <source>{n} min</source>
+        <translation>{n} min</translation>
     </message>
     <message>
         <source>{n} min ago</source>
@@ -12468,6 +12696,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>“{a}” devolveu {files}</translation>
     </message>
     <message>
+        <source>“{a}” has the result of “{b}” (waited {s} s)</source>
+        <translation>“{a}” tem o resultado de “{b}” (esperou {s} s)</translation>
+    </message>
+    <message>
         <source>“{a}” is next in line for {file} after “{b}”</source>
         <translation>“{a}” é a próxima na fila de {file}, depois de “{b}”</translation>
     </message>
@@ -12480,8 +12712,16 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>“{a}” começou após esperar {s} s</translation>
     </message>
     <message>
+        <source>“{a}” waits for the result of “{b}”</source>
+        <translation>“{a}” aguarda o resultado de “{b}”</translation>
+    </message>
+    <message>
         <source>“{a}” waits for “{b}” ({files})</source>
         <translation>“{a}” aguarda “{b}” ({files})</translation>
+    </message>
+    <message>
+        <source>“{a}” went on after waiting {s} s: “{b}” is not done yet</source>
+        <translation>“{a}” continuou após esperar {s} s: “{b}” ainda não terminou</translation>
     </message>
     <message>
         <source>“{model}” is blocked at this location ({place}). Allow it in Settings → Models → Models by location, or choose another model.</source>
@@ -12648,6 +12888,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>↳ detalhe</translation>
     </message>
     <message>
+        <source>⏭ {text} · asked after this answer</source>
+        <translation>⏭ {text} · Será perguntado depois desta resposta</translation>
+    </message>
+    <message>
         <source>⏳ Answering “{question}” · {detail} · click here to go back</source>
         <translation>⏳ Respondendo “{question}” · {detail} · clique aqui para voltar</translation>
     </message>
@@ -12784,10 +13028,6 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>✗ {account}: {reason}</translation>
     </message>
     <message>
-        <source>➕ Add note</source>
-        <translation>➕ Nota</translation>
-    </message>
-    <message>
         <source>🆕 Check for Updates</source>
         <translation>🆕 Buscar atualizações</translation>
     </message>
@@ -12828,6 +13068,10 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>💬 Responder</translation>
     </message>
     <message>
+        <source>💬 {text} · deciding: for the work going on now, or a question for after it…</source>
+        <translation>💬 {text} · Decidindo: para o trabalho em andamento ou uma pergunta para depois…</translation>
+    </message>
+    <message>
         <source>📌 Shared result sheets · %d found · %d differing · %d missing</source>
         <translation>📌 Folhas de resultados compartilhadas · %d encontrados · %d divergentes · %d faltando</translation>
     </message>
@@ -12844,8 +13088,12 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>📝 Sua nota chegou à etapa em execução: {notes}</translation>
     </message>
     <message>
-        <source>📥 Queue</source>
-        <translation>📥 Fila</translation>
+        <source>📝 {text} · given to the work going on now</source>
+        <translation>📝 {text} · Entregue ao trabalho em andamento</translation>
+    </message>
+    <message>
+        <source>📝 {text} · the work going on has read it</source>
+        <translation>📝 {text} · O trabalho em andamento já leu</translation>
     </message>
     <message>
         <source>📸 Shot</source>
@@ -12868,10 +13116,6 @@ Com fones de ouvido isso não acontece.</translation>
         <translation>🔺 Compartilhar</translation>
     </message>
     <message>
-        <source>🔻 Save</source>
-        <translation>🔻 Salvar</translation>
-    </message>
-    <message>
         <source>🛠️ Start on login</source>
         <translation>🛠️ Abrir ao iniciar sessão</translation>
     </message>
@@ -12882,10 +13126,6 @@ Com fones de ouvido isso não acontece.</translation>
     <message>
         <source>🧠 Models</source>
         <translation>🧠 Modelos</translation>
-    </message>
-    <message>
-        <source>🧾 Queue</source>
-        <translation>🧾 Fila</translation>
     </message>
     <message>
         <source>🪟 Show on all Spaces</source>

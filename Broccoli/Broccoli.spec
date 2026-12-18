@@ -26,8 +26,24 @@
 #   BroccoliLocalModels.spec + mlx_runtime/ (2026-12-06: the process those models run in, built as
 #   Contents/Helpers/BroccoliLocalModels.app — see "Local models (MLX)" below).
 # A missing one stops the build (REQUIRED below) instead of shipping an app without it.
-# (Last synced from the source folder 2026-12-14, Broccoli_26new-677 = 2.0.25, unreleased (releases/latest =
-#  v2.0.24, built from 650). 677: a question a task asks a model is answered inside the task (no new conversation);
+# (Last synced from the source folder 2026-12-18, Broccoli_26new-692 = 2.0.25, unreleased (releases/latest =
+#  v2.0.24, built from 650). 692: the local doors moved to 46152 / 46153 (49152 / 49153 are the first ports macOS
+#  hands out by chance; Ollama held 49152), the old ports still listened on when free; nothing new to ship (the PopClip
+#  extensions and the userscript live in the GitHub repo, updated there). 691: two more Side-job rows (External answers, Computer Use rules); nothing new to
+#  ship. 2026-12-18 components: CLIProxyAPI v8.1.31, Open Connector v1.12.1 (licences same); libraries:
+#  claude-agent-sdk 0.2.199 (Claude Code 2.1.352), openai-codex-cli-bin 0.179.0 (LICENSE / NOTICE same as
+#  rust-v0.178.0), urllib3 2.8.1, openai 3.73.0 (packaging prep, same day). 690: Settings › Models › Side-job models (each side job picks its model, default =
+#  Default chat's; the review model moved there); the background look rests at a daily time, when not in use, while
+#  locked / asleep, skips a picture almost the same as the last. Only Broccoli.py + i18n changed; Quartz (already a
+#  hidden import) for the lock check; nothing new to ship. 689: icons of the round buttons light in the dark theme.
+#  678-688: Terminal tabs get the login shell's PATH; the model bar below the window; the
+#  question being answered joined under the typeset conversation; Antigravity's agy on the Terminal page (the person's
+#  own copy, not shipped); one Send while an answer is written; voice input that sends by itself; conversations that
+#  wait for each other's results; Broccoli's own data folder is not backed up any more. Changed: Broccoli.py,
+#  voice_input.py, i18n (13 languages, none unfinished). No new module, import, program, entitlement or data file.
+#  Outside programs: Open Connector v1.12.0, agentsview v0.52.0, CLIProxyAPI v8.1.29, CodexBar v0.87.0 (licences same).
+#  Libraries: claude-agent-sdk 0.2.198 (Claude Code 2.1.351), openai-codex-cli-bin 0.178.0, openai 3.72.0.
+#  Before that, 2026-12-14, 677: a question a task asks a model is answered inside the task (no new conversation);
 #  "Show on all Spaces" reaches other apps' full-screen Spaces (windows made and marked before the Dock icon, put back
 #  when the system drops them). Only Broccoli.py changed (nothing new to ship). 676: only the floating prompt editor is as wide as the attachment tray (nothing new to ship). 657-675: no round / step cap on "Run to the end" (a run-time setting instead); roles and
 #  the Models panel; the step cards (glass, per step, from the bar); Profiles is the first page of Settings › General;
